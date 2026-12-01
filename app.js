@@ -10,7 +10,7 @@ function veiligTerug() {
   if (!t) return null;
   try {
     const u = new URL(t);
-    const ok = u.protocol === 'https:' && (u.hostname === 'vandokkumburg.com' || u.hostname.endsWith('.vandokkumburg.com') || u.hostname.endsWith('.fransvandokkumburg.com'));
+    const ok = u.protocol === 'https:' && (u.hostname === 'vandokkumburg.com' || u.hostname.endsWith('.vandokkumburg.com'));
     return ok ? u.href : null;
   } catch { return null; }
 }
