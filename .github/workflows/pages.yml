@@ -1,0 +1,71 @@
+# Zet familie.vandokkumburg.com in elkaar: deze repo in de root, plus de apps Gezin, Games en Leren
+# uit hun eigen repo's onder /gezin/, /games/ en /leren/. Eén adres, dus op de iPhone één app.
+# Draait bij een push hier, elke 10 minuten (om wijzigingen in de app-repo's op te halen) en met de hand.
+name: Site samenstellen
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  bouw:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: familie }
+      - uses: actions/checkout@v4
+        with: { repository: itandleisure/gezin.vandokkumburg.com, path: apps/gezin }
+      - uses: actions/checkout@v4
+        with: { repository: itandleisure/games.vandokkumburg.com, path: apps/games }
+      - uses: actions/checkout@v4
+        with: { repository: itandleisure/leren.vandokkumburg.com, path: apps/leren }
+      - name: Is er iets veranderd?
+        id: versie
+        run: |
+          v=$(for d in familie apps/gezin apps/games apps/leren; do git -C $d rev-parse HEAD; done | sha256sum | cut -c1-16)
+          echo "sleutel=site-$v" >> "$GITHUB_OUTPUT"
+      - name: Al gepubliceerd?
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .gepubliceerd
+          key: ${{ steps.versie.outputs.sleutel }}
+          lookup-only: true
+      - name: Samenvoegen
+        if: steps.cache.outputs.cache-hit != 'true' || github.event_name != 'schedule'
+        run: |
+          mkdir -p _site
+          rsync -a --exclude .git --exclude .github --exclude supabase --exclude '*.md' familie/ _site/
+          for a in gezin games leren; do
+            rsync -a --exclude .git --exclude .github --exclude supabase --exclude '*.md' --exclude CNAME apps/$a/ _site/$a/
+          done
+          touch _site/.nojekyll
+          mkdir -p .gepubliceerd && echo ok > .gepubliceerd/ok
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.cache.outputs.cache-hit != 'true' || github.event_name != 'schedule'
+        with: { path: _site }
+      - uses: actions/cache/save@v4
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          path: .gepubliceerd
+          key: ${{ steps.versie.outputs.sleutel }}
+    outputs:
+      publiceren: ${{ steps.cache.outputs.cache-hit != 'true' || github.event_name != 'schedule' }}
+  publiceer:
+    needs: bouw
+    if: needs.bouw.outputs.publiceren == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
