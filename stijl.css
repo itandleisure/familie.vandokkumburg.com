@@ -1,0 +1,29 @@
+:root{--blauw:#1f4e79;--terra:#c8643b;--zand:#f7f3ee;--tekst:#1d2430;--zacht:#6b7280}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--zand);color:var(--tekst)}
+header{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 20px 14px;background:var(--blauw);color:#fff}
+header h1{font-size:1.15rem;margin:0}
+header .link{color:#fff}
+main{max-width:720px;margin:0 auto;padding:20px}
+.kaart{background:#fff;border-radius:16px;padding:20px;box-shadow:0 2px 10px #0001;display:grid;gap:12px;max-width:380px;margin:20px auto}
+h2{margin:0 0 4px;font-size:1.2rem}
+label{display:grid;gap:4px;font-size:.95rem}
+input{font:inherit;padding:10px 12px;border:1px solid #d6d3cf;border-radius:10px}
+button{font:inherit;padding:11px 16px;border:0;border-radius:10px;background:var(--blauw);color:#fff;cursor:pointer}
+button.link{background:none;color:var(--blauw);padding:4px;text-decoration:underline}
+.melding{text-align:center;color:var(--terra);min-height:1.4em}
+.zacht{color:var(--zacht);font-size:.95rem}
+.hallo{font-size:1.3rem;margin:4px 0 16px}
+.tegels{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.tegel{display:block;background:#fff;border-radius:18px;padding:22px 18px;text-decoration:none;color:inherit;box-shadow:0 2px 10px #0001;border-top:5px solid var(--blauw)}
+.tegel .icoon{font-size:2.4rem}
+.tegel b{display:block;font-size:1.25rem;margin-top:6px}
+.tegel span{color:var(--zacht);font-size:.95rem}
+#beheer{margin-top:34px}
+.persoon{background:#fff;border-radius:14px;padding:14px 16px;margin:10px 0;box-shadow:0 1px 6px #0001;display:grid;gap:10px}
+.persoon .rij{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.persoon .rij input[type=text]{flex:1 1 140px}
+.persoon select{font:inherit;padding:9px;border-radius:10px;border:1px solid #d6d3cf}
+.vink{display:inline-flex;gap:6px;align-items:center;background:var(--zand);padding:6px 10px;border-radius:999px}
+.persoon .email{font-size:.85rem;color:var(--zacht)}
+.opgeslagen{color:#2e7d32;font-size:.9rem}

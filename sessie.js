@@ -1,0 +1,80 @@
+// Gedeelde inlog voor alle apps onder vandokkumburg.com.
+// Gebruik in een andere app (leren, games, gezin):
+//   import { sb, eisToegang } from 'https://familie.vandokkumburg.com/sessie.js';
+//   const ik = await eisToegang('leren');   // stuurt naar de inlogpagina als het niet mag
+// De Supabase-sessie staat in een cookie op .vandokkumburg.com, zodat je één keer inlogt.
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
+
+export const SUPABASE_URL = 'https://zopnuwnwceislikkvvsv.supabase.co';
+export const SUPABASE_KEY = 'sb_publishable_TfAtjPgAPcGi2t8iAHTUOQ_VfW_KHHW';
+export const PORTAAL = 'https://familie.vandokkumburg.com/';
+
+export const APPS = [
+  { id: 'gezin', naam: 'Gezin', uitleg: 'Boodschappen, menu, taken en meer', icoon: '🏡', url: 'https://gezin.fransvandokkumburg.com/' },
+  { id: 'games', naam: 'Games', uitleg: 'Spelletjes en highscores', icoon: '🎮', url: 'https://games.vandokkumburg.com/' },
+  { id: 'leren', naam: 'Leren', uitleg: 'Lezen en Spaans oefenen', icoon: '📚', url: 'https://leren.vandokkumburg.com/' },
+];
+
+const host = location.hostname;
+const DOMEIN = host === 'vandokkumburg.com' || host.endsWith('.vandokkumburg.com') ? '; domain=.vandokkumburg.com' : '';
+const VEILIG = location.protocol === 'https:' ? '; secure' : '';
+const STUK = 3000; // tekens per cookie, ruim onder de grens van 4 kB
+const JAAR = 60 * 60 * 24 * 365;
+
+function leesCookie(naam) {
+  const m = document.cookie.split('; ').find(c => c.startsWith(naam + '='));
+  return m ? m.slice(naam.length + 1) : null;
+}
+function zetCookie(naam, waarde, maxAge) {
+  document.cookie = `${naam}=${waarde}; path=/; max-age=${maxAge}; samesite=lax${DOMEIN}${VEILIG}`;
+}
+
+// Opslag voor supabase-js: de sessie verdeeld over een paar cookies (naam.0, naam.1, ...)
+export const cookieOpslag = {
+  getItem(key) {
+    const n = parseInt(leesCookie(key + '.n') || '0', 10);
+    if (!n) return null;
+    let s = '';
+    for (let i = 0; i < n; i++) { const d = leesCookie(`${key}.${i}`); if (d == null) return null; s += d; }
+    try { return decodeURIComponent(s); } catch { return null; }
+  },
+  setItem(key, value) {
+    const enc = encodeURIComponent(value);
+    const oud = parseInt(leesCookie(key + '.n') || '0', 10);
+    const n = Math.ceil(enc.length / STUK);
+    for (let i = 0; i < n; i++) zetCookie(`${key}.${i}`, enc.slice(i * STUK, (i + 1) * STUK), JAAR);
+    for (let i = n; i < oud; i++) zetCookie(`${key}.${i}`, '', 0);
+    zetCookie(key + '.n', String(n), JAAR);
+  },
+  removeItem(key) {
+    const n = parseInt(leesCookie(key + '.n') || '0', 10);
+    for (let i = 0; i < n; i++) zetCookie(`${key}.${i}`, '', 0);
+    zetCookie(key + '.n', '', 0);
+  },
+};
+
+export const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: { storage: cookieOpslag, storageKey: 'vdk-auth', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+});
+
+// { naam, rol, apps: [...] } of null als je niet bent ingelogd
+export async function mijnToegang() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return null;
+  const { data, error } = await sb.rpc('mijn_toegang');
+  if (error) throw error;
+  return { ...(data || { naam: null, rol: null, apps: [] }), email: session.user.email, id: session.user.id };
+}
+
+// Voor de apps: niet ingelogd of geen recht? Dan naar het portaal (en daarna terug).
+export async function eisToegang(app) {
+  const ik = await mijnToegang().catch(() => null);
+  if (ik && ik.apps.includes(app)) return ik;
+  location.href = PORTAAL + '?terug=' + encodeURIComponent(location.href) + (ik ? '&geen=' + app : '');
+  return new Promise(() => {}); // wacht op de doorverwijzing
+}
+
+export async function uitloggen() {
+  await sb.auth.signOut();
+  location.href = PORTAAL;
+}

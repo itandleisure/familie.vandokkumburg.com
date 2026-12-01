@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Familie Van Dokkumburg</title>
+<meta name="theme-color" content="#1f4e79">
+<link rel="stylesheet" href="stijl.css">
+</head>
+<body>
+<header><h1>Familie Van Dokkumburg</h1><button id="uit" class="link" hidden>Uitloggen</button></header>
+<main>
+  <section id="laden"><p class="zacht">Even laden…</p></section>
+
+  <section id="inlog" hidden>
+    <form id="inlogForm" class="kaart">
+      <h2>Inloggen</h2>
+      <label>E-mail<input id="email" type="email" autocomplete="username" required></label>
+      <label>Wachtwoord<input id="wachtwoord" type="password" autocomplete="current-password" required></label>
+      <button type="submit">Inloggen</button>
+      <button type="button" id="vergeten" class="link">Wachtwoord vergeten?</button>
+    </form>
+    <form id="nieuwForm" class="kaart" hidden>
+      <h2>Nieuw wachtwoord</h2>
+      <label>Nieuw wachtwoord<input id="nieuw" type="password" autocomplete="new-password" minlength="8" required></label>
+      <button type="submit">Opslaan</button>
+    </form>
+    <p id="inlogMelding" class="melding"></p>
+  </section>
+
+  <section id="start" hidden>
+    <p id="hallo" class="hallo"></p>
+    <p id="geen" class="melding" hidden></p>
+    <div id="tegels" class="tegels"></div>
+    <div id="beheer" hidden>
+      <h2>Wie mag waarbij?</h2>
+      <p class="zacht">Vink per persoon aan welke onderdelen die mag openen. Nieuwe personen voeg je toe in Supabase (Authentication → Users → Add user); daarna staan ze hier.</p>
+      <div id="mensen"></div>
+    </div>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
