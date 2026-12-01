@@ -31,3 +31,12 @@ button.link{background:none;color:var(--blauw);padding:4px;text-decoration:under
 header nav{display:flex;gap:6px}
 #beheer{margin-top:0}
 #terugKnop{margin-bottom:8px}
+.kop{margin-top:30px}
+.tegel.beheer{border-top-color:var(--terra)}
+.speeltijdregel{background:#fff;border-radius:14px;padding:12px 16px;margin:-6px 0 16px;box-shadow:0 1px 6px #0001}
+.kindtijd .cijfers{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.95rem}
+.kindtijd .cijfers b{font-size:1.15rem}
+.kindtijd label.getal{display:inline-flex;flex-direction:row;align-items:center;gap:6px;font-size:.95rem}
+.kindtijd input[type=number]{width:4.6em;padding:7px 8px}
+button.klein{padding:7px 12px;font-size:.95rem}
+button.licht{background:var(--zand);color:var(--tekst)}
