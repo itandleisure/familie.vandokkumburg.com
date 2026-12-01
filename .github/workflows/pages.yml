@@ -1,12 +1,15 @@
 # Zet familie.vandokkumburg.com in elkaar: deze repo in de root, plus de apps Gezin, Games en Leren
 # uit hun eigen repo's onder /gezin/, /games/ en /leren/. Eén adres, dus op de iPhone één app.
-# Draait bij een push hier, elke 10 minuten (om wijzigingen in de app-repo's op te halen) en met de hand.
+# Draait bij een push hier, meteen na een push in een app-repo (repository_dispatch 'app-bijgewerkt',
+# gestuurd door .github/workflows/familie.yml daar), elke 10 minuten als vangnet en met de hand.
 name: Site samenstellen
 on:
   push:
     branches: [main]
   schedule:
     - cron: '*/10 * * * *'
+  repository_dispatch:
+    types: [app-bijgewerkt]
   workflow_dispatch:
 permissions:
   contents: read
