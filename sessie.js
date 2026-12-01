@@ -63,15 +63,33 @@ export async function mijnToegang() {
   if (!session) return null;
   const { data, error } = await sb.rpc('mijn_toegang');
   if (error) throw error;
-  return { ...(data || { naam: null, rol: null, apps: [] }), email: session.user.email, id: session.user.id };
+  const ik = { ...(data || { naam: null, rol: null, apps: [] }), email: session.user.email, id: session.user.id };
+  try { localStorage.setItem('vdk-toegang', JSON.stringify({ id: ik.id, apps: ik.apps, naam: ik.naam, rol: ik.rol })); } catch {}
+  return ik;
 }
 
 // Voor de apps: niet ingelogd of geen recht? Dan naar het portaal (en daarna terug).
+// Zonder internet geldt de laatst bekende toegang op dit apparaat, zodat spellen offline blijven werken.
 export async function eisToegang(app) {
-  const ik = await mijnToegang().catch(() => null);
+  let ik = null;
+  try { ik = await mijnToegang(); }
+  catch (e) {
+    const { data: { session } } = await sb.auth.getSession().catch(() => ({ data: {} }));
+    const oud = JSON.parse(localStorage.getItem('vdk-toegang') || 'null');
+    if (session && oud && oud.id === session.user.id && oud.apps.includes(app)) return { ...oud, email: session.user.email, offline: true };
+  }
   if (ik && ik.apps.includes(app)) return ik;
   location.href = PORTAAL + '?terug=' + encodeURIComponent(location.href) + (ik ? '&geen=' + app : '');
   return new Promise(() => {}); // wacht op de doorverwijzing
+}
+
+// Zet dit bovenaan een app: verbergt de pagina tot de toegang is gecontroleerd.
+export async function poort(app) {
+  const ik = await eisToegang(app);
+  document.documentElement.classList.add('vdk-ok');
+  window.vdkIk = ik;
+  window.dispatchEvent(new CustomEvent('vdk-ingelogd', { detail: ik }));
+  return ik;
 }
 
 export async function uitloggen() {

@@ -23,3 +23,14 @@ Niet ingelogd of geen recht: de app stuurt je naar deze pagina en na het inlogge
 Authentication → URL Configuration: Site URL `https://familie.vandokkumburg.com` en bij Redirect URLs `https://*.vandokkumburg.com/**`.
 
 Nieuwe persoon: Authentication → Users → Add user (e-mail en wachtwoord). Daarna verschijnt die hier onder "Wie mag waarbij?".
+
+### Kortste manier: de poort
+Zet dit in de `<head>` van een app (vervang `leren` door `games` of `gezin`):
+```html
+<style>html:not(.vdk-ok){visibility:hidden}</style>
+<script type="module">
+  import { poort } from 'https://familie.vandokkumburg.com/sessie.js';
+  poort('leren');
+</script>
+```
+De pagina blijft onzichtbaar tot de inlog en het recht gecontroleerd zijn. Zonder internet geldt de laatst bekende toegang op dat apparaat.
