@@ -88,6 +88,7 @@ export async function poort(app) {
   const ik = await eisToegang(app);
   document.documentElement.classList.add('vdk-ok');
   window.vdkIk = ik;
+  window.vdkSb = sb;
   window.dispatchEvent(new CustomEvent('vdk-ingelogd', { detail: ik }));
   return ik;
 }
