@@ -18,6 +18,7 @@ function veiligTerug() {
 function toon(id) {
   for (const s of ['laden', 'inlog', 'start']) $('#' + s).hidden = s !== id;
   $('#uit').hidden = id !== 'start';
+  if (id !== 'start') $('#beheerKnop').hidden = true;
 }
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -47,9 +48,22 @@ async function laad() {
     ? mijn.map(a => `<a class="tegel" href="${a.url}"><div class="icoon">${a.icoon}</div><b>${a.naam}</b><span>${a.uitleg}</span></a>`).join('')
     : '<p class="zacht">Je hebt nog nergens toegang toe. Vraag een ouder om je toegang te geven.</p>';
 
-  $('#beheer').hidden = ik.rol !== 'ouder';
-  if (ik.rol === 'ouder') laadBeheer(ik.id);
+  $('#beheerKnop').hidden = ik.rol !== 'ouder';
+  toonBeheer(ik.rol === 'ouder' && location.hash === '#beheer', ik.id);
 }
+
+// Beheer (alleen ouders) staat achter de knop Beheer, op #beheer
+let mijnIdVoorBeheer = null;
+function toonBeheer(aan, mijnId) {
+  if (mijnId) mijnIdVoorBeheer = mijnId;
+  $('#beheer').hidden = !aan;
+  $('#tegels').hidden = aan;
+  $('#hallo').hidden = aan;
+  if (aan) laadBeheer(mijnIdVoorBeheer);
+}
+$('#beheerKnop').addEventListener('click', () => { history.pushState(null, '', '#beheer'); toonBeheer(true); });
+$('#terugKnop').addEventListener('click', () => { history.pushState(null, '', location.pathname + location.search); toonBeheer(false); });
+window.addEventListener('popstate', () => { if (!$('#beheerKnop').hidden) toonBeheer(location.hash === '#beheer'); });
 
 async function laadBeheer(mijnId) {
   const { data, error } = await sb.rpc('toegang_overzicht');

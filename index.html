@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
-<header><h1>Familie Van Dokkumburg</h1><button id="uit" class="link" hidden>Uitloggen</button></header>
+<header><h1>Familie Van Dokkumburg</h1><nav><button id="beheerKnop" class="link" hidden>Beheer</button><button id="uit" class="link" hidden>Uitloggen</button></nav></header>
 <main>
   <section id="laden"><p class="zacht">Even laden…</p></section>
 
@@ -41,7 +41,8 @@
     <p id="geen" class="melding" hidden></p>
     <div id="tegels" class="tegels"></div>
     <div id="beheer" hidden>
-      <h2>Wie mag waarbij?</h2>
+      <button type="button" id="terugKnop" class="link">← Terug</button>
+      <h2>Beheer: wie mag waarbij?</h2>
       <p class="zacht">Roepnaam is de naam die Games en Leren gebruiken (de voornaam). Vink per persoon aan welke onderdelen die mag openen. Nieuwe personen voeg je toe in Supabase (Authentication → Users → Add user); daarna staan ze hier.</p>
       <div id="mensen"></div>
     </div>

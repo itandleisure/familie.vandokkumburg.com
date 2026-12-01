@@ -28,3 +28,6 @@ button.link{background:none;color:var(--blauw);padding:4px;text-decoration:under
 .vink{display:inline-flex;gap:6px;align-items:center;background:var(--zand);padding:6px 10px;border-radius:999px}
 .persoon .email{font-size:.85rem;color:var(--zacht)}
 .opgeslagen{color:#2e7d32;font-size:.9rem}
+header nav{display:flex;gap:6px}
+#beheer{margin-top:0}
+#terugKnop{margin-bottom:8px}
