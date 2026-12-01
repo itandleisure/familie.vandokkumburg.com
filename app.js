@@ -37,6 +37,7 @@ async function laad() {
 
   toon('start');
   $('#hallo').textContent = `Hoi ${ik.naam || ik.email}!`;
+  $('#hallo').title = ik.volledige_naam || '';
   const geenApp = APPS.find(a => a.id === geen);
   $('#geen').hidden = !geenApp;
   if (geenApp) $('#geen').textContent = `Je hebt (nog) geen toegang tot ${geenApp.naam}. Vraag het aan een ouder.`;
@@ -56,7 +57,8 @@ async function laadBeheer(mijnId) {
   $('#mensen').innerHTML = data.map(p => `
     <form class="persoon" data-id="${p.user_id}">
       <div class="rij">
-        <input type="text" name="naam" value="${esc(p.naam || '')}" placeholder="Naam" maxlength="40" required>
+        <input type="text" name="naam" value="${esc(p.naam || '')}" placeholder="Roepnaam, bijv. Sven" maxlength="40" required>
+        <input type="text" name="volledig" value="${esc(p.volledige_naam || '')}" placeholder="Volledige naam" maxlength="80">
         <select name="rol" ${p.user_id === mijnId ? 'disabled' : ''}>
           <option value="ouder" ${p.rol === 'ouder' ? 'selected' : ''}>Ouder</option>
           <option value="kind" ${p.rol !== 'ouder' ? 'selected' : ''}>Kind</option>
@@ -77,6 +79,7 @@ async function laadBeheer(mijnId) {
         p_naam: f.naam.value,
         p_rol: f.rol.value,
         p_apps: [...f.querySelectorAll('input[name=app]:checked')].map(i => i.value),
+        p_volledige_naam: f.volledig.value,
       });
       m.textContent = error ? error.message : 'Opgeslagen ✓';
       if (!error && f.dataset.id === mijnId) laad();
