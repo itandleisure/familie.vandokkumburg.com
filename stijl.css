@@ -4,7 +4,7 @@
 body{margin:0;font:17px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--zand);color:var(--tekst)}
 header{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 20px 14px;background:var(--blauw);color:#fff}
 header h1{font-size:1.15rem;margin:0}
-header .link{color:#fff}
+header button.link{color:#fff}
 main{max-width:720px;margin:0 auto;padding:20px}
 .kaart{background:#fff;border-radius:16px;padding:20px;box-shadow:0 2px 10px #0001;display:grid;gap:12px;max-width:380px;margin:20px auto}
 h2{margin:0 0 4px;font-size:1.2rem}
