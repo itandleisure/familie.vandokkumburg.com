@@ -19,14 +19,12 @@ jobs:
   bouw:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with: { path: familie }
-      - uses: actions/checkout@v4
-        with: { repository: itandleisure/gezin.vandokkumburg.com, path: apps/gezin }
-      - uses: actions/checkout@v4
-        with: { repository: itandleisure/games.vandokkumburg.com, path: apps/games }
-      - uses: actions/checkout@v4
-        with: { repository: itandleisure/leren.vandokkumburg.com, path: apps/leren }
+      - name: Repo's ophalen
+        run: |
+          git clone -q --depth 1 https://github.com/${{ github.repository }} familie
+          git clone -q --depth 1 https://github.com/itandleisure/gezin.vandokkumburg.com apps/gezin
+          git clone -q --depth 1 https://github.com/itandleisure/games.vandokkumburg.com apps/games
+          git clone -q --depth 1 https://github.com/itandleisure/leren.vandokkumburg.com apps/leren
       - name: Is er iets veranderd?
         id: versie
         run: |
