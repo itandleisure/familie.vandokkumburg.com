@@ -350,3 +350,9 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
   }).catch(() => {});
 }
+
+// Knop "Zoek naar updates" en automatisch herladen bij een nieuwere versie (updates.js, ook gebruikt door Gezin en Games).
+import('./updates.js').then(m => m.updates({
+  huidig: Number(document.getElementById('versieNr').textContent.match(/\d+/)[0]),
+  bron: 'index.html', patroon: /id="versieNr">versie (\d+)/, knop: document.getElementById('updates'), sleutel: 'familie',
+})).catch(() => {});
