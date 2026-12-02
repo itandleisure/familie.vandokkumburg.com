@@ -4,7 +4,7 @@
 body{margin:0;font:17px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--zand);color:var(--tekst)}
 header{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 20px 14px;background:var(--blauw);color:#fff}
 header h1{font-size:1.15rem;margin:0}
-header .link{color:#fff}
+header button.link{color:#fff}
 main{max-width:720px;margin:0 auto;padding:20px}
 .kaart{background:#fff;border-radius:16px;padding:20px;box-shadow:0 2px 10px #0001;display:grid;gap:12px;max-width:380px;margin:20px auto}
 h2{margin:0 0 4px;font-size:1.2rem}
@@ -31,5 +31,15 @@ button.link{background:none;color:var(--blauw);padding:4px;text-decoration:under
 header nav{display:flex;gap:6px}
 #beheer{margin-top:0}
 #terugKnop{margin-bottom:8px}
+.kop{margin-top:30px}
+.tegel.beheer{border-top-color:var(--terra)}
+.speeltijdregel{background:#fff;border-radius:14px;padding:12px 16px;margin:-6px 0 16px;box-shadow:0 1px 6px #0001}
+.kindtijd .cijfers{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.95rem}
+.kindtijd .cijfers b{font-size:1.15rem}
+.kindtijd label.getal{display:inline-flex;flex-direction:row;align-items:center;gap:6px;font-size:.95rem}
+.kindtijd input[type=number]{width:4.6em;padding:7px 8px}
+button.klein{padding:7px 12px;font-size:.95rem}
+button.licht{background:var(--zand);color:var(--tekst)}
+.vandaaganders{background:#fff3cd;border-radius:8px;padding:0 8px}
 
 .versie { text-align: center; font-size: .8rem; margin: 2rem 0 1rem; }

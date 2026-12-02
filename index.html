@@ -38,17 +38,36 @@
 
   <section id="start" hidden>
     <p id="hallo" class="hallo"></p>
+    <p id="mijnSpeeltijd" class="speeltijdregel" hidden></p>
     <p id="geen" class="melding" hidden></p>
     <div id="tegels" class="tegels"></div>
     <div id="beheer" hidden>
       <button type="button" id="terugKnop" class="link">← Terug</button>
-      <h2>Beheer: wie mag waarbij?</h2>
-      <p class="zacht">Roepnaam is de naam die Games en Leren gebruiken (de voornaam). Vink per persoon aan welke onderdelen die mag openen. Nieuwe personen voeg je toe in Supabase (Authentication → Users → Add user); daarna staan ze hier.</p>
+      <h2>🎮 Speeltijd</h2>
+      <p class="zacht">Per kind: zoveel minuten gamen per dag, en extra minuten voor goede antwoorden in Leren. Werkt ook op de tablet zonder internet; zodra er weer internet is, telt het hier mee.</p>
+      <div id="speeltijd"></div>
+
+      <h2 class="kop">Wie mag waarbij?</h2>
+      <p class="zacht">Roepnaam is de naam die Games en Leren gebruiken (de voornaam). Vink per persoon aan welke onderdelen die mag openen.</p>
       <div id="mensen"></div>
+
+      <h2 class="kop">➕ Nieuw account</h2>
+      <form id="nieuwAccount" class="persoon">
+        <div class="rij">
+          <input type="text" name="naam" placeholder="Roepnaam, bijv. Sven" maxlength="40" required>
+          <select name="rol"><option value="kind">Kind</option><option value="ouder">Ouder</option></select>
+        </div>
+        <div class="rij">
+          <input type="email" name="email" placeholder="E-mailadres" autocomplete="off" required>
+          <input type="text" name="wachtwoord" placeholder="Wachtwoord (min. 8 tekens)" minlength="8" autocomplete="new-password" required>
+        </div>
+        <div class="rij" id="nieuwApps"></div>
+        <div class="rij"><button type="submit">Account aanmaken</button><span class="opgeslagen"></span></div>
+      </form>
     </div>
   </section>
 </main>
-<p class="versie zacht">Familie · versie 17</p>
+<p class="versie zacht">Familie · versie 18</p>
 <script type="module" src="app.js"></script>
 </body>
 </html>

@@ -1,4 +1,5 @@
-import { sb, APPS, mijnToegang } from './sessie.js';
+import { sb, APPS, mijnToegang, SUPABASE_URL, SUPABASE_KEY } from './sessie.js';
+import { speeltijd, reken } from './speeltijd.js';
 
 const $ = s => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -44,9 +45,13 @@ async function laad() {
   if (geenApp) $('#geen').textContent = `Je hebt (nog) geen toegang tot ${geenApp.naam}. Vraag het aan een ouder.`;
 
   const mijn = APPS.filter(a => ik.apps.includes(a.id));
-  $('#tegels').innerHTML = mijn.length
+  $('#tegels').innerHTML = (mijn.length
     ? mijn.map(a => `<a class="tegel" href="${a.url}"><div class="icoon">${a.icoon}</div><b>${a.naam}</b><span>${a.uitleg}</span></a>`).join('')
-    : '<p class="zacht">Je hebt nog nergens toegang toe. Vraag een ouder om je toegang te geven.</p>';
+    : '<p class="zacht">Je hebt nog nergens toegang toe. Vraag een ouder om je toegang te geven.</p>')
+    + (ik.rol === 'ouder' ? '<a class="tegel beheer" href="#beheer" id="beheerTegel"><div class="icoon">⚙️</div><b>Beheer</b><span>Accounts, rechten en speeltijd</span></a>' : '');
+  const bt = $('#beheerTegel');
+  if (bt) bt.addEventListener('click', e => { e.preventDefault(); history.pushState(null, '', '#beheer'); toonBeheer(true); });
+  toonMijnSpeeltijd(ik);
 
   $('#beheerKnop').hidden = ik.rol !== 'ouder';
   toonBeheer(ik.rol === 'ouder' && location.hash === '#beheer', ik.id);
@@ -59,6 +64,7 @@ function toonBeheer(aan, mijnId) {
   $('#beheer').hidden = !aan;
   $('#tegels').hidden = aan;
   $('#hallo').hidden = aan;
+  $('#mijnSpeeltijd').hidden = aan || !$('#mijnSpeeltijd').textContent;
   if (aan) laadBeheer(mijnIdVoorBeheer);
 }
 $('#beheerKnop').addEventListener('click', () => { history.pushState(null, '', '#beheer'); toonBeheer(true); });
@@ -66,6 +72,8 @@ $('#terugKnop').addEventListener('click', () => { history.pushState(null, '', lo
 window.addEventListener('popstate', () => { if (!$('#beheerKnop').hidden) toonBeheer(location.hash === '#beheer'); });
 
 async function laadBeheer(mijnId) {
+  laadSpeeltijd();
+  zetNieuwAccount();
   const { data, error } = await sb.rpc('toegang_overzicht');
   if (error) { $('#mensen').innerHTML = `<p class="melding">${esc(error.message)}</p>`; return; }
   $('#mensen').innerHTML = data.map(p => `
@@ -132,6 +140,128 @@ sb.auth.onAuthStateChange(event => {
   }
 });
 laad();
+
+// ---------- Speeltijd ----------
+const mmss = sec => { const m = Math.floor(sec / 60), s = Math.floor(sec % 60); return s ? `${m}:${String(s).padStart(2, '0')}` : `${m} min`; };
+
+// Kind op de startpagina: hoeveel speeltijd is er nog vandaag?
+let speeltijdUit = null;
+async function toonMijnSpeeltijd(ik) {
+  const el = $('#mijnSpeeltijd');
+  if (ik.rol !== 'kind') { el.hidden = true; return; }
+  const st = await speeltijd().catch(() => null);
+  if (!st) return;
+  const teken = s => {
+    if (!s.beperkt) { el.hidden = true; el.textContent = ''; return; }
+    el.hidden = location.hash === '#beheer';
+    el.innerHTML = s.tegoedSec > 0
+      ? `🎮 Nog <b>${mmss(s.tegoedSec)}</b> speeltijd vandaag.` + (s.maxBereikt ? '' : ` Nog ${s.nogGoed} goed in Leren voor +${s.minPerBeloning} min.`)
+      : `📚 Je speeltijd is op. ` + (s.maxBereikt ? 'Morgen weer!' : `Doe ${s.nogGoed} oefeningen goed in Leren voor +${s.minPerBeloning} minuten.`);
+  };
+  if (speeltijdUit) speeltijdUit();
+  speeltijdUit = st.op(teken);
+  teken(st.stand());
+  st.sync();
+}
+
+// Ouder in Beheer: per kind instellen en bijsturen
+async function laadSpeeltijd() {
+  const box = $('#speeltijd');
+  const { data, error } = await sb.rpc('speeltijd_overzicht');
+  if (error) { box.innerHTML = `<p class="melding">${esc(error.message)}</p>`; return; }
+  if (!data.length) { box.innerHTML = '<p class="zacht">Nog geen kinderen. Zet bij iemand de rol op Kind.</p>'; return; }
+  box.innerHTML = data.map(k => {
+    const s = k.stand, r = reken(s);
+    return `
+    <form class="persoon kindtijd" data-id="${k.user_id}">
+      <div class="rij"><b>${esc(k.naam)}</b>
+        <label class="vink"><input type="checkbox" name="aan" ${k.aan ? 'checked' : ''}> Speeltijd bijhouden</label></div>
+      <div class="cijfers">
+        <span>Vandaag over: <b>${r.beperkt ? mmss(r.tegoedSec) : 'onbeperkt'}</b></span>
+        ${s.dag_min_vandaag != null ? `<span class="vandaaganders">Vandaag ${s.dag_min_vandaag} min i.p.v. ${s.dag_min_standaard}</span>` : ''}
+        <span>Gespeeld: ${mmss(s.gebruikt_sec)}</span>
+        <span>Goede antwoorden: ${s.goed}</span>
+        <span>Verdiend: +${r.verdiendMin} min</span>
+        ${s.bonus_min ? `<span>Stickerboek: +${s.bonus_min} min</span>` : ''}
+        ${s.extra_min ? `<span>Van jullie: ${s.extra_min > 0 ? '+' : ''}${s.extra_min} min</span>` : ''}
+      </div>
+      <div class="rij">
+        <button type="button" class="klein licht" data-extra="-5">−5 min</button>
+        <button type="button" class="klein licht" data-extra="5">+5 min</button>
+        <button type="button" class="klein licht" data-extra="15">+15 min</button>
+      </div>
+      <div class="rij">
+        <label class="getal">Alleen vandaag <input type="number" name="vandaag" min="0" max="900" value="${s.dag_min_vandaag ?? ''}" placeholder="${s.dag_min_standaard}"> min per dag</label>
+        <button type="button" class="klein licht" data-vandaag="zet">Zet voor vandaag</button>
+        ${s.dag_min_vandaag != null ? '<button type="button" class="klein licht" data-vandaag="terug">Terug naar standaard</button>' : ''}
+      </div>
+      <div class="rij">
+        <label class="getal">Standaard per dag <input type="number" name="dag" min="0" max="600" value="${s.dag_min_standaard ?? s.dag_min}"> min</label>
+        <label class="getal">Elke <input type="number" name="goed" min="1" max="100" value="${s.goed_per_beloning}"> goed =</label>
+        <label class="getal"><input type="number" name="min" min="0" max="120" value="${s.min_per_beloning}"> min extra</label>
+        <label class="getal">Max. <input type="number" name="max" min="0" max="600" value="${s.max_extra_min}"> min extra per dag</label>
+      </div>
+      <div class="rij"><button type="submit">Opslaan</button><span class="opgeslagen"></span></div>
+    </form>`;
+  }).join('');
+  for (const f of box.querySelectorAll('form')) {
+    const m = f.querySelector('.opgeslagen');
+    f.addEventListener('submit', async e => {
+      e.preventDefault(); m.textContent = 'Bezig…';
+      const { error } = await sb.rpc('speeltijd_zet', {
+        p_user: f.dataset.id, p_aan: f.aan.checked, p_dag_min: +f.dag.value,
+        p_goed_per_beloning: +f.goed.value, p_min_per_beloning: +f.min.value, p_max_extra_min: +f.max.value,
+      });
+      if (error) { m.textContent = error.message; return; }
+      laadSpeeltijd();
+    });
+    for (const b of f.querySelectorAll('[data-vandaag]')) b.addEventListener('click', async () => {
+      const terug = b.dataset.vandaag === 'terug';
+      if (!terug && f.vandaag.value === '') { m.textContent = 'Vul eerst het aantal minuten voor vandaag in'; return; }
+      m.textContent = 'Bezig…';
+      const { error } = await sb.rpc('speeltijd_vandaag', { p_user: f.dataset.id, p_min: terug ? null : +f.vandaag.value });
+      if (error) { m.textContent = error.message; return; }
+      laadSpeeltijd();
+    });
+    for (const b of f.querySelectorAll('[data-extra]')) b.addEventListener('click', async () => {
+      m.textContent = 'Bezig…';
+      const { error } = await sb.rpc('speeltijd_extra', { p_user: f.dataset.id, p_min: +b.dataset.extra });
+      if (error) { m.textContent = error.message; return; }
+      laadSpeeltijd();
+    });
+  }
+}
+
+// ---------- Nieuw account ----------
+let nieuwKlaar = false;
+function zetNieuwAccount() {
+  if (nieuwKlaar) return; nieuwKlaar = true;
+  const f = $('#nieuwAccount');
+  const tekenApps = () => {
+    const kind = f.rol.value === 'kind';
+    $('#nieuwApps').innerHTML = APPS.map(a => `<label class="vink"><input type="checkbox" name="app" value="${a.id}" ${!kind || a.id !== 'gezin' ? 'checked' : ''}> ${a.icoon} ${a.naam}</label>`).join('');
+  };
+  tekenApps();
+  f.rol.addEventListener('change', tekenApps);
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const m = f.querySelector('.opgeslagen'); m.textContent = 'Bezig…';
+    const { data: { session } } = await sb.auth.getSession();
+    try {
+      const r = await fetch(SUPABASE_URL + '/functions/v1/account-aanmaken', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + session.access_token },
+        body: JSON.stringify({ naam: f.naam.value, rol: f.rol.value, email: f.email.value, wachtwoord: f.wachtwoord.value,
+          apps: [...f.querySelectorAll('input[name=app]:checked')].map(i => i.value) }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || j.fout) { m.textContent = j.fout || 'Aanmaken mislukt'; return; }
+      m.textContent = j.waarschuwing || `Account voor ${f.naam.value} gemaakt ✓ Inloggen met ${f.email.value}.`;
+      f.reset(); tekenApps();
+      laadBeheer(mijnIdVoorBeheer);
+    } catch (err) { m.textContent = 'Geen verbinding: ' + err.message; }
+  });
+}
 
 // Altijd de nieuwste versie: service worker zonder cache (sw.js); bij een nieuwe sw.js één keer herladen.
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
