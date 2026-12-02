@@ -202,6 +202,9 @@ async function laadSpeeltijd() {
         <label class="getal"><input type="number" name="min" min="0" max="120" value="${s.min_per_beloning}"> min extra</label>
         <label class="getal">Max. <input type="number" name="max" min="0" max="600" value="${s.max_extra_min}"> min extra per dag</label>
       </div>
+      <div class="rij">
+        <label class="getal">Vol stickerboek in Leren = <select name="boek">${[0, 5, 10, 15, 20, 25, 30, 45, 60].map(n => `<option value="${n}" ${n === (s.boek_min ?? 15) ? 'selected' : ''}>${n}</option>`).join('')}</select> min extra</label>
+      </div>
       <div class="rij"><button type="submit">Opslaan</button><span class="opgeslagen"></span></div>
     </form>`;
   }).join('');
@@ -211,7 +214,7 @@ async function laadSpeeltijd() {
       e.preventDefault(); m.textContent = 'Bezig…';
       const { error } = await sb.rpc('speeltijd_zet', {
         p_user: f.dataset.id, p_aan: f.aan.checked, p_dag_min: +f.dag.value,
-        p_goed_per_beloning: +f.goed.value, p_min_per_beloning: +f.min.value, p_max_extra_min: +f.max.value,
+        p_goed_per_beloning: +f.goed.value, p_min_per_beloning: +f.min.value, p_max_extra_min: +f.max.value, p_boek_min: +f.boek.value,
       });
       if (error) { m.textContent = error.message; return; }
       laadSpeeltijd();
