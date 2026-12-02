@@ -251,7 +251,7 @@ async function filmpjesVraag(body) {
 
 let filmpjesKinderen = [];
 const kindVinkjes = (gekozen, naam) => filmpjesKinderen.map(k =>
-  `<label class="vink"><input type="checkbox" name="${naam}" value="${k.user_id}" ${gekozen.includes(k.user_id) ? 'checked' : ''}> ${esc(k.naam)}</label>`).join('');
+  `<label class="vink"><input type="checkbox" name="${naam}" value="${k.user_id}" ${gekozen.includes(k.user_id) ? 'checked' : ''}> ${esc(k.naam || 'naamloos')}${k.rol === 'ouder' ? ' (ouder)' : ''}</label>`).join('');
 
 async function laadFilmpjes() {
   const lijst = $('#filmpjesLijst');
@@ -261,8 +261,8 @@ async function laadFilmpjes() {
   const zonder = data.kinderen.filter(k => !k.mag).map(k => esc(k.naam));
   const vorige = [...document.querySelectorAll('#filmpjeKinderen input:checked')].map(i => i.value);
   $('#filmpjeKinderen').innerHTML = data.kinderen.length
-    ? 'Voor: ' + kindVinkjes($('#filmpjeKinderen').dataset.klaar ? vorige : data.kinderen.map(k => k.user_id), 'kind')
-    : '<span class="zacht">Nog geen kinderen.</span>';
+    ? 'Voor: ' + kindVinkjes($('#filmpjeKinderen').dataset.klaar ? vorige : data.kinderen.filter(k => k.rol === 'kind').map(k => k.user_id), 'kind')
+    : '<span class="zacht">Nog geen accounts.</span>';
   $('#filmpjeKinderen').dataset.klaar = '1';
   lijst.innerHTML = (zonder.length ? `<p class="zacht">Nog zonder vinkje Filmpjes (ziet de tegel nog niet): ${zonder.join(', ')}.</p>` : '')
     + (data.bronnen.length ? data.bronnen.map(b => `
