@@ -47,3 +47,7 @@ button.licht{background:var(--zand);color:var(--tekst)}
 .bron .bronplaatje.video{width:96px;height:54px;border-radius:8px}
 .bron .bronnaam{flex:1 1 160px;display:grid}
 .bron .bronnaam .zacht{font-size:.85rem}
+.kindtijd .kindnaam{font-size:1.2rem}
+.kindtijd .blok{border-top:1px solid #eee;padding-top:10px;display:grid;gap:8px}
+.kindtijd h3{margin:0;font-size:1rem;color:var(--blauw)}
+.zacht.klein{font-size:.85rem;margin:0}

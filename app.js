@@ -173,39 +173,45 @@ async function laadSpeeltijd() {
   if (!data.length) { box.innerHTML = '<p class="zacht">Nog geen kinderen. Zet bij iemand de rol op Kind.</p>'; return; }
   box.innerHTML = data.map(k => {
     const s = k.stand, r = reken(s);
+    const perAntwoord = (s.min_per_beloning || 0) > 0;
+    const boekOpties = [0, 5, 10, 15, 20, 25, 30, 45, 60];
     return `
     <form class="persoon kindtijd" data-id="${k.user_id}">
-      <div class="rij"><b>${esc(k.naam)}</b>
+      <div class="rij"><b class="kindnaam">${esc(k.naam)}</b>
         <label class="vink"><input type="checkbox" name="aan" ${k.aan ? 'checked' : ''}> Speeltijd bijhouden</label></div>
-      <div class="cijfers">
-        <span>Vandaag over: <b>${r.beperkt ? mmss(r.tegoedSec) : 'onbeperkt'}</b></span>
-        ${s.dag_min_vandaag != null ? `<span class="vandaaganders">Vandaag ${s.dag_min_vandaag} min i.p.v. ${s.dag_min_standaard}</span>` : ''}
-        <span>Gespeeld: ${mmss(s.gebruikt_sec)}</span>
-        <span>Goede antwoorden: ${s.goed}</span>
-        <span>Verdiend: +${r.verdiendMin} min</span>
-        ${s.bonus_min ? `<span>Stickerboek: +${s.bonus_min} min</span>` : ''}
-        ${s.extra_min ? `<span>Van jullie: ${s.extra_min > 0 ? '+' : ''}${s.extra_min} min</span>` : ''}
+
+      <div class="blok">
+        <h3>Vandaag</h3>
+        <div class="cijfers">
+          <span>Nog over: <b>${r.beperkt ? mmss(r.tegoedSec) : 'onbeperkt'}</b></span>
+          <span>Gespeeld: ${mmss(s.gebruikt_sec)}</span>
+          <span>Speeltijd vandaag: ${s.dag_min} min${s.dag_min_vandaag != null ? ` <span class="vandaaganders">uitzondering, normaal ${s.dag_min_standaard}</span>` : ''}</span>
+          ${s.bonus_min ? `<span>Stickerboek: +${s.bonus_min} min</span>` : ''}
+          ${perAntwoord ? `<span>Goede antwoorden: ${s.goed} (+${r.verdiendMin} min)</span>` : ''}
+          ${s.extra_min ? `<span>Van jullie: ${s.extra_min > 0 ? '+' : ''}${s.extra_min} min</span>` : ''}
+        </div>
+        <div class="rij">
+          <span class="zacht">Snel bijgeven:</span>
+          <button type="button" class="klein licht" data-extra="-5">−5 min</button>
+          <button type="button" class="klein licht" data-extra="5">+5 min</button>
+          <button type="button" class="klein licht" data-extra="15">+15 min</button>
+        </div>
+        <div class="rij">
+          <label class="getal">Alleen vandaag <input type="number" name="vandaag" min="0" max="900" value="${s.dag_min_vandaag ?? ''}" placeholder="${s.dag_min_standaard}"> min</label>
+          <button type="button" class="klein licht" data-vandaag="zet">Zet voor vandaag</button>
+          ${s.dag_min_vandaag != null ? '<button type="button" class="klein licht" data-vandaag="terug">Terug naar standaard</button>' : ''}
+        </div>
+        <p class="zacht klein">Alleen vandaag: morgen geldt vanzelf weer de standaard hieronder.</p>
       </div>
-      <div class="rij">
-        <button type="button" class="klein licht" data-extra="-5">−5 min</button>
-        <button type="button" class="klein licht" data-extra="5">+5 min</button>
-        <button type="button" class="klein licht" data-extra="15">+15 min</button>
+
+      <div class="blok">
+        <h3>Vaste instellingen</h3>
+        <div class="rij"><label class="getal">Standaard speeltijd per dag <input type="number" name="dag" min="0" max="600" value="${s.dag_min_standaard ?? s.dag_min}"> min</label></div>
+        <div class="rij"><label class="getal">Vol stickerboek in Leren = <select name="boek">${boekOpties.map(n => `<option value="${n}" ${n === (s.boek_min ?? 15) ? 'selected' : ''}>${n}</option>`).join('')}</select> min extra</label></div>
+        <div class="rij"><label class="getal">Hoogstens <input type="number" name="max" min="0" max="600" value="${s.max_extra_min}"> min extra verdienen per dag</label></div>
+        <input type="hidden" name="goed" value="${s.goed_per_beloning}"><input type="hidden" name="min" value="${s.min_per_beloning}">
+        <div class="rij"><button type="submit">Opslaan</button><span class="opgeslagen"></span></div>
       </div>
-      <div class="rij">
-        <label class="getal">Alleen vandaag <input type="number" name="vandaag" min="0" max="900" value="${s.dag_min_vandaag ?? ''}" placeholder="${s.dag_min_standaard}"> min per dag</label>
-        <button type="button" class="klein licht" data-vandaag="zet">Zet voor vandaag</button>
-        ${s.dag_min_vandaag != null ? '<button type="button" class="klein licht" data-vandaag="terug">Terug naar standaard</button>' : ''}
-      </div>
-      <div class="rij">
-        <label class="getal">Standaard per dag <input type="number" name="dag" min="0" max="600" value="${s.dag_min_standaard ?? s.dag_min}"> min</label>
-        <label class="getal">Elke <input type="number" name="goed" min="1" max="100" value="${s.goed_per_beloning}"> goed =</label>
-        <label class="getal"><input type="number" name="min" min="0" max="120" value="${s.min_per_beloning}"> min extra</label>
-        <label class="getal">Max. <input type="number" name="max" min="0" max="600" value="${s.max_extra_min}"> min extra per dag</label>
-      </div>
-      <div class="rij">
-        <label class="getal">Vol stickerboek in Leren = <select name="boek">${[0, 5, 10, 15, 20, 25, 30, 45, 60].map(n => `<option value="${n}" ${n === (s.boek_min ?? 15) ? 'selected' : ''}>${n}</option>`).join('')}</select> min extra</label>
-      </div>
-      <div class="rij"><button type="submit">Opslaan</button><span class="opgeslagen"></span></div>
     </form>`;
   }).join('');
   for (const f of box.querySelectorAll('form')) {
