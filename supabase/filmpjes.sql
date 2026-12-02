@@ -1,5 +1,5 @@
 -- Filmpjes: kinderen kijken alleen YouTube-filmpjes van kanalen en losse video's die een ouder heeft goedgekeurd.
--- Per kanaal/video kies je voor welke kinderen het is. De tegel Filmpjes zie je pas als een ouder
+-- Per kanaal/video kies je voor welke accounts het is (kinderen én ouders). De tegel Filmpjes zie je pas als een ouder
 -- bij "Wie mag waarbij?" het vinkje Filmpjes aanzet. Kijktijd gaat van het speeltijdtegoed af (speeltijd.sql).
 -- Alles staat in schema filmpjes (niet in de API). De apps praten via functies in public.
 -- Mag vaker gedraaid worden.
@@ -33,26 +33,25 @@ alter table filmpjes.bronnen enable row level security;
 alter table filmpjes.voor_kind enable row level security;
 revoke all on all tables in schema filmpjes from public, anon, authenticated;
 
--- Wat mag ik zien? Kind: wat voor hem/haar is goedgekeurd (en alleen met het vinkje Filmpjes). Ouder: alles.
+-- Wat mag ik zien? Alleen wat voor jouw account is aangevinkt (en alleen met het vinkje Filmpjes). Geldt ook voor ouders.
 create or replace function public.filmpjes_mijn() returns jsonb
 language sql stable security definer set search_path='' as $$
   select coalesce(jsonb_agg(jsonb_build_object('id', b.id, 'soort', b.soort, 'yt_id', b.yt_id, 'naam', b.naam, 'kanaal', b.kanaal, 'plaatje', b.plaatje) order by b.naam), '[]'::jsonb)
   from filmpjes.bronnen b
   where (select auth.uid()) is not null
-    and (toegang.is_ouder()
-      or (exists (select 1 from toegang.app_rechten r where r.user_id = (select auth.uid()) and r.app = 'filmpjes')
-          and exists (select 1 from filmpjes.voor_kind k where k.bron_id = b.id and k.user_id = (select auth.uid()))))
+    and exists (select 1 from toegang.app_rechten r where r.user_id = (select auth.uid()) and r.app = 'filmpjes')
+    and exists (select 1 from filmpjes.voor_kind k where k.bron_id = b.id and k.user_id = (select auth.uid()))
 $$;
 
--- Beheer: alle kanalen/video's met de kinderen erbij, plus de lijst kinderen
+-- Beheer: alle kanalen/video's met de accounts erbij, plus de lijst accounts (eerst kinderen, dan ouders)
 create or replace function public.filmpjes_overzicht() returns jsonb
 language plpgsql stable security definer set search_path='' as $$
 begin
   if not toegang.is_ouder() then raise exception 'Alleen een ouder mag dit zien' using errcode = '42501'; end if;
   return jsonb_build_object(
-    'kinderen', coalesce((select jsonb_agg(jsonb_build_object('user_id', p.user_id, 'naam', p.naam,
-        'mag', exists (select 1 from toegang.app_rechten r where r.user_id = p.user_id and r.app = 'filmpjes')) order by p.naam)
-      from toegang.profielen p where p.rol = 'kind'), '[]'::jsonb),
+    'kinderen', coalesce((select jsonb_agg(jsonb_build_object('user_id', p.user_id, 'naam', p.naam, 'rol', p.rol,
+        'mag', exists (select 1 from toegang.app_rechten r where r.user_id = p.user_id and r.app = 'filmpjes')) order by p.rol = 'ouder', p.naam)
+      from toegang.profielen p where p.rol in ('kind', 'ouder')), '[]'::jsonb),
     'bronnen', coalesce((select jsonb_agg(jsonb_build_object('id', b.id, 'soort', b.soort, 'yt_id', b.yt_id, 'naam', b.naam, 'kanaal', b.kanaal, 'plaatje', b.plaatje,
         'kinderen', coalesce((select jsonb_agg(k.user_id) from filmpjes.voor_kind k where k.bron_id = b.id), '[]'::jsonb)) order by b.gemaakt desc)
       from filmpjes.bronnen b), '[]'::jsonb)
@@ -80,7 +79,7 @@ begin
   delete from filmpjes.voor_kind where bron_id = p_bron and not (user_id = any(coalesce(p_kinderen, '{}')));
   insert into filmpjes.voor_kind(bron_id, user_id)
     select p_bron, k from unnest(coalesce(p_kinderen, '{}')) k
-    where exists (select 1 from toegang.profielen p where p.user_id = k and p.rol = 'kind')
+    where exists (select 1 from toegang.profielen p where p.user_id = k and p.rol in ('kind', 'ouder'))
     on conflict do nothing;
 end $$;
 

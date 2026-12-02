@@ -48,8 +48,8 @@ De pagina blijft onzichtbaar tot de inlog en het recht gecontroleerd zijn. Zonde
 In Beheer onder "Nieuw account". Dat loopt via de Edge Function `account-aanmaken` (`supabase/functions/`), die controleert of je ouder bent.
 
 ## Filmpjes (goedgekeurde YouTube-kanalen)
-- Tegel **Filmpjes** (`/filmpjes/`). Een kind ziet hem pas als een ouder bij "Wie mag waarbij?" het vinkje Filmpjes aanzet.
-- In Beheer onder "Filmpjes": plak een kanaal-link, @naam of de link van één filmpje en kies voor welke kinderen. Per kanaal/filmpje kun je de kinderen aan- en uitvinken of het met één tik verwijderen.
+- Tegel **Filmpjes** (`/filmpjes/`). Je ziet hem pas als een ouder bij "Wie mag waarbij?" het vinkje Filmpjes aanzet.
+- In Beheer onder "Filmpjes": plak een kanaal-link, @naam of de link van één filmpje en kies voor welke accounts (kinderen en ouders; ieder ziet alleen wat voor hem/haar aangevinkt is). Per kanaal/filmpje kun je de accounts aan- en uitvinken of het met één tik verwijderen.
 - Van een kanaal verschijnen de 15 nieuwste video's (RSS-feed van YouTube, geen API-sleutel), nieuwe komen vanzelf bij.
 - Afspelen via `youtube-nocookie.com`, zonder eindscherm met andere video's; de links naar YouTube in de speler zijn afgeschermd.
 - Kijken gaat van hetzelfde speeltijdtegoed af als gamen (`speeltijd.js`). Op = stoppen, met de tip om in Leren minuten te verdienen.
