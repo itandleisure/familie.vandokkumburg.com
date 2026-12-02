@@ -9,7 +9,7 @@ revoke all on schema speeltijd from public, anon, authenticated;
 create table if not exists speeltijd.instellingen (
   user_id uuid primary key references auth.users(id) on delete cascade,
   aan boolean not null default true,                                           -- false = geen limiet voor dit kind
-  dag_min int not null default 15 check (dag_min between 0 and 600),           -- gratis speeltijd per dag
+  dag_min int not null default 30 check (dag_min between 0 and 600),           -- gratis speeltijd per dag
   goed_per_beloning int not null default 10 check (goed_per_beloning between 1 and 100),
   min_per_beloning int not null default 5 check (min_per_beloning between 0 and 120),
   max_extra_min int not null default 45 check (max_extra_min between 0 and 600) -- maximaal te verdienen per dag
@@ -46,7 +46,7 @@ language sql stable security definer set search_path='' as $$
   select jsonb_build_object(
     'beperkt', coalesce(p.rol = 'kind', false) and coalesce(i.aan, true),
     'datum', p_datum,
-    'dag_min', coalesce(i.dag_min, 15),
+    'dag_min', coalesce(i.dag_min, 30),
     'goed_per_beloning', coalesce(i.goed_per_beloning, 10),
     'min_per_beloning', coalesce(i.min_per_beloning, 5),
     'max_extra_min', coalesce(i.max_extra_min, 45),

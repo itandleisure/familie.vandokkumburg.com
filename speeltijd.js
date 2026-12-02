@@ -11,7 +11,7 @@
 import { sb } from './sessie.js';
 
 const SLEUTEL = 'vdk-speeltijd';
-const STANDAARD = { beperkt: true, dag_min: 15, goed_per_beloning: 10, min_per_beloning: 5, max_extra_min: 45 };
+const STANDAARD = { beperkt: true, dag_min: 30, goed_per_beloning: 10, min_per_beloning: 5, max_extra_min: 45 };
 
 export const vandaag = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(new Date());
 
@@ -21,7 +21,7 @@ export function reken(s, extraSec = 0, extraGoed = 0) {
   const per = Math.max(1, s.goed_per_beloning || 10);
   const verdiendMin = Math.min(s.max_extra_min ?? 45, Math.floor(goed / per) * (s.min_per_beloning ?? 5));
   const extraMin = s.extra_min || 0;
-  const dagMin = s.dag_min ?? 15;
+  const dagMin = s.dag_min ?? 30;
   const tegoedSec = Math.max(0, (dagMin + verdiendMin + extraMin) * 60 - (s.gebruikt_sec || 0) - extraSec);
   const maxBereikt = verdiendMin >= (s.max_extra_min ?? 45);
   return { beperkt: !!s.beperkt, tegoedSec, verdiendMin, extraMin, dagMin, goed, nogGoed: per - (goed % per), minPerBeloning: s.min_per_beloning ?? 5, maxBereikt };
