@@ -11,6 +11,9 @@ Centrale inlog voor het gezin en de keuze naar **Gezin**, **Games** en **Leren**
   `mijn_toegang()`, `mag_app(app)`, en voor ouders `toegang_overzicht()` en `toegang_zet(user, naam, rol, apps)`.
 - `sessie.js` bewaart de inlog in een cookie op `.vandokkumburg.com`. Daardoor ben je na één keer inloggen ook ingelogd op leren. en games. (en straks gezin.vandokkumburg.com).
 
+## Versienummer
+Onderaan staat "Familie · versie N" (`index.html`). Hoog N met 1 op bij elke push. Gezin, Games en Leren tonen hun eigen nummer op hun beginscherm.
+
 ## Een app laten meedoen
 ```js
 import { sb, eisToegang } from 'https://familie.vandokkumburg.com/sessie.js';

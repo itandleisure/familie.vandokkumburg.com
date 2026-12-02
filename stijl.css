@@ -31,3 +31,5 @@ button.link{background:none;color:var(--blauw);padding:4px;text-decoration:under
 header nav{display:flex;gap:6px}
 #beheer{margin-top:0}
 #terugKnop{margin-bottom:8px}
+
+.versie { text-align: center; font-size: .8rem; margin: 2rem 0 1rem; }
