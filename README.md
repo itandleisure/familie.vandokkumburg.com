@@ -46,3 +46,12 @@ De pagina blijft onzichtbaar tot de inlog en het recht gecontroleerd zijn. Zonde
 
 ## Account aanmaken
 In Beheer onder "Nieuw account". Dat loopt via de Edge Function `account-aanmaken` (`supabase/functions/`), die controleert of je ouder bent.
+
+## Filmpjes (goedgekeurde YouTube-kanalen)
+- Tegel **Filmpjes** (`/filmpjes/`). Een kind ziet hem pas als een ouder bij "Wie mag waarbij?" het vinkje Filmpjes aanzet.
+- In Beheer onder "Filmpjes": plak een kanaal-link, @naam of de link van één filmpje en kies voor welke kinderen. Per kanaal/filmpje kun je de kinderen aan- en uitvinken of het met één tik verwijderen.
+- Van een kanaal verschijnen de 15 nieuwste video's (RSS-feed van YouTube, geen API-sleutel), nieuwe komen vanzelf bij.
+- Afspelen via `youtube-nocookie.com`, zonder eindscherm met andere video's; de links naar YouTube in de speler zijn afgeschermd.
+- Kijken gaat van hetzelfde speeltijdtegoed af als gamen (`speeltijd.js`). Op = stoppen, met de tip om in Leren minuten te verdienen.
+- Database: `supabase/filmpjes.sql`. Ophalen bij YouTube: Edge Function `filmpjes` (verify_jwt uit, controleert zelf de inlog).
+- Fully Kiosk: zet "Enable Fullscreen Videos" aan. Als je een URL-whitelist gebruikt, voeg dan toe: `*youtube-nocookie.com*`, `*youtube.com/iframe_api*`, `*youtube.com/s/*`, `*googlevideo.com*`, `*ytimg.com*`, `*ggpht.com*`, `*googleusercontent.com*`.

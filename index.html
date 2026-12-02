@@ -47,8 +47,17 @@
       <p class="zacht">Per kind: zoveel minuten gamen per dag, en extra minuten voor goede antwoorden in Leren. Werkt ook op de tablet zonder internet; zodra er weer internet is, telt het hier mee.</p>
       <div id="speeltijd"></div>
 
+      <h2 class="kop">📺 Filmpjes</h2>
+      <p class="zacht">Plak de link van een YouTube-kanaal, de @naam van een kanaal of de link van één filmpje. Van een kanaal komen nieuwe filmpjes vanzelf bij. Kijken gaat van de speeltijd af. De tegel Filmpjes ziet een kind pas als je hieronder bij "Wie mag waarbij?" het vinkje Filmpjes aanzet.</p>
+      <form id="filmpjeErbij" class="persoon">
+        <div class="rij"><input type="text" name="invoer" placeholder="Link van een kanaal of filmpje, of @naam" autocomplete="off" required><button type="submit">Toevoegen</button></div>
+        <div class="rij" id="filmpjeKinderen"></div>
+        <div class="rij"><span class="opgeslagen"></span></div>
+      </form>
+      <div id="filmpjesLijst"></div>
+
       <h2 class="kop">Wie mag waarbij?</h2>
-      <p class="zacht">Roepnaam is de naam die Games en Leren gebruiken (de voornaam). Vink per persoon aan welke onderdelen die mag openen.</p>
+      <p class="zacht">Roepnaam is de naam die Games en Leren gebruiken (de voornaam). Vink per persoon aan welke onderdelen die mag openen. Een onderdeel zonder vinkje ziet die persoon ook niet op de beginpagina.</p>
       <div id="mensen"></div>
 
       <h2 class="kop">➕ Nieuw account</h2>
@@ -67,7 +76,7 @@
     </div>
   </section>
 </main>
-<p class="versie zacht">Familie · versie 18</p>
+<p class="versie zacht">Familie · versie 19</p>
 <script type="module" src="app.js"></script>
 </body>
 </html>

@@ -29,7 +29,7 @@ Deno.serve(async (req) => {
   const wachtwoord = String(b.wachtwoord ?? '');
   const naam = String(b.naam ?? '').trim();
   const rol = b.rol === 'ouder' ? 'ouder' : 'kind';
-  const apps = Array.isArray(b.apps) ? b.apps.filter((a) => ['gezin', 'games', 'leren'].includes(String(a))).map(String) : [];
+  const apps = Array.isArray(b.apps) ? b.apps.filter((a) => ['gezin', 'games', 'leren', 'filmpjes'].includes(String(a))).map(String) : [];
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return antwoord(400, { fout: 'Vul een geldig e-mailadres in' });
   if (wachtwoord.length < 8) return antwoord(400, { fout: 'Het wachtwoord moet minstens 8 tekens hebben' });
   if (!naam || naam.length > 40) return antwoord(400, { fout: 'Vul een roepnaam in (max 40 tekens)' });
