@@ -45,39 +45,65 @@ async function haalLijst() {
   return j;
 }
 
-function tekenKanalen() {
-  const k = lijst.bronnen.filter(b => b.soort === 'kanaal');
-  const los = lijst.bronnen.some(b => b.soort === 'video');
-  if (k.length + (los ? 1 : 0) < 2) { $('#kanalen').innerHTML = ''; gekozenKanaal = null; return; }
-  const knop = (id, plaatje, naam) => `<button data-k="${id ?? ''}" class="${gekozenKanaal === id ? 'gekozen' : ''}">${plaatje ? `<img src="${esc(plaatje)}" alt="" referrerpolicy="no-referrer">` : '<span class="leeg">⭐</span>'}${esc(naam)}</button>`;
-  $('#kanalen').innerHTML = knop(null, null, 'Alles') + k.map(b => knop(b.id, b.plaatje, b.naam)).join('') + (los ? knop('los', null, 'Losse filmpjes') : '');
-  for (const b of $('#kanalen').querySelectorAll('button')) b.addEventListener('click', () => {
-    gekozenKanaal = b.dataset.k || null; tekenKanalen(); tekenVideos();
-  });
+// Eerst de kanalen als grote tegels; tik op een kanaal voor zijn filmpjes (met terugknop).
+// Het gekozen kanaal staat in het adres (#k=...), zodat de terugknop van de tablet ook werkt.
+const kanaalUitAdres = () => location.hash.startsWith('#k=') ? decodeURIComponent(location.hash.slice(3)) : null;
+gekozenKanaal = kanaalUitAdres();
+
+function kies(id) {
+  gekozenKanaal = id;
+  if (id) history.pushState(null, '', '#k=' + encodeURIComponent(id));
+  else if (location.hash.startsWith('#k=')) history.back();
+  teken();
+  scrollTo(0, 0);
 }
 
-function tekenVideos() {
-  const losIds = new Set(lijst.bronnen.filter(b => b.soort === 'video').map(b => b.id));
-  const v = lijst.videos.filter(x => !gekozenKanaal || (gekozenKanaal === 'los' ? losIds.has(x.bron_id) : x.bron_id === gekozenKanaal));
+function teken() {
+  const kanalen = lijst.bronnen.filter(b => b.soort === 'kanaal');
+  const los = lijst.bronnen.filter(b => b.soort === 'video');
+  const tegels = [...kanalen.map(b => ({ id: b.id, naam: b.naam, plaatje: b.plaatje })),
+    ...(los.length ? [{ id: 'los', naam: 'Losse filmpjes', plaatje: null }] : [])];
+  if (gekozenKanaal && !tegels.some(t => t.id === gekozenKanaal)) gekozenKanaal = null;
+
+  if (!gekozenKanaal) {
+    $('#videos').innerHTML = '';
+    $('#kanaalKop').hidden = true;
+    $('#melding').hidden = tegels.length > 0;
+    if (!tegels.length) $('#melding').textContent = 'Er zijn nog geen filmpjes voor jou. Vraag papa of mama om er een paar uit te kiezen.';
+    $('#kanalen').innerHTML = tegels.map(t => `
+      <button class="kanaaltegel" data-k="${esc(t.id)}">
+        ${t.plaatje ? `<img src="${esc(t.plaatje)}" alt="" referrerpolicy="no-referrer">` : '<span class="leeg">⭐</span>'}
+        <b>${esc(t.naam)}</b>
+      </button>`).join('');
+    for (const b of $('#kanalen').querySelectorAll('button')) b.addEventListener('click', () => kies(b.dataset.k));
+    return;
+  }
+
+  $('#kanalen').innerHTML = '';
+  const t = tegels.find(x => x.id === gekozenKanaal);
+  $('#kanaalKop').hidden = false;
+  $('#kanaalNaam').textContent = t.naam;
+  const losIds = new Set(los.map(b => b.id));
+  const v = lijst.videos.filter(x => gekozenKanaal === 'los' ? losIds.has(x.bron_id) : x.bron_id === gekozenKanaal);
   $('#melding').hidden = v.length > 0;
-  if (!v.length) $('#melding').textContent = lijst.bronnen.length ? 'Nog geen filmpjes gevonden.' : 'Er zijn nog geen filmpjes voor jou. Vraag papa of mama om er een paar uit te kiezen.';
+  if (!v.length) $('#melding').textContent = 'Nog geen filmpjes gevonden.';
   $('#videos').innerHTML = v.map(x => `
     <button class="video" data-id="${esc(x.id)}">
       <img src="https://i.ytimg.com/vi/${esc(x.id)}/mqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer">
-      <span>${esc(x.titel)}</span><small>${esc(x.kanaal)}</small>
+      <span>${esc(x.titel)}</span>${gekozenKanaal === 'los' ? `<small>${esc(x.kanaal)}</small>` : ''}
     </button>`).join('');
   for (const b of $('#videos').querySelectorAll('.video')) b.addEventListener('click', () => open(b.dataset.id));
 }
+$('#alleKanalen').addEventListener('click', () => kies(null));
 
-try { lijst = JSON.parse(localStorage.getItem(CACHE + ':' + ik.id) || 'null') || lijst; if (lijst.videos.length) { tekenKanalen(); tekenVideos(); } } catch {}
+try { lijst = JSON.parse(localStorage.getItem(CACHE + ':' + ik.id) || 'null') || lijst; if (lijst.bronnen.length) teken(); } catch {}
 async function ververs() {
   try {
     lijst = await haalLijst();
     try { localStorage.setItem(CACHE + ':' + ik.id, JSON.stringify(lijst)); } catch {}
-    if (gekozenKanaal && gekozenKanaal !== 'los' && !lijst.bronnen.some(b => b.id === gekozenKanaal)) gekozenKanaal = null;
-    tekenKanalen(); tekenVideos();
+    teken();
   } catch (e) {
-    if (!lijst.videos.length) { $('#melding').hidden = false; $('#melding').textContent = 'Kon de filmpjes niet ophalen: ' + e.message; }
+    if (!lijst.bronnen.length) { $('#melding').hidden = false; $('#melding').textContent = 'Kon de filmpjes niet ophalen: ' + e.message; }
   }
 }
 ververs();
@@ -126,7 +152,10 @@ function sluit(viaTerug) {
   if (!viaTerug && location.hash === '#kijken') history.back();
 }
 $('#dicht').addEventListener('click', () => sluit());
-addEventListener('popstate', () => { if (!$('#speler').hidden && location.hash !== '#kijken') sluit(true); });
+addEventListener('popstate', () => {
+  if (!$('#speler').hidden && location.hash !== '#kijken') sluit(true);
+  if (location.hash !== '#kijken' && kanaalUitAdres() !== gekozenKanaal) { gekozenKanaal = kanaalUitAdres(); teken(); }
+});
 
 // Elke seconde kijken gaat van het tegoed af. Op = stoppen.
 setInterval(() => {
