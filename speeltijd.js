@@ -13,7 +13,7 @@ import { sb } from './sessie.js';
 
 const SLEUTEL = 'vdk-speeltijd2';
 const OUDE_SLEUTEL = 'vdk-speeltijd'; // eerdere versie zonder server: alleen bonusminuten per account
-const STANDAARD = { beperkt: true, dag_min: 30, goed_per_beloning: 10, min_per_beloning: 5, max_extra_min: 45 };
+const STANDAARD = { beperkt: true, dag_min: 30, goed_per_beloning: 10, min_per_beloning: 0, max_extra_min: 45 };
 
 export const vandaag = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(new Date());
 
@@ -21,12 +21,13 @@ export const vandaag = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europ
 export function reken(s, extraSec = 0, extraGoed = 0, extraBonus = 0) {
   const goed = (s.goed || 0) + extraGoed;
   const per = Math.max(1, s.goed_per_beloning || 10);
-  const verdiendMin = Math.min(s.max_extra_min ?? 45, Math.floor(goed / per) * (s.min_per_beloning ?? 5));
+  const verdiendMin = Math.min(s.max_extra_min ?? 45, Math.floor(goed / per) * (s.min_per_beloning ?? 0));
   const extraMin = (s.extra_min || 0) + (s.bonus_min || 0) + extraBonus;
   const dagMin = s.dag_min ?? 30;
   const tegoedSec = Math.max(0, (dagMin + verdiendMin + extraMin) * 60 - (s.gebruikt_sec || 0) - extraSec);
-  const maxBereikt = verdiendMin >= (s.max_extra_min ?? 45);
-  return { beperkt: !!s.beperkt, tegoedSec, verdiendMin, extraMin, bonusMin: (s.bonus_min || 0) + extraBonus, dagMin, goed, nogGoed: per - (goed % per), minPerBeloning: s.min_per_beloning ?? 5, maxBereikt };
+  // Geen minuten per goed antwoord ingesteld (0) telt als 'niets meer te verdienen'.
+  const maxBereikt = !(s.min_per_beloning ?? 0) || verdiendMin >= (s.max_extra_min ?? 45);
+  return { beperkt: !!s.beperkt, tegoedSec, verdiendMin, extraMin, bonusMin: (s.bonus_min || 0) + extraBonus, dagMin, goed, nogGoed: per - (goed % per), minPerBeloning: s.min_per_beloning ?? 0, maxBereikt };
 }
 
 function leesAlles() { try { return JSON.parse(localStorage.getItem(SLEUTEL) || '{}'); } catch { return {}; } }

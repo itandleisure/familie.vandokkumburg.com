@@ -157,7 +157,7 @@ async function toonMijnSpeeltijd(ik) {
     el.hidden = location.hash === '#beheer';
     el.innerHTML = s.tegoedSec > 0
       ? `🎮 Nog <b>${mmss(s.tegoedSec)}</b> speeltijd vandaag.` + (s.maxBereikt ? '' : ` Nog ${s.nogGoed} goed in Leren voor +${s.minPerBeloning} min.`)
-      : `📚 Je speeltijd is op. ` + (s.maxBereikt ? 'Morgen weer!' : `Doe ${s.nogGoed} oefeningen goed in Leren voor +${s.minPerBeloning} minuten.`);
+      : `📚 Je speeltijd is op. ` + (!s.minPerBeloning ? 'Morgen weer, of maak je stickerboek vol in Leren (+15 min).' : s.maxBereikt ? 'Morgen weer!' : `Doe ${s.nogGoed} oefeningen goed in Leren voor +${s.minPerBeloning} minuten.`);
   };
   if (speeltijdUit) speeltijdUit();
   speeltijdUit = st.op(teken);

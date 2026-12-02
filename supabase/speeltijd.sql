@@ -11,7 +11,7 @@ create table if not exists speeltijd.instellingen (
   aan boolean not null default true,                                           -- false = geen limiet voor dit kind
   dag_min int not null default 30 check (dag_min between 0 and 600),           -- gratis speeltijd per dag
   goed_per_beloning int not null default 10 check (goed_per_beloning between 1 and 100),
-  min_per_beloning int not null default 5 check (min_per_beloning between 0 and 120),
+  min_per_beloning int not null default 0 check (min_per_beloning between 0 and 120),
   max_extra_min int not null default 45 check (max_extra_min between 0 and 600) -- maximaal te verdienen per dag
 );
 
@@ -54,7 +54,7 @@ language sql stable security definer set search_path='' as $$
     'dag_min_standaard', coalesce(i.dag_min, 30),
     'dag_min_vandaag', d.dag_min_vandaag,
     'goed_per_beloning', coalesce(i.goed_per_beloning, 10),
-    'min_per_beloning', coalesce(i.min_per_beloning, 5),
+    'min_per_beloning', coalesce(i.min_per_beloning, 0),
     'max_extra_min', coalesce(i.max_extra_min, 45),
     'gebruikt_sec', coalesce(d.gebruikt_sec, 0),
     'goed', coalesce(d.goed, 0),
