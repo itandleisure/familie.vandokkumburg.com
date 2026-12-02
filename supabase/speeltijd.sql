@@ -25,6 +25,8 @@ create table if not exists speeltijd.dagen (
   primary key (user_id, datum)
 );
 alter table speeltijd.dagen add column if not exists dag_min_vandaag int check (dag_min_vandaag between 0 and 900);
+-- bonusminuten uit Leren (vol stickerboek), los van de minuten per goed antwoord
+alter table speeltijd.dagen add column if not exists bonus_min int not null default 0 check (bonus_min between 0 and 600);
 
 -- Elk pakketje van de tablet heeft een eigen id, zodat een herhaalde verzending niet dubbel telt.
 create table if not exists speeltijd.pakketjes (
@@ -56,7 +58,8 @@ language sql stable security definer set search_path='' as $$
     'max_extra_min', coalesce(i.max_extra_min, 45),
     'gebruikt_sec', coalesce(d.gebruikt_sec, 0),
     'goed', coalesce(d.goed, 0),
-    'extra_min', coalesce(d.extra_min, 0)
+    'extra_min', coalesce(d.extra_min, 0),
+    'bonus_min', coalesce(d.bonus_min, 0)
   )
   from (select p_user uid) x
   left join toegang.profielen p on p.user_id = x.uid
@@ -87,11 +90,13 @@ begin
         d := (it->>'datum')::date;
         -- alleen de afgelopen week, niet in de toekomst; per pakketje begrensd
         continue when d is null or d > speeltijd.vandaag() or d < speeltijd.vandaag() - 7;
-        insert into speeltijd.dagen(user_id, datum, gebruikt_sec, goed)
-          values (ik, d, least(greatest(coalesce((it->>'sec')::int, 0), 0), 86400), least(greatest(coalesce((it->>'goed')::int, 0), 0), 1000))
+        insert into speeltijd.dagen(user_id, datum, gebruikt_sec, goed, bonus_min)
+          values (ik, d, least(greatest(coalesce((it->>'sec')::int, 0), 0), 86400), least(greatest(coalesce((it->>'goed')::int, 0), 0), 1000),
+                  least(greatest(coalesce((it->>'bonus')::int, 0), 0), 60))
           on conflict (user_id, datum) do update
             set gebruikt_sec = speeltijd.dagen.gebruikt_sec + excluded.gebruikt_sec,
-                goed = speeltijd.dagen.goed + excluded.goed;
+                goed = speeltijd.dagen.goed + excluded.goed,
+                bonus_min = least(600, speeltijd.dagen.bonus_min + excluded.bonus_min);
       end loop;
     end if;
   end if;
