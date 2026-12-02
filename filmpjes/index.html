@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Filmpjes · Familie Van Dokkumburg</title>
+<meta name="theme-color" content="#1f4e79">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="../stijl.css">
+<link rel="stylesheet" href="filmpjes.css">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<style>html:not(.vdk-ok){visibility:hidden}</style>
+<script type="module">
+  import { poort } from '../sessie.js';
+  poort('filmpjes');
+</script>
+</head>
+<body>
+<header><a class="terug" href="../">← Terug</a><h1>📺 Filmpjes</h1><span id="tegoed" class="tegoed" hidden></span></header>
+<main class="breed">
+  <div id="kanalen" class="kanalen"></div>
+  <p id="melding" class="zacht midden">Even laden…</p>
+  <div id="videos" class="videos"></div>
+</main>
+
+<div id="speler" class="speler" hidden>
+  <div class="spelerbalk"><button id="dicht" class="dicht" aria-label="Sluiten">✕</button><span id="spelerTegoed" class="tegoed"></span></div>
+  <div class="scherm">
+    <div id="yt"></div>
+    <div class="schild boven"></div><div class="schild rechtsonder"></div>
+  </div>
+</div>
+
+<div id="op" class="op" hidden>
+  <div class="opkaart">
+    <div class="groot">📚</div>
+    <h2>Je speeltijd is op</h2>
+    <p id="opTekst"></p>
+    <div class="rij"><a id="naarLeren" class="knop" href="../leren/" hidden>Naar Leren</a><button id="opDicht" class="licht">Oké</button></div>
+  </div>
+</div>
+<script type="module" src="filmpjes.js"></script>
+</body>
+</html>

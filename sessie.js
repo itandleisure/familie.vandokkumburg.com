@@ -13,6 +13,7 @@ export const APPS = [
   { id: 'gezin', naam: 'Gezin', uitleg: 'Boodschappen, menu, taken en meer', icoon: '🏡', url: 'https://familie.vandokkumburg.com/gezin/' },
   { id: 'games', naam: 'Games', uitleg: 'Spelletjes en highscores', icoon: '🎮', url: 'https://familie.vandokkumburg.com/games/' },
   { id: 'leren', naam: 'Leren', uitleg: 'Lezen en Spaans oefenen', icoon: '📚', url: 'https://familie.vandokkumburg.com/leren/' },
+  { id: 'filmpjes', naam: 'Filmpjes', uitleg: 'Kijken naar goedgekeurde kanalen', icoon: '📺', url: 'https://familie.vandokkumburg.com/filmpjes/' },
 ];
 
 const host = location.hostname;

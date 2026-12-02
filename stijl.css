@@ -43,3 +43,7 @@ button.licht{background:var(--zand);color:var(--tekst)}
 .vandaaganders{background:#fff3cd;border-radius:8px;padding:0 8px}
 
 .versie { text-align: center; font-size: .8rem; margin: 2rem 0 1rem; }
+.bron .bronplaatje{width:64px;height:64px;object-fit:cover;border-radius:50%;background:var(--zand)}
+.bron .bronplaatje.video{width:96px;height:54px;border-radius:8px}
+.bron .bronnaam{flex:1 1 160px;display:grid}
+.bron .bronnaam .zacht{font-size:.85rem}

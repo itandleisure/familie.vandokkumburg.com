@@ -48,7 +48,7 @@ async function laad() {
   $('#tegels').innerHTML = (mijn.length
     ? mijn.map(a => `<a class="tegel" href="${a.url}"><div class="icoon">${a.icoon}</div><b>${a.naam}</b><span>${a.uitleg}</span></a>`).join('')
     : '<p class="zacht">Je hebt nog nergens toegang toe. Vraag een ouder om je toegang te geven.</p>')
-    + (ik.rol === 'ouder' ? '<a class="tegel beheer" href="#beheer" id="beheerTegel"><div class="icoon">⚙️</div><b>Beheer</b><span>Accounts, rechten en speeltijd</span></a>' : '');
+    + (ik.rol === 'ouder' ? '<a class="tegel beheer" href="#beheer" id="beheerTegel"><div class="icoon">⚙️</div><b>Beheer</b><span>Accounts, rechten, speeltijd en filmpjes</span></a>' : '');
   const bt = $('#beheerTegel');
   if (bt) bt.addEventListener('click', e => { e.preventDefault(); history.pushState(null, '', '#beheer'); toonBeheer(true); });
   toonMijnSpeeltijd(ik);
@@ -73,6 +73,7 @@ window.addEventListener('popstate', () => { if (!$('#beheerKnop').hidden) toonBe
 
 async function laadBeheer(mijnId) {
   laadSpeeltijd();
+  laadFilmpjes();
   zetNieuwAccount();
   const { data, error } = await sb.rpc('toegang_overzicht');
   if (error) { $('#mensen').innerHTML = `<p class="melding">${esc(error.message)}</p>`; return; }
@@ -231,6 +232,77 @@ async function laadSpeeltijd() {
   }
 }
 
+// ---------- Filmpjes (goedgekeurde YouTube-kanalen en -video's) ----------
+async function filmpjesVraag(body) {
+  const { data: { session } } = await sb.auth.getSession();
+  const r = await fetch(SUPABASE_URL + '/functions/v1/filmpjes', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + session.access_token },
+    body: JSON.stringify(body),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.fout) throw new Error(j.fout || 'Ophalen bij YouTube mislukt');
+  return j;
+}
+
+let filmpjesKinderen = [];
+const kindVinkjes = (gekozen, naam) => filmpjesKinderen.map(k =>
+  `<label class="vink"><input type="checkbox" name="${naam}" value="${k.user_id}" ${gekozen.includes(k.user_id) ? 'checked' : ''}> ${esc(k.naam)}</label>`).join('');
+
+async function laadFilmpjes() {
+  const lijst = $('#filmpjesLijst');
+  const { data, error } = await sb.rpc('filmpjes_overzicht');
+  if (error) { lijst.innerHTML = `<p class="melding">${esc(/filmpjes_overzicht/.test(error.message) ? 'Filmpjes staat nog niet in de database (supabase/filmpjes.sql).' : error.message)}</p>`; return; }
+  filmpjesKinderen = data.kinderen;
+  const zonder = data.kinderen.filter(k => !k.mag).map(k => esc(k.naam));
+  const vorige = [...document.querySelectorAll('#filmpjeKinderen input:checked')].map(i => i.value);
+  $('#filmpjeKinderen').innerHTML = data.kinderen.length
+    ? 'Voor: ' + kindVinkjes($('#filmpjeKinderen').dataset.klaar ? vorige : data.kinderen.map(k => k.user_id), 'kind')
+    : '<span class="zacht">Nog geen kinderen.</span>';
+  $('#filmpjeKinderen').dataset.klaar = '1';
+  lijst.innerHTML = (zonder.length ? `<p class="zacht">Nog zonder vinkje Filmpjes (ziet de tegel nog niet): ${zonder.join(', ')}.</p>` : '')
+    + (data.bronnen.length ? data.bronnen.map(b => `
+    <div class="persoon bron" data-id="${b.id}">
+      <div class="rij">
+        ${b.plaatje ? `<img class="bronplaatje ${b.soort}" src="${esc(b.plaatje)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
+        <div class="bronnaam"><b>${esc(b.naam)}</b><span class="zacht">${b.soort === 'kanaal' ? 'Kanaal · nieuwe filmpjes komen vanzelf' : 'Eén filmpje' + (b.kanaal ? ' · ' + esc(b.kanaal) : '')}</span></div>
+        <button type="button" class="klein licht" data-weg>🗑 Verwijder</button>
+      </div>
+      <div class="rij">${kindVinkjes(b.kinderen, 'bronkind')}<span class="opgeslagen"></span></div>
+    </div>`).join('') : '<p class="zacht">Nog niets goedgekeurd.</p>');
+  for (const el of lijst.querySelectorAll('.bron')) {
+    const m = el.querySelector('.opgeslagen');
+    el.querySelector('[data-weg]').addEventListener('click', async () => {
+      m.textContent = 'Bezig…';
+      const { error } = await sb.rpc('filmpjes_verwijder', { p_bron: el.dataset.id });
+      if (error) { m.textContent = error.message; return; }
+      el.remove();
+    });
+    for (const i of el.querySelectorAll('input[name=bronkind]')) i.addEventListener('change', async () => {
+      m.textContent = 'Bezig…';
+      const { error } = await sb.rpc('filmpjes_kinderen', { p_bron: el.dataset.id, p_kinderen: [...el.querySelectorAll('input[name=bronkind]:checked')].map(x => x.value) });
+      m.textContent = error ? error.message : 'Opgeslagen ✓';
+    });
+  }
+}
+
+$('#filmpjeErbij').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, m = f.querySelector('.opgeslagen');
+  m.textContent = 'Even bij YouTube kijken…';
+  try {
+    const b = await filmpjesVraag({ actie: 'zoek', invoer: f.invoer.value });
+    const { error } = await sb.rpc('filmpjes_toevoegen', {
+      p_soort: b.soort, p_yt_id: b.yt_id, p_naam: b.naam, p_kanaal: b.kanaal, p_plaatje: b.plaatje,
+      p_kinderen: [...f.querySelectorAll('input[name=kind]:checked')].map(i => i.value),
+    });
+    if (error) throw error;
+    m.textContent = `${b.naam} toegevoegd ✓`;
+    f.invoer.value = '';
+    laadFilmpjes();
+  } catch (err) { m.textContent = err.message; }
+});
+
 // ---------- Nieuw account ----------
 let nieuwKlaar = false;
 function zetNieuwAccount() {
@@ -238,7 +310,7 @@ function zetNieuwAccount() {
   const f = $('#nieuwAccount');
   const tekenApps = () => {
     const kind = f.rol.value === 'kind';
-    $('#nieuwApps').innerHTML = APPS.map(a => `<label class="vink"><input type="checkbox" name="app" value="${a.id}" ${!kind || a.id !== 'gezin' ? 'checked' : ''}> ${a.icoon} ${a.naam}</label>`).join('');
+    $('#nieuwApps').innerHTML = APPS.map(a => `<label class="vink"><input type="checkbox" name="app" value="${a.id}" ${a.id === 'filmpjes' ? '' : !kind || a.id !== 'gezin' ? 'checked' : ''}> ${a.icoon} ${a.naam}</label>`).join('');
   };
   tekenApps();
   f.rol.addEventListener('change', tekenApps);
