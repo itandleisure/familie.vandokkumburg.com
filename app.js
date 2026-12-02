@@ -178,6 +178,7 @@ async function laadSpeeltijd() {
         <label class="vink"><input type="checkbox" name="aan" ${k.aan ? 'checked' : ''}> Speeltijd bijhouden</label></div>
       <div class="cijfers">
         <span>Vandaag over: <b>${r.beperkt ? mmss(r.tegoedSec) : 'onbeperkt'}</b></span>
+        ${s.dag_min_vandaag != null ? `<span class="vandaaganders">Vandaag ${s.dag_min_vandaag} min i.p.v. ${s.dag_min_standaard}</span>` : ''}
         <span>Gespeeld: ${mmss(s.gebruikt_sec)}</span>
         <span>Goede antwoorden: ${s.goed}</span>
         <span>Verdiend: +${r.verdiendMin} min</span>
@@ -189,7 +190,12 @@ async function laadSpeeltijd() {
         <button type="button" class="klein licht" data-extra="15">+15 min</button>
       </div>
       <div class="rij">
-        <label class="getal">Per dag <input type="number" name="dag" min="0" max="600" value="${s.dag_min}"> min</label>
+        <label class="getal">Alleen vandaag <input type="number" name="vandaag" min="0" max="900" value="${s.dag_min_vandaag ?? ''}" placeholder="${s.dag_min_standaard}"> min per dag</label>
+        <button type="button" class="klein licht" data-vandaag="zet">Zet voor vandaag</button>
+        ${s.dag_min_vandaag != null ? '<button type="button" class="klein licht" data-vandaag="terug">Terug naar standaard</button>' : ''}
+      </div>
+      <div class="rij">
+        <label class="getal">Standaard per dag <input type="number" name="dag" min="0" max="600" value="${s.dag_min_standaard ?? s.dag_min}"> min</label>
         <label class="getal">Elke <input type="number" name="goed" min="1" max="100" value="${s.goed_per_beloning}"> goed =</label>
         <label class="getal"><input type="number" name="min" min="0" max="120" value="${s.min_per_beloning}"> min extra</label>
         <label class="getal">Max. <input type="number" name="max" min="0" max="600" value="${s.max_extra_min}"> min extra per dag</label>
@@ -205,6 +211,14 @@ async function laadSpeeltijd() {
         p_user: f.dataset.id, p_aan: f.aan.checked, p_dag_min: +f.dag.value,
         p_goed_per_beloning: +f.goed.value, p_min_per_beloning: +f.min.value, p_max_extra_min: +f.max.value,
       });
+      if (error) { m.textContent = error.message; return; }
+      laadSpeeltijd();
+    });
+    for (const b of f.querySelectorAll('[data-vandaag]')) b.addEventListener('click', async () => {
+      const terug = b.dataset.vandaag === 'terug';
+      if (!terug && f.vandaag.value === '') { m.textContent = 'Vul eerst het aantal minuten voor vandaag in'; return; }
+      m.textContent = 'Bezig…';
+      const { error } = await sb.rpc('speeltijd_vandaag', { p_user: f.dataset.id, p_min: terug ? null : +f.vandaag.value });
       if (error) { m.textContent = error.message; return; }
       laadSpeeltijd();
     });

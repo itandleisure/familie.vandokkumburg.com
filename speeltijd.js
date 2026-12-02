@@ -55,7 +55,9 @@ async function maak() {
   function basis(mijn) {
     const d = vandaag();
     const s = mijn.server && mijn.server.datum === d ? mijn.server
-      : { ...STANDAARD, ...(mijn.server || {}), datum: d, gebruikt_sec: 0, goed: 0, extra_min: 0 };
+      : { ...STANDAARD, ...(mijn.server || {}), datum: d, gebruikt_sec: 0, goed: 0, extra_min: 0, dag_min_vandaag: null };
+    // nieuwe dag (nog zonder internet): een uitzondering van gisteren geldt niet meer
+    if (s.datum !== mijn.server?.datum && mijn.server?.dag_min_standaard != null) s.dag_min = mijn.server.dag_min_standaard;
     if (!mijn.server && ik.rol === 'kind') s.beperkt = true;
     if (!mijn.server && !ik.rol) s.beperkt = false; // onbekend en nog nooit online: niet blokkeren
     // nog niet verwerkte verschillen van vandaag erbij

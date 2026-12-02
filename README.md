@@ -38,7 +38,7 @@ De pagina blijft onzichtbaar tot de inlog en het recht gecontroleerd zijn. Zonde
 ## Speeltijd (schermtijd verdienen met leren)
 - Kinderen krijgen per dag een tegoed om te gamen (standaard 30 min). In Games telt het af; op = "Eerst even leren!".
 - Goede antwoorden in Leren (in één keer goed) leveren extra minuten op, met de melding "Je mag weer gamen!".
-- Ouders stellen per kind in Beheer in: minuten per dag, elke X goed = Y minuten, maximum extra per dag, en +/- minuten voor vandaag. Ouders zelf hebben geen limiet.
+- Ouders stellen per kind in Beheer in: standaard minuten per dag, alleen vandaag een andere speeltijd (morgen weer standaard), elke X goed = Y minuten, maximum extra per dag, en +/- minuten voor vandaag. Ouders zelf hebben geen limiet.
 - `speeltijd.js` doet het rekenwerk op de tablet en werkt ook offline; de verschillen gaan later in één pakketje naar Supabase (`speeltijd_sync`). Database: `supabase/speeltijd.sql`.
 
 ## Account aanmaken

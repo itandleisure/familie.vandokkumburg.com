@@ -21,8 +21,10 @@ create table if not exists speeltijd.dagen (
   gebruikt_sec int not null default 0 check (gebruikt_sec >= 0),
   goed int not null default 0 check (goed >= 0),        -- goede antwoorden in Leren (in één keer goed)
   extra_min int not null default 0,                      -- door een ouder bijgegeven (of afgetrokken)
+  dag_min_vandaag int check (dag_min_vandaag between 0 and 900), -- alleen deze dag een andere speeltijd (null = standaard)
   primary key (user_id, datum)
 );
+alter table speeltijd.dagen add column if not exists dag_min_vandaag int check (dag_min_vandaag between 0 and 900);
 
 -- Elk pakketje van de tablet heeft een eigen id, zodat een herhaalde verzending niet dubbel telt.
 create table if not exists speeltijd.pakketjes (
@@ -46,7 +48,9 @@ language sql stable security definer set search_path='' as $$
   select jsonb_build_object(
     'beperkt', coalesce(p.rol = 'kind', false) and coalesce(i.aan, true),
     'datum', p_datum,
-    'dag_min', coalesce(i.dag_min, 30),
+    'dag_min', coalesce(d.dag_min_vandaag, i.dag_min, 30),   -- wat vandaag geldt
+    'dag_min_standaard', coalesce(i.dag_min, 30),
+    'dag_min_vandaag', d.dag_min_vandaag,
     'goed_per_beloning', coalesce(i.goed_per_beloning, 10),
     'min_per_beloning', coalesce(i.min_per_beloning, 5),
     'max_extra_min', coalesce(i.max_extra_min, 45),
@@ -129,11 +133,23 @@ begin
   return speeltijd.stand(p_user, speeltijd.vandaag());
 end $$;
 
+-- Ouder zet alleen voor vandaag een andere speeltijd per dag (bijv. 120 min); morgen geldt weer de standaard.
+-- p_min null = vandaag weer de standaard.
+create or replace function public.speeltijd_vandaag(p_user uuid, p_min int)
+returns jsonb language plpgsql security definer set search_path='' as $$
+begin
+  if not toegang.is_ouder() then raise exception 'Alleen een ouder mag dit aanpassen' using errcode='42501'; end if;
+  if p_min is not null and p_min not between 0 and 900 then raise exception 'Kies tussen 0 en 900 minuten'; end if;
+  insert into speeltijd.dagen(user_id, datum, dag_min_vandaag) values (p_user, speeltijd.vandaag(), p_min)
+    on conflict (user_id, datum) do update set dag_min_vandaag = excluded.dag_min_vandaag;
+  return speeltijd.stand(p_user, speeltijd.vandaag());
+end $$;
+
 revoke all on function speeltijd.vandaag(), speeltijd.stand(uuid, date) from public, anon, authenticated;
 revoke all on function public.speeltijd_stand(), public.speeltijd_sync(uuid, jsonb), public.speeltijd_overzicht(),
-  public.speeltijd_zet(uuid, boolean, int, int, int, int), public.speeltijd_extra(uuid, int) from public, anon;
+  public.speeltijd_zet(uuid, boolean, int, int, int, int), public.speeltijd_extra(uuid, int), public.speeltijd_vandaag(uuid, int) from public, anon;
 grant execute on function public.speeltijd_stand(), public.speeltijd_sync(uuid, jsonb), public.speeltijd_overzicht(),
-  public.speeltijd_zet(uuid, boolean, int, int, int, int), public.speeltijd_extra(uuid, int) to authenticated;
+  public.speeltijd_zet(uuid, boolean, int, int, int, int), public.speeltijd_extra(uuid, int), public.speeltijd_vandaag(uuid, int) to authenticated;
 
 -- Startwaarden: Zoë (4) verdient sneller dan Sven (9).
 insert into speeltijd.instellingen(user_id, goed_per_beloning)
