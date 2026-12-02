@@ -12,7 +12,7 @@ Centrale inlog voor het gezin en de keuze naar **Gezin**, **Games** en **Leren**
 - `sessie.js` bewaart de inlog in een cookie op `.vandokkumburg.com`. Daardoor ben je na één keer inloggen ook ingelogd op leren. en games. (en straks gezin.vandokkumburg.com).
 
 ## Versienummer
-Onderaan staat "Familie · versie N" (`index.html`). Hoog N met 1 op bij elke push. Gezin, Games en Leren tonen hun eigen nummer op hun beginscherm.
+Onderaan staat "Familie · versie N" (`index.html`). Hoog N met 1 op bij elke push. `sw.js` (zonder cache) zorgt dat een nieuwe versie meteen doorkomt; de paden /gezin/, /games/ en /leren/ slaat hij over, die hebben een eigen service worker. Gezin, Games en Leren tonen hun eigen nummer op hun beginscherm.
 
 ## Een app laten meedoen
 ```js

@@ -132,3 +132,13 @@ sb.auth.onAuthStateChange(event => {
   }
 });
 laad();
+
+// Altijd de nieuwste versie: service worker zonder cache (sw.js); bij een nieuwe sw.js één keer herladen.
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  const had = !!navigator.serviceWorker.controller;
+  let herladen = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !herladen) { herladen = true; location.reload(); } });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+  }).catch(() => {});
+}
