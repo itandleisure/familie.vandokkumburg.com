@@ -183,6 +183,7 @@ async function laadSpeeltijd() {
         <span>Gespeeld: ${mmss(s.gebruikt_sec)}</span>
         <span>Goede antwoorden: ${s.goed}</span>
         <span>Verdiend: +${r.verdiendMin} min</span>
+        ${s.bonus_min ? `<span>Stickerboek: +${s.bonus_min} min</span>` : ''}
         ${s.extra_min ? `<span>Van jullie: ${s.extra_min > 0 ? '+' : ''}${s.extra_min} min</span>` : ''}
       </div>
       <div class="rij">

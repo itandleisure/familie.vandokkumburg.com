@@ -7,24 +7,26 @@
 //   st.stand()   -> { beperkt, tegoedSec, verdiendMin, extraMin, dagMin, goed, nogGoed, minPerBeloning, maxBereikt }
 //   st.gebruik(sec)   // Games: seconden gespeeld
 //   st.goed()         // Leren: één goed antwoord; geeft { beloondMin, wasOp } terug
+//   st.bonus(min)     // Leren: bonusminuten, bijv. voor een vol stickerboek
 //   st.op(fn)         // fn(stand) bij elke verandering, ook vanuit een ander tabblad
 import { sb } from './sessie.js';
 
-const SLEUTEL = 'vdk-speeltijd';
+const SLEUTEL = 'vdk-speeltijd2';
+const OUDE_SLEUTEL = 'vdk-speeltijd'; // eerdere versie zonder server: alleen bonusminuten per account
 const STANDAARD = { beperkt: true, dag_min: 30, goed_per_beloning: 10, min_per_beloning: 5, max_extra_min: 45 };
 
 export const vandaag = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(new Date());
 
 // Pure rekenregel, ook gebruikt door Beheer
-export function reken(s, extraSec = 0, extraGoed = 0) {
+export function reken(s, extraSec = 0, extraGoed = 0, extraBonus = 0) {
   const goed = (s.goed || 0) + extraGoed;
   const per = Math.max(1, s.goed_per_beloning || 10);
   const verdiendMin = Math.min(s.max_extra_min ?? 45, Math.floor(goed / per) * (s.min_per_beloning ?? 5));
-  const extraMin = s.extra_min || 0;
+  const extraMin = (s.extra_min || 0) + (s.bonus_min || 0) + extraBonus;
   const dagMin = s.dag_min ?? 30;
   const tegoedSec = Math.max(0, (dagMin + verdiendMin + extraMin) * 60 - (s.gebruikt_sec || 0) - extraSec);
   const maxBereikt = verdiendMin >= (s.max_extra_min ?? 45);
-  return { beperkt: !!s.beperkt, tegoedSec, verdiendMin, extraMin, dagMin, goed, nogGoed: per - (goed % per), minPerBeloning: s.min_per_beloning ?? 5, maxBereikt };
+  return { beperkt: !!s.beperkt, tegoedSec, verdiendMin, extraMin, bonusMin: (s.bonus_min || 0) + extraBonus, dagMin, goed, nogGoed: per - (goed % per), minPerBeloning: s.min_per_beloning ?? 5, maxBereikt };
 }
 
 function leesAlles() { try { return JSON.parse(localStorage.getItem(SLEUTEL) || '{}'); } catch { return {}; } }
@@ -55,18 +57,29 @@ async function maak() {
   function basis(mijn) {
     const d = vandaag();
     const s = mijn.server && mijn.server.datum === d ? mijn.server
-      : { ...STANDAARD, ...(mijn.server || {}), datum: d, gebruikt_sec: 0, goed: 0, extra_min: 0, dag_min_vandaag: null };
+      : { ...STANDAARD, ...(mijn.server || {}), datum: d, gebruikt_sec: 0, goed: 0, extra_min: 0, bonus_min: 0, dag_min_vandaag: null };
     // nieuwe dag (nog zonder internet): een uitzondering van gisteren geldt niet meer
     if (s.datum !== mijn.server?.datum && mijn.server?.dag_min_standaard != null) s.dag_min = mijn.server.dag_min_standaard;
     if (!mijn.server && ik.rol === 'kind') s.beperkt = true;
     if (!mijn.server && !ik.rol) s.beperkt = false; // onbekend en nog nooit online: niet blokkeren
     // nog niet verwerkte verschillen van vandaag erbij
-    let sec = 0, goed = 0;
+    let sec = 0, goed = 0, bonus = 0;
     for (const bron of [mijn.wacht, ...(mijn.onderweg ? [Object.fromEntries(mijn.onderweg.items.map(i => [i.datum, i]))] : [])]) {
-      const v = bron && bron[d]; if (v) { sec += v.sec || 0; goed += v.goed || 0; }
+      const v = bron && bron[d]; if (v) { sec += v.sec || 0; goed += v.goed || 0; bonus += v.bonus || 0; }
     }
-    return reken(s, sec, goed);
+    return reken(s, sec, goed, bonus);
   }
+
+  // Bonus uit de vorige versie (vol stickerboek, alleen op dit apparaat) eenmalig overnemen
+  try {
+    const oud = JSON.parse(localStorage.getItem(OUDE_SLEUTEL) || '{}');
+    if (oud[uid]) {
+      const min = Math.min(60, Math.round(oud[uid].bonus || 0));
+      if (min > 0) tel('bonus', min);
+      delete oud[uid];
+      localStorage.setItem(OUDE_SLEUTEL, JSON.stringify(oud));
+    }
+  } catch {}
 
   const luisteraars = new Set();
   const meld = () => { const s = basis(lees()); for (const f of luisteraars) try { f(s); } catch {} };
@@ -74,8 +87,8 @@ async function maak() {
 
   function tel(veld, n) {
     const mijn = lees(); const d = vandaag();
-    const v = mijn.wacht[d] || (mijn.wacht[d] = { sec: 0, goed: 0 });
-    v[veld] += n;
+    const v = mijn.wacht[d] || (mijn.wacht[d] = { sec: 0, goed: 0, bonus: 0 });
+    v[veld] = (v[veld] || 0) + n;
     schrijf(mijn);
   }
 
@@ -85,7 +98,7 @@ async function maak() {
     bezig = (async () => {
       const mijn = lees();
       if (!mijn.onderweg) {
-        const items = Object.entries(mijn.wacht).filter(([, v]) => v.sec || v.goed).map(([datum, v]) => ({ datum, sec: Math.round(v.sec), goed: v.goed })).slice(-14);
+        const items = Object.entries(mijn.wacht).filter(([, v]) => v.sec || v.goed || v.bonus).map(([datum, v]) => ({ datum, sec: Math.round(v.sec || 0), goed: v.goed || 0, bonus: v.bonus || 0 })).slice(-14);
         if (items.length) { mijn.onderweg = { id: uuid(), items }; mijn.wacht = {}; schrijf(mijn); }
       }
       const nu = lees();
@@ -114,6 +127,11 @@ async function maak() {
       const beloondMin = na.verdiendMin - voor.verdiendMin;
       if (beloondMin > 0) sync().catch(() => {});
       return { beloondMin, wasOp: voor.beperkt && voor.tegoedSec <= 0, stand: na };
+    },
+    bonus(min) {
+      const voor = basis(lees());
+      if (min > 0) { tel('bonus', Math.min(60, Math.round(min))); meld(); sync().catch(() => {}); }
+      return { wasOp: voor.beperkt && voor.tegoedSec <= 0, stand: basis(lees()) };
     },
     sync: () => sync().catch(() => basis(lees())),
     op(fn) { luisteraars.add(fn); return () => luisteraars.delete(fn); },
