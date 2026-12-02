@@ -41,3 +41,5 @@ header nav{display:flex;gap:6px}
 button.klein{padding:7px 12px;font-size:.95rem}
 button.licht{background:var(--zand);color:var(--tekst)}
 .vandaaganders{background:#fff3cd;border-radius:8px;padding:0 8px}
+
+.versie { text-align: center; font-size: .8rem; margin: 2rem 0 1rem; }
