@@ -22,12 +22,14 @@ export function reken(s, extraSec = 0, extraGoed = 0, extraBonus = 0) {
   const goed = (s.goed || 0) + extraGoed;
   const per = Math.max(1, s.goed_per_beloning || 10);
   const verdiendMin = Math.min(s.max_extra_min ?? 45, Math.floor(goed / per) * (s.min_per_beloning ?? 0));
-  const extraMin = (s.extra_min || 0) + (s.bonus_min || 0) + extraBonus;
+  // Verdiend (goede antwoorden + stickerboek) samen hoogstens max_extra_min per dag; minuten van ouders tellen altijd.
+  const bonusMin = (s.bonus_min || 0) + extraBonus;
+  const verdiendTotaal = Math.min(s.max_extra_min ?? 45, verdiendMin + bonusMin);
+  const extraMin = (s.extra_min || 0) + bonusMin;
   const dagMin = s.dag_min ?? 30;
-  const tegoedSec = Math.max(0, (dagMin + verdiendMin + extraMin) * 60 - (s.gebruikt_sec || 0) - extraSec);
-  // Geen minuten per goed antwoord ingesteld (0) telt als 'niets meer te verdienen'.
-  const maxBereikt = !(s.min_per_beloning ?? 0) || verdiendMin >= (s.max_extra_min ?? 45);
-  return { beperkt: !!s.beperkt, tegoedSec, verdiendMin, extraMin, bonusMin: (s.bonus_min || 0) + extraBonus, dagMin, goed, nogGoed: per - (goed % per), minPerBeloning: s.min_per_beloning ?? 0, boekMin: s.boek_min ?? 15, maxBereikt };
+  const tegoedSec = Math.max(0, (dagMin + verdiendTotaal + (s.extra_min || 0)) * 60 - (s.gebruikt_sec || 0) - extraSec);
+  const maxBereikt = verdiendTotaal >= (s.max_extra_min ?? 45);
+  return { beperkt: !!s.beperkt, tegoedSec, verdiendMin, extraMin, bonusMin, verdiendTotaal, dagMin, goed, nogGoed: per - (goed % per), minPerBeloning: s.min_per_beloning ?? 0, boekMin: s.boek_min ?? 15, maxBereikt };
 }
 
 function leesAlles() { try { return JSON.parse(localStorage.getItem(SLEUTEL) || '{}'); } catch { return {}; } }
