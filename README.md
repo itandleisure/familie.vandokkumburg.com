@@ -56,3 +56,11 @@ In Beheer onder "Nieuw account". Dat loopt via de Edge Function `account-aanmake
 - Kijken gaat van hetzelfde speeltijdtegoed af als gamen (`speeltijd.js`). Op = stoppen, met de tip om in Leren minuten te verdienen.
 - Database: `supabase/filmpjes.sql`. Ophalen bij YouTube: Edge Function `filmpjes` (verify_jwt uit, controleert zelf de inlog).
 - Fully Kiosk: zet "Enable Fullscreen Videos" aan. Als je een URL-whitelist gebruikt, voeg dan toe: `*youtube-nocookie.com*`, `*youtube.com/iframe_api*`, `*youtube.com/s/*`, `*googlevideo.com*`, `*ytimg.com*`, `*ggpht.com*`, `*googleusercontent.com*`.
+
+## Klusjes (met pictogrammen, voor kinderen die nog niet lezen)
+- Tegel **Klusjes** (`/klusjes/`). Je ziet hem pas als een ouder bij "Wie mag waarbij?" het vinkje Klusjes aanzet (standaard uit).
+- Elke klus is een groot pictogram met daaronder de stappen als pictogrammen in volgorde (bijv. 🧸 ➜ 📦 ➜ 👕 ➜ 🧺 ➜ 🛏️), een kleine naam als steuntje en de beloning: 🪙 zakgeld en/of 🎮 speeltijdminuten.
+- Het kind tikt de grote ✅; de klus wacht dan (⏳) tot een ouder in Beheer op **✓ Goed** tikt. Per ongeluk getikt? ↩️ draait het terug. Elke klus kan één keer per dag.
+- Goedgekeurd: het zakgeld komt in het spaarpotje 🐷 van het kind, de minuten komen bij het speeltijdtegoed van vandaag (zelfde tegoed als Games en Filmpjes). Het kind ziet een feestje ⭐ met de beloning.
+- In Beheer onder "Klusjes": goedkeuren, spaarpotjes (Uitbetaald / Erbij) en klusjes maken of aanpassen door pictogrammen aan te tikken uit een vaste set (of een eigen emoji). Per klus kies je voor welke kinderen hij is.
+- Database: `supabase/klusjes.sql` (schema `klusjes`, functies `klusjes_*` in public). Zet ook `klusjes` bij de toegestane onderdelen, zonder andere onderdelen weg te halen.

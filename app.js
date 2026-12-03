@@ -1,5 +1,6 @@
 import { sb, APPS, mijnToegang, SUPABASE_URL, SUPABASE_KEY } from './sessie.js';
 import { speeltijd, reken } from './speeltijd.js';
+import { laadKlusjes } from './klusjes/beheer.js';
 
 const $ = s => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -48,9 +49,14 @@ async function laad() {
   $('#tegels').innerHTML = (mijn.length
     ? mijn.map(a => `<a class="tegel" href="${a.url}"><div class="icoon">${a.icoon}</div><b>${a.naam}</b><span>${a.uitleg}</span></a>`).join('')
     : '<p class="zacht">Je hebt nog nergens toegang toe. Vraag een ouder om je toegang te geven.</p>')
-    + (ik.rol === 'ouder' ? '<a class="tegel beheer" href="#beheer" id="beheerTegel"><div class="icoon">⚙️</div><b>Beheer</b><span>Accounts, rechten, speeltijd en filmpjes</span></a>' : '');
+    + (ik.rol === 'ouder' ? '<a class="tegel beheer" href="#beheer" id="beheerTegel"><div class="icoon">⚙️</div><b>Beheer</b><span>Accounts, rechten, speeltijd, filmpjes en klusjes</span></a>' : '');
   const bt = $('#beheerTegel');
   if (bt) bt.addEventListener('click', e => { e.preventDefault(); history.pushState(null, '', '#beheer'); toonBeheer(true); });
+  // Wachten er klusjes op goedkeuring? Dan staat dat op de tegel Beheer.
+  if (bt) sb.rpc('klusjes_overzicht').then(({ data }) => {
+    const n = data?.wacht?.length || 0;
+    if (n) bt.querySelector('span').textContent = `⏳ ${n} ${n === 1 ? 'klusje wacht' : 'klusjes wachten'} op goedkeuring`;
+  }).catch(() => {});
   toonMijnSpeeltijd(ik);
 
   $('#beheerKnop').hidden = ik.rol !== 'ouder';
@@ -74,6 +80,7 @@ window.addEventListener('popstate', () => { if (!$('#beheerKnop').hidden) toonBe
 async function laadBeheer(mijnId) {
   laadSpeeltijd();
   laadFilmpjes();
+  laadKlusjes();
   zetNieuwAccount();
   const { data, error } = await sb.rpc('toegang_overzicht');
   if (error) { $('#mensen').innerHTML = `<p class="melding">${esc(error.message)}</p>`; return; }
@@ -317,7 +324,7 @@ function zetNieuwAccount() {
   const f = $('#nieuwAccount');
   const tekenApps = () => {
     const kind = f.rol.value === 'kind';
-    $('#nieuwApps').innerHTML = APPS.map(a => `<label class="vink"><input type="checkbox" name="app" value="${a.id}" ${a.id === 'filmpjes' ? '' : !kind || a.id !== 'gezin' ? 'checked' : ''}> ${a.icoon} ${a.naam}</label>`).join('');
+    $('#nieuwApps').innerHTML = APPS.filter(a => a.id !== 'klusjes').map(a => `<label class="vink"><input type="checkbox" name="app" value="${a.id}" ${a.id === 'filmpjes' ? '' : !kind || a.id !== 'gezin' ? 'checked' : ''}> ${a.icoon} ${a.naam}</label>`).join('');
   };
   tekenApps();
   f.rol.addEventListener('change', tekenApps);
