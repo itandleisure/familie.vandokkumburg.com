@@ -49,6 +49,15 @@ jobs:
             rsync -a --exclude .git --exclude .github --exclude supabase --exclude '*.md' --exclude CNAME apps/$a/ _site/$a/
           done
           touch _site/.nojekyll
+          # Versienummer per onderdeel voor de tegels op de beginpagina
+          nr() { grep -oE "$2" "$1" | head -1 | grep -oE '[0-9]+' || echo 0; }
+          printf '{"familie":%s,"gezin":%s,"games":%s,"leren":%s,"filmpjes":%s}\n' \
+            "$(nr _site/index.html 'id="versieNr">versie [0-9]+')" \
+            "$(nr _site/gezin/index.html 'id="versieNr">versie [0-9]+')" \
+            "$(nr _site/games/index.html 'id="versieNr">Versie [0-9]+')" \
+            "$(nr _site/leren/js/app.js 'export const VERSIE = [0-9]+')" \
+            "$(nr _site/filmpjes/index.html 'id="versieNr">versie [0-9]+')" > _site/versies.json
+          cat _site/versies.json
           mkdir -p .gepubliceerd && echo ok > .gepubliceerd/ok
       - uses: actions/upload-pages-artifact@v3
         if: steps.cache.outputs.cache-hit != 'true' || github.event_name != 'schedule'

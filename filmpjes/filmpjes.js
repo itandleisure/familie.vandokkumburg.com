@@ -164,3 +164,9 @@ setInterval(() => {
   const s = stand();
   if (s.beperkt && s.tegoedSec <= 0) { sluit(); toonOp(); st.sync(); }
 }, 1000);
+
+// Versienummer onderaan (filmpjes/index.html, ophogen bij elke wijziging aan Filmpjes) en knop "Zoek naar updates".
+import('../updates.js').then(m => m.updates({
+  huidig: Number(document.getElementById('versieNr').textContent.match(/\d+/)[0]),
+  bron: 'index.html', patroon: /id="versieNr">versie (\d+)/, knop: document.getElementById('updates'), sleutel: 'filmpjes',
+})).catch(() => {});

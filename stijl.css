@@ -20,6 +20,7 @@ button.link{background:none;color:var(--blauw);padding:4px;text-decoration:under
 .tegel .icoon{font-size:2.4rem}
 .tegel b{display:block;font-size:1.25rem;margin-top:6px}
 .tegel span{color:var(--zacht);font-size:.95rem}
+.tegelversie{display:block;margin-top:8px;color:var(--zacht);font-size:.8rem}
 #beheer{margin-top:34px}
 .persoon{background:#fff;border-radius:14px;padding:14px 16px;margin:10px 0;box-shadow:0 1px 6px #0001;display:grid;gap:10px}
 .persoon .rij{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
