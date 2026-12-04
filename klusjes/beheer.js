@@ -31,6 +31,8 @@ export async function laadKlusjes() {
 // ---------- Wacht op goedkeuring ----------
 function tekenWacht() {
   const w = overzicht.wacht;
+  // Aantal dat wacht op de knop Klusjes bovenaan Beheer
+  const t = $('#klusjesTeller'); if (t) { t.textContent = w.length; t.hidden = !w.length; }
   $('#klusjesWacht').innerHTML = w.length ? `<h3 class="subkop">⏳ Wacht op jou</h3>` + w.map(g => `
     <div class="persoon klwacht" data-id="${g.id}">
       <div class="rij"><span class="klicoon">${esc(g.icoon)}</span>

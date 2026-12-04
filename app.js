@@ -88,6 +88,16 @@ function toonBeheer(aan, mijnId) {
 }
 $('#beheerKnop').addEventListener('click', () => { history.pushState(null, '', '#beheer'); toonBeheer(true); });
 $('#terugKnop').addEventListener('click', () => { history.pushState(null, '', location.pathname + location.search); toonBeheer(false); });
+// Knoppen bovenaan Beheer: één onderdeel tegelijk. De laatst gekozen knop wordt onthouden.
+function kiesTab(naam) {
+  if (!document.querySelector(`.beheertabs [data-tab="${naam}"]`)) naam = 'speeltijd';
+  for (const b of document.querySelectorAll('.beheertabs [data-tab]')) b.setAttribute('aria-selected', b.dataset.tab === naam);
+  for (const t of document.querySelectorAll('.tabblad')) t.hidden = t.dataset.tab !== naam;
+  try { localStorage.setItem('beheer.tab', naam); } catch {}
+}
+for (const b of document.querySelectorAll('.beheertabs [data-tab], [data-naar]')) b.addEventListener('click', () => { kiesTab(b.dataset.tab || b.dataset.naar); scrollTo(0, 0); });
+try { kiesTab(localStorage.getItem('beheer.tab') || 'speeltijd'); } catch { kiesTab('speeltijd'); }
+
 window.addEventListener('popstate', () => { if (!$('#beheerKnop').hidden) toonBeheer(location.hash === '#beheer'); });
 
 async function laadBeheer(mijnId) {

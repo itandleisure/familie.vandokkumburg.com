@@ -79,3 +79,11 @@ button.licht{background:var(--zand);color:var(--tekst)}
 .klbewerk input[type=number]{width:4.6em;padding:7px 8px}
 .klbewerk input[name=zakgeld]{flex:0 0 5em!important;width:5em}
 .klbewerk input[name=eigen]{flex:0 0 4em!important;width:4em;font-size:1.4rem;padding:4px 8px}
+
+/* Knoppen bovenaan Beheer */
+.beheertabs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 22px;position:sticky;top:0;z-index:5;background:var(--zand);padding:8px 0}
+.beheertabs button{background:#fff;color:var(--tekst);box-shadow:0 1px 6px #0001;border:2px solid transparent;flex:1 1 auto}
+.beheertabs button[aria-selected=true]{background:var(--blauw);color:#fff}
+.beheertabs .teller{display:inline-block;min-width:1.4em;padding:0 6px;border-radius:999px;background:var(--terra);color:#fff;font-size:.85rem;font-weight:700}
+.tabblad h2:first-child{margin-top:0}
+.zacht button.link{padding:0;font-size:inherit}

@@ -2,7 +2,7 @@
 
 Live op https://familie.vandokkumburg.com (GitHub Pages, branch `main`, root).
 
-Centrale inlog voor het gezin en de keuze naar **Gezin**, **Games** en **Leren**. Je ziet alleen de onderdelen waar je toegang toe hebt. Een ouder ziet onderaan "Wie mag waarbij?" en zet daar per persoon naam, rol en apps.
+Centrale inlog voor het gezin en de keuze naar **Gezin**, **Games** en **Leren**. Je ziet alleen de onderdelen waar je toegang toe hebt. Een ouder opent **Beheer** en kiest bovenaan een knop: 🎮 Speeltijd, 📺 Filmpjes, 🧹 Klusjes (met het aantal dat op goedkeuring wacht) of 👥 Wie mag waarbij? (naam, rol en apps per persoon, plus Nieuw account). De laatst gekozen knop wordt onthouden.
 
 ## Hoe het werkt
 - Supabase-project `gezinfamilievandokkumburg` (dezelfde gebruikers als de gezinsapp).
@@ -48,7 +48,7 @@ De pagina blijft onzichtbaar tot de inlog en het recht gecontroleerd zijn. Zonde
 - `speeltijd.js` doet het rekenwerk op de tablet en werkt ook offline; de verschillen gaan later in één pakketje naar Supabase (`speeltijd_sync`). Database: `supabase/speeltijd.sql`, plus `supabase/boek_min.sql` (minuten voor een vol stickerboek per kind, in Beheer in stapjes van 5).
 
 ## Account aanmaken
-In Beheer onder "Nieuw account". Dat loopt via de Edge Function `account-aanmaken` (`supabase/functions/`), die controleert of je ouder bent.
+In Beheer onder de knop "Wie mag waarbij?", bij "Nieuw account". Dat loopt via de Edge Function `account-aanmaken` (`supabase/functions/`), die controleert of je ouder bent.
 
 ## Filmpjes (goedgekeurde YouTube-kanalen)
 - Tegel **Filmpjes** (`/filmpjes/`). Je ziet hem pas als een ouder bij "Wie mag waarbij?" het vinkje Filmpjes aanzet.
