@@ -88,5 +88,7 @@ In Beheer onder de knop "Wie mag waarbij?", bij "Nieuw account". Dat loopt via d
 - Per plek een kleine infohub: foto's van iedereen (veeg erdoorheen, tik voor groot), 👍 duimpje (met wie er een gaf), reacties/korte reviews, 🧭 Route (Apple Kaarten) en wat er leuk is, voor welke leeftijd.
 - Plek toevoegen: naam, soort, plaats, omschrijving, leeftijd en waar het is: tik op de kaart, **📍 Waar ik nu sta**, de GPS uit de foto (als de telefoon die meestuurt) of plak een kaartlink. De speld is te verslepen.
 - Iedereen met het vinkje mag plekken toevoegen, foto's erbij zetten, duimpjes geven en reageren. Eigen plekken, foto's en reacties pas je zelf aan of haal je weg; een ouder mag alles.
+- Per plek ook een optionele **website met meer info** (`info_link`, knop ℹ️ Meer info), los van de kaartlink.
+- **Openbare zwembaden**: 13 gemeentelijke zwembaden in de Axarquía en Rincón de la Victoria staan erin (stap 8 van `supabase/uitjeskaart.sql`, vaste id's), met korte info en een link naar de gemeente of het nieuws, zonder foto vanwege auteursrecht. Ze hebben geen coördinaten: de app zoekt ze bij het openen op naam en plaats op de kaart.
 - De oude Uitjes uit Gezin (tabel `outings`) zijn eenmalig overgenomen, met foto en "wat vonden we ervan" als eerste reactie. Gezin stuurt `#uitjes` door naar de Uitjeskaart.
 - Opslag: privé bucket `uitjeskaart` (`<plek>/<foto>.jpg` en `_klein.jpg`), tijdelijke links van een uur. Database: `supabase/uitjeskaart.sql` (schema `uitjeskaart`, functies `uitjeskaart_*`). Eigen versienummer onderaan (`uitjeskaart/index.html`).

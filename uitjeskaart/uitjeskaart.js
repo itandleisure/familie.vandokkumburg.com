@@ -337,6 +337,7 @@ async function tekenPlek(p) {
       <div class="acties">
         <button type="button" id="duim" class="duim${p.mijn_duim ? ' aan' : ''}" aria-pressed="${p.mijn_duim}">👍 <b>${p.duimpjes}</b></button>
         <a class="knop" href="${esc(routeLink(p))}" target="_blank" rel="noopener">🧭 Route</a>
+        ${veiligeLink(p.info_link) ? `<a class="knop licht" href="${esc(veiligeLink(p.info_link))}" target="_blank" rel="noopener">ℹ️ Meer info</a>` : ''}
         ${info.mag_aanpassen ? '<button type="button" id="pasAan" class="licht">✏️ Aanpassen</button>' : ''}
       </div>
       <p class="zacht klein">${duimTekst}${p.door_naam && p.door ? ` · Toegevoegd door ${esc(p.door_naam)}` : ''}${heeftPlek(p) ? '' : ' · Staat nog niet op de kaart'}</p>
@@ -528,6 +529,7 @@ function bewerk(p = null) {
   f.omschrijving.value = p?.omschrijving || '';
   f.leeftijd.value = p ? leeftijdInvul(p) : '';
   f.kaart_link.value = p?.kaart_link || '';
+  f.info_link.value = p?.info_link || '';
   $('#plaatsen').innerHTML = [...new Set(plekken.map(x => x.plaats).filter(Boolean))].map(x => `<option value="${esc(x)}">`).join('');
   $('#venster').showModal();
   if (!kiesKaart) {
@@ -569,6 +571,7 @@ $('#plekForm').addEventListener('submit', async e => {
   if (!f.naam.value.trim()) { m.textContent = 'Vul een naam in'; return; }
   if (!leeftijd) { m.textContent = 'Leeftijd snap ik niet. Schrijf bijv. 2-10, tot 12 of vanaf 6'; return; }
   if (f.kaart_link.value && !veiligeLink(f.kaart_link.value)) { m.textContent = 'De kaartlink moet beginnen met https://'; return; }
+  if (f.info_link.value && !veiligeLink(f.info_link.value)) { m.textContent = 'De infolink moet beginnen met https://'; return; }
   const files = bewerkt ? [] : [...f.fotos.files];
   $('#bewaar').disabled = true; m.textContent = 'Opslaan…';
   let gezocht = null;
@@ -579,7 +582,7 @@ $('#plekForm').addEventListener('submit', async e => {
   }
   const { data: id, error } = await sb.rpc('uitjeskaart_bewaar', {
     p_id: bewerkt?.id || null, p_naam: f.naam.value, p_soort: f.soort.value, p_plaats: f.plaats.value, p_omschrijving: f.omschrijving.value,
-    p_leeftijd_min: leeftijd.min, p_leeftijd_max: leeftijd.max, p_lat: gekozen?.[0] ?? null, p_lng: gekozen?.[1] ?? null, p_kaart_link: f.kaart_link.value.trim(),
+    p_leeftijd_min: leeftijd.min, p_leeftijd_max: leeftijd.max, p_lat: gekozen?.[0] ?? null, p_lng: gekozen?.[1] ?? null, p_kaart_link: f.kaart_link.value.trim(), p_info_link: f.info_link.value.trim(),
   });
   if (error) { $('#bewaar').disabled = false; m.textContent = error.message; return; }
   if (files.length) await uploadAlles(id, files, m);
