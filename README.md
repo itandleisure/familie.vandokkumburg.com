@@ -12,8 +12,10 @@ Centrale inlog voor het gezin en de keuze naar **Gezin**, **Games** en **Leren**
 - `sessie.js` bewaart de inlog in een cookie op `.vandokkumburg.com`. Daardoor ben je na één keer inloggen ook ingelogd op leren. en games. (en straks gezin.vandokkumburg.com).
 
 ## Versienummer
-Naast het nummer staat de knop **Zoek naar updates**; `updates.js` herlaadt ook vanzelf één keer als de server een hoger nummer heeft (bij openen en bij terugkomen in het tabblad). Gezin en Games gebruiken hetzelfde bestand via `/updates.js`.
-Onderaan staat "Familie · versie N" (`index.html`). Hoog N met 1 op bij elke push. `sw.js` (zonder cache) zorgt dat een nieuwe versie meteen doorkomt; de paden /gezin/, /games/ en /leren/ slaat hij over, die hebben een eigen service worker. Gezin, Games en Leren tonen hun eigen nummer op hun beginscherm.
+Naast het nummer staat de knop **Zoek naar updates**; `updates.js` herlaadt ook vanzelf één keer als de server een hoger nummer heeft (bij openen en bij terugkomen in het tabblad). Gezin, Games en Filmpjes gebruiken hetzelfde bestand via `../updates.js`.
+Onderaan staat "Familie · versie N" (`index.html`). Hoog N met 1 op bij elke push. `sw.js` (zonder cache) zorgt dat een nieuwe versie meteen doorkomt; de paden /gezin/, /games/ en /leren/ slaat hij over, die hebben een eigen service worker. Gezin, Games, Leren en Filmpjes tonen hun eigen nummer op hun beginscherm (Filmpjes: `filmpjes/index.html`, ophogen bij elke wijziging aan Filmpjes).
+Op de tegels van de beginpagina staat per onderdeel het nummer dat live staat ("Gezin · versie 96"). Dat komt uit `versies.json`, die de workflow *Site samenstellen* bij elke publicatie maakt uit de vier repo's; een nieuw onderdeel = daar een regel bij en een `id` in `APPS`.
+Herladen voor een update gaat via een adres met `?v=<nummer>` (wordt daarna weer uit de adresbalk gehaald), zodat de iPhone niet de oude pagina uit zijn eigen geheugen pakt. Lukt het dan nog niet, dan zegt de knop: sluit de app helemaal en open hem opnieuw.
 
 ## Een app laten meedoen
 ```js
@@ -56,6 +58,13 @@ In Beheer onder "Nieuw account". Dat loopt via de Edge Function `account-aanmake
 - Kijken gaat van hetzelfde speeltijdtegoed af als gamen (`speeltijd.js`). Op = stoppen, met de tip om in Leren minuten te verdienen.
 - Database: `supabase/filmpjes.sql`. Ophalen bij YouTube: Edge Function `filmpjes` (verify_jwt uit, controleert zelf de inlog).
 - Fully Kiosk: zet "Enable Fullscreen Videos" aan. Als je een URL-whitelist gebruikt, voeg dan toe: `*youtube-nocookie.com*`, `*youtube.com/iframe_api*`, `*youtube.com/s/*`, `*googlevideo.com*`, `*ytimg.com*`, `*ggpht.com*`, `*googleusercontent.com*`.
+
+## Fotoalbum (privé foto's)
+- Tegel **Fotoalbum** (`/fotoalbum/`). Je ziet hem pas als een ouder bij "Wie mag waarbij?" het vinkje Fotoalbum aanzet (standaard uit, ook bij nieuwe accounts).
+- Iedereen met het vinkje kan kijken. Ouders (met het vinkje) maken albums, geven ze een andere naam, uploaden en verwijderen.
+- Uploaden: in een album op **Foto's toevoegen** tikken; de iPhone opent de fotobibliotheek en je kiest er meerdere tegelijk. Op het toestel wordt elke foto verkleind (lange kant 2048 px, JPEG) met een voorbeeld van 400 px; de datum komt uit de foto zelf.
+- Opslag: privé bucket `fotoalbum` in Supabase (`<album>/<foto>.jpg` en `<foto>_klein.jpg`), bekijken via tijdelijke links van een uur. Een foto is ongeveer 0,5 MB.
+- Database: `supabase/fotoalbum.sql` (schema `fotoalbum`, functies `fotoalbum_*`).
 
 ## Klusjes (met pictogrammen, voor kinderen die nog niet lezen)
 - Tegel **Klusjes** (`/klusjes/`). Je ziet hem pas als een ouder bij "Wie mag waarbij?" het vinkje Klusjes aanzet (standaard uit).

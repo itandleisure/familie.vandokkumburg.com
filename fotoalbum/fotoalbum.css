@@ -1,0 +1,27 @@
+header .terug{color:#fff;text-decoration:none;font-weight:600;padding:6px 4px;min-width:70px}
+header>span{min-width:70px}
+main.breed{max-width:1200px}
+.midden{text-align:center}
+.balk{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;align-items:center}
+.knop{font:inherit;padding:11px 16px;border-radius:10px;background:var(--blauw);color:#fff;cursor:pointer;display:inline-block}
+.voortgang{background:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 1px 6px #0001}
+.albums{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
+.album{display:grid;gap:0;background:#fff;color:var(--tekst);border-radius:16px;overflow:hidden;padding:0;text-align:left;box-shadow:0 2px 10px #0001}
+.album .omslag{aspect-ratio:1;background:var(--zand) center/cover no-repeat;display:grid;place-items:center;font-size:3rem}
+.album b{padding:10px 12px 0;font-size:1.05rem}
+.album small{padding:0 12px 12px;color:var(--zacht)}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:4px}
+.fotos button{padding:0;border-radius:6px;overflow:hidden;background:#ddd;aspect-ratio:1}
+.fotos img{display:block;width:100%;height:100%;object-fit:cover}
+.kijker{position:fixed;inset:0;background:#000;z-index:10;color:#fff;touch-action:pan-y pinch-zoom}
+.kijkbalk{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:linear-gradient(#0009,#0000)}
+.kijkbalk .rechts{min-width:48px;display:flex;justify-content:flex-end}
+.rond{font-size:1.3rem;line-height:1;width:48px;height:48px;border-radius:50%;background:#fff3;padding:0}
+.beeld{position:absolute;inset:0;display:grid;place-items:center}
+.beeld img{max-width:100%;max-height:100%;object-fit:contain;user-select:none;-webkit-user-select:none}
+.pijl{position:absolute;top:50%;transform:translateY(-50%);z-index:2;font-size:2.4rem;width:52px;height:72px;padding:0;background:#fff2;border-radius:12px}
+.pijl.links{left:8px}.pijl.rechts{right:8px}
+@media (hover:none){.pijl{display:none}}
+.datum{position:absolute;bottom:0;left:0;right:0;margin:0;text-align:center;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(#0000,#0009);font-size:.95rem}
+.verstopt{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.balk .licht{background:#fff;box-shadow:0 1px 6px #0001}

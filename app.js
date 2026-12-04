@@ -47,7 +47,7 @@ async function laad() {
 
   const mijn = APPS.filter(a => ik.apps.includes(a.id));
   $('#tegels').innerHTML = (mijn.length
-    ? mijn.map(a => `<a class="tegel" href="${a.url}"><div class="icoon">${a.icoon}</div><b>${a.naam}</b><span>${a.uitleg}</span></a>`).join('')
+    ? mijn.map(a => `<a class="tegel" href="${a.url}"><div class="icoon">${a.icoon}</div><b>${a.naam}</b><span>${a.uitleg}</span><small class="tegelversie" data-versie="${a.id}"></small></a>`).join('')
     : '<p class="zacht">Je hebt nog nergens toegang toe. Vraag een ouder om je toegang te geven.</p>')
     + (ik.rol === 'ouder' ? '<a class="tegel beheer" href="#beheer" id="beheerTegel"><div class="icoon">⚙️</div><b>Beheer</b><span>Accounts, rechten, speeltijd, filmpjes en klusjes</span></a>' : '');
   const bt = $('#beheerTegel');
@@ -58,9 +58,22 @@ async function laad() {
     if (n) bt.querySelector('span').textContent = `⏳ ${n} ${n === 1 ? 'klusje wacht' : 'klusjes wachten'} op goedkeuring`;
   }).catch(() => {});
   toonMijnSpeeltijd(ik);
+  toonVersies();
 
   $('#beheerKnop').hidden = ik.rol !== 'ouder';
   toonBeheer(ik.rol === 'ouder' && location.hash === '#beheer', ik.id);
+}
+
+// Versienummer per onderdeel op de tegels, uit versies.json (maakt de workflow Site samenstellen bij elke publicatie).
+// Dit is wat er nu live staat; staat een onderdeel bij jou op een lager nummer, dan helpt "Zoek naar updates" in dat onderdeel.
+async function toonVersies() {
+  try {
+    const v = await (await fetch('versies.json?v=' + Date.now(), { cache: 'no-store' })).json();
+    document.querySelectorAll('[data-versie]').forEach(el => {
+      const n = Number(v[el.dataset.versie]);
+      if (n) el.textContent = `${el.closest('.tegel').querySelector('b').textContent} · versie ${n}`;
+    });
+  } catch {}
 }
 
 // Beheer (alleen ouders) staat achter de knop Beheer, op #beheer
@@ -324,7 +337,7 @@ function zetNieuwAccount() {
   const f = $('#nieuwAccount');
   const tekenApps = () => {
     const kind = f.rol.value === 'kind';
-    $('#nieuwApps').innerHTML = APPS.filter(a => a.id !== 'klusjes').map(a => `<label class="vink"><input type="checkbox" name="app" value="${a.id}" ${a.id === 'filmpjes' ? '' : !kind || a.id !== 'gezin' ? 'checked' : ''}> ${a.icoon} ${a.naam}</label>`).join('');
+    $('#nieuwApps').innerHTML = APPS.filter(a => a.id !== 'klusjes').map(a => `<label class="vink"><input type="checkbox" name="app" value="${a.id}" ${a.id === 'filmpjes' || a.id === 'fotoalbum' ? '' : !kind || a.id !== 'gezin' ? 'checked' : ''}> ${a.icoon} ${a.naam}</label>`).join('');
   };
   tekenApps();
   f.rol.addEventListener('change', tekenApps);

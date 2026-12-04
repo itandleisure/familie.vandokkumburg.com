@@ -1,0 +1,286 @@
+// Fotoalbum: privé foto's van het gezin. Alleen zichtbaar met het vinkje Fotoalbum; ouders uploaden en verwijderen.
+// Foto's worden op het toestel verkleind (lange kant 2048 px) met een klein voorbeeld (400 px) voordat ze naar
+// de privé bucket 'fotoalbum' in Supabase gaan. Bekijken gaat via tijdelijke links (signed URLs).
+import { sb } from '../sessie.js';
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const BUCKET = 'fotoalbum';
+const GROOT = 2048, KLEIN = 400;
+const datumFmt = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
+
+await (window.vdkIk || new Promise(r => addEventListener('vdk-ingelogd', e => r(e.detail), { once: true })));
+const { data: beheer } = await sb.rpc('fotoalbum_beheer');
+
+let albums = [];
+let album = null;      // gekozen album
+let fotos = [];        // foto's van dat album
+let bezig = false;     // aan het uploaden
+
+// ---------- Tijdelijke links naar de privé bestanden ----------
+const links = new Map(); // pad -> { url, tot }
+const pad = (albumId, fotoId, klein) => `${albumId}/${fotoId}${klein ? '_klein' : ''}.jpg`;
+async function haalLinks(paden) {
+  const nodig = paden.filter(p => !(links.get(p)?.tot > Date.now()));
+  for (let i = 0; i < nodig.length; i += 100) {
+    const { data, error } = await sb.storage.from(BUCKET).createSignedUrls(nodig.slice(i, i + 100), 3600);
+    if (error) throw error;
+    for (const d of data) if (d.signedUrl) links.set(d.path, { url: d.signedUrl, tot: Date.now() + 50 * 60 * 1000 });
+  }
+  return paden.map(p => links.get(p)?.url || '');
+}
+
+// ---------- Albums ----------
+async function laadAlbums() {
+  const { data, error } = await sb.rpc('fotoalbum_albums');
+  if (error) throw error;
+  albums = data;
+}
+
+async function tekenAlbums() {
+  album = null; fotos = [];
+  $('#titel').textContent = '📷 Fotoalbum';
+  $('#terug').textContent = '← Terug';
+  $('#fotos').innerHTML = '';
+  $('#balk').hidden = !beheer;
+  $('#nieuwAlbum').hidden = false;
+  for (const id of ['#toevoegen', '#hernoem', '#albumWeg']) $(id).hidden = true;
+  $('#melding').hidden = albums.length > 0;
+  $('#melding').textContent = beheer ? 'Nog geen albums. Maak er een met "Nieuw album", bijvoorbeeld "Zomer 2026".' : 'Er staan nog geen foto\'s in het album.';
+  const omslagen = await haalLinks(albums.filter(a => a.omslag).map(a => pad(a.id, a.omslag, true))).catch(() => []);
+  let i = 0;
+  $('#albums').innerHTML = albums.map(a => {
+    const url = a.omslag ? omslagen[i++] : '';
+    return `<button class="album" data-id="${a.id}">
+      <span class="omslag" ${url ? `style="background-image:url('${esc(url)}')"` : ''}>${url ? '' : '🖼️'}</span>
+      <b>${esc(a.naam)}</b><small>${a.aantal} foto${a.aantal === 1 ? '' : "'s"}</small></button>`;
+  }).join('');
+  for (const b of $('#albums').querySelectorAll('.album')) b.addEventListener('click', () => kies(b.dataset.id));
+}
+
+// ---------- Eén album ----------
+async function tekenAlbum() {
+  $('#albums').innerHTML = '';
+  $('#titel').textContent = album.naam;
+  $('#terug').textContent = '← Albums';
+  $('#balk').hidden = !beheer;
+  $('#nieuwAlbum').hidden = true;
+  for (const id of ['#toevoegen', '#hernoem', '#albumWeg']) $(id).hidden = !beheer;
+  const { data, error } = await sb.rpc('fotoalbum_fotos', { p_album: album.id });
+  if (error) { $('#melding').hidden = false; $('#melding').textContent = error.message; return; }
+  fotos = data;
+  $('#melding').hidden = fotos.length > 0;
+  $('#melding').textContent = beheer ? 'Nog leeg. Tik op "Foto\'s toevoegen" en kies foto\'s van je telefoon.' : 'Dit album is nog leeg.';
+  const urls = await haalLinks(fotos.map(f => pad(album.id, f.id, true)));
+  $('#fotos').innerHTML = fotos.map((f, i) => `<button data-i="${i}"><img src="${esc(urls[i])}" alt="" loading="lazy"></button>`).join('');
+  for (const b of $('#fotos').querySelectorAll('button')) b.addEventListener('click', () => open(+b.dataset.i));
+}
+
+// Het gekozen album staat in het adres (#a=...), zodat de terugknop werkt
+const albumUitAdres = () => location.hash.startsWith('#a=') ? location.hash.slice(3).split('&')[0] : null;
+function kies(id) {
+  if (id) history.pushState(null, '', '#a=' + id);
+  else if (albumUitAdres()) { history.back(); return; }
+  teken();
+  scrollTo(0, 0);
+}
+async function teken() {
+  sluitKijker(true);
+  const id = albumUitAdres();
+  album = albums.find(a => a.id === id) || null;
+  try { album ? await tekenAlbum() : await tekenAlbums(); }
+  catch (e) { $('#melding').hidden = false; $('#melding').textContent = 'Laden mislukt: ' + e.message; }
+}
+addEventListener('popstate', () => {
+  if (location.hash.endsWith('&f')) return;
+  if (!$('#kijker').hidden && albumUitAdres() === album?.id) sluitKijker(true); // terug uit de grote foto
+  else teken();
+});
+$('#terug').addEventListener('click', e => { if (album) { e.preventDefault(); kies(null); } });
+
+// ---------- Beheer: albums ----------
+$('#nieuwAlbum').addEventListener('click', async () => {
+  const naam = prompt('Naam van het nieuwe album, bijv. "Zomer 2026"');
+  if (!naam?.trim()) return;
+  const { data: id, error } = await sb.rpc('fotoalbum_album_maak', { p_naam: naam });
+  if (error) { alert(error.message); return; }
+  await laadAlbums();
+  kies(id);
+});
+$('#hernoem').addEventListener('click', async () => {
+  const naam = prompt('Nieuwe naam van het album', album.naam);
+  if (!naam?.trim() || naam === album.naam) return;
+  const { error } = await sb.rpc('fotoalbum_album_naam', { p_album: album.id, p_naam: naam });
+  if (error) { alert(error.message); return; }
+  album.naam = naam.trim();
+  $('#titel').textContent = album.naam;
+});
+$('#albumWeg').addEventListener('click', async () => {
+  if (!confirm(`Album "${album.naam}" met ${fotos.length} foto's verwijderen? Dit kan niet ongedaan worden.`)) return;
+  const id = album.id;
+  const { data: ids, error } = await sb.rpc('fotoalbum_album_weg', { p_album: id });
+  if (error) { alert(error.message); return; }
+  await verwijderBestanden(ids.flatMap(f => [pad(id, f, false), pad(id, f, true)]));
+  await laadAlbums();
+  kies(null);
+});
+async function verwijderBestanden(paden) {
+  for (let i = 0; i < paden.length; i += 100) await sb.storage.from(BUCKET).remove(paden.slice(i, i + 100)).catch(() => {});
+}
+
+// ---------- Uploaden: verkleinen op het toestel ----------
+function laadBeeld(file) {
+  return new Promise((ok, fout) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => ok({ img, klaar: () => URL.revokeObjectURL(url) });
+    img.onerror = () => { URL.revokeObjectURL(url); fout(new Error('Kan deze foto niet openen')); };
+    img.src = url;
+  });
+}
+function verklein(img, max, kwaliteit) {
+  const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+  const w = Math.round(img.naturalWidth * s), h = Math.round(img.naturalHeight * s);
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(img, 0, 0, w, h); // de browser draait de foto al goed (EXIF-oriëntatie)
+  return new Promise((ok, fout) => c.toBlob(b => b ? ok({ blob: b, w, h }) : fout(new Error('Verkleinen mislukt')), 'image/jpeg', kwaliteit));
+}
+
+// Datum waarop de foto gemaakt is (EXIF DateTimeOriginal), of null
+async function fotoDatum(file) {
+  try {
+    const v = new DataView(await file.slice(0, 256 * 1024).arrayBuffer());
+    if (v.getUint16(0) !== 0xFFD8) return null;
+    let o = 2;
+    while (o + 4 < v.byteLength) {
+      const m = v.getUint16(o), len = v.getUint16(o + 2);
+      if (m === 0xFFE1 && v.getUint32(o + 4) === 0x45786966) { // "Exif"
+        const t = o + 10, le = v.getUint16(t) === 0x4949;
+        const u16 = p => v.getUint16(t + p, le), u32 = p => v.getUint32(t + p, le);
+        const zoek = (ifd, tag) => { const n = u16(ifd); for (let i = 0; i < n; i++) { const e = ifd + 2 + i * 12; if (u16(e) === tag) return e; } return null; };
+        const exifPtr = zoek(u32(4), 0x8769);
+        const e = exifPtr != null ? zoek(u32(exifPtr + 8), 0x9003) : null;
+        if (e == null) return null;
+        const s = String.fromCharCode(...new Uint8Array(v.buffer, t + u32(e + 8), 19));
+        const d = s.match(/^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)$/);
+        return d ? new Date(+d[1], d[2] - 1, +d[3], +d[4], +d[5], +d[6]).toISOString() : null;
+      }
+      if ((m & 0xFF00) !== 0xFF00 || m === 0xFFDA) return null;
+      o += 2 + len;
+    }
+  } catch {}
+  return null;
+}
+
+async function uploadEen(file, albumId) {
+  const datum = await fotoDatum(file) || (file.lastModified ? new Date(file.lastModified).toISOString() : null);
+  const { img, klaar } = await laadBeeld(file);
+  try {
+    const groot = await verklein(img, GROOT, 0.82);
+    const klein = await verklein(img, KLEIN, 0.75);
+    const id = crypto.randomUUID();
+    const opslag = sb.storage.from(BUCKET);
+    const a = await opslag.upload(pad(albumId, id, false), groot.blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
+    if (a.error) throw a.error;
+    const b = await opslag.upload(pad(albumId, id, true), klein.blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
+    if (b.error) { await verwijderBestanden([pad(albumId, id, false)]); throw b.error; }
+    const { error } = await sb.rpc('fotoalbum_foto_erbij', { p_album: albumId, p_id: id, p_breed: groot.w, p_hoog: groot.h, p_genomen: datum });
+    if (error) { await verwijderBestanden([pad(albumId, id, false), pad(albumId, id, true)]); throw error; }
+  } finally { klaar(); }
+}
+
+$('#kiezer').addEventListener('change', async e => {
+  const files = [...e.target.files];
+  e.target.value = '';
+  if (!files.length || !album || bezig) return;
+  bezig = true;
+  const albumId = album.id, v = $('#voortgang');
+  v.hidden = false;
+  let goed = 0; const mis = [];
+  for (let i = 0; i < files.length; i++) {
+    v.textContent = `Bezig met uploaden: ${i + 1} van ${files.length}… Laat deze pagina open.`;
+    try { await uploadEen(files[i], albumId); goed++; }
+    catch (err) { mis.push(`${files[i].name}: ${err.message}`); }
+  }
+  bezig = false;
+  v.textContent = `${goed} foto${goed === 1 ? '' : "'s"} toegevoegd ✓` + (mis.length ? ` · ${mis.length} mislukt (${mis.join('; ')})` : '');
+  setTimeout(() => { if (!bezig) v.hidden = true; }, mis.length ? 15000 : 5000);
+  await laadAlbums();
+  if (album?.id === albumId) { album = albums.find(a => a.id === albumId); await tekenAlbum(); }
+});
+addEventListener('beforeunload', e => { if (bezig) e.preventDefault(); });
+
+// ---------- Foto groot bekijken (vegen of pijltjes) ----------
+let nu = 0;
+async function toon(i) {
+  nu = (i + fotos.length) % fotos.length;
+  const f = fotos[nu];
+  $('#teller').textContent = `${nu + 1} / ${fotos.length}`;
+  $('#datum').textContent = f.genomen ? datumFmt.format(new Date(f.genomen)) : '';
+  const [klein, groot] = await haalLinks([pad(album.id, f.id, true), pad(album.id, f.id, false)]);
+  const el = $('#groot');
+  el.src = klein; // eerst het kleine plaatje, dan het scherpe
+  const scherp = new Image();
+  scherp.onload = () => { if (fotos[nu] === f) el.src = groot; };
+  scherp.src = groot;
+  // alvast de volgende klaarzetten
+  const n = fotos[(nu + 1) % fotos.length];
+  if (n) haalLinks([pad(album.id, n.id, false)]).then(([u]) => { new Image().src = u; }).catch(() => {});
+}
+function open(i) {
+  $('#kijker').hidden = false;
+  $('#fotoWeg').hidden = !beheer;
+  document.body.style.overflow = 'hidden';
+  history.pushState(null, '', location.hash + '&f');
+  toon(i);
+}
+function sluitKijker(stil) {
+  if ($('#kijker').hidden) return;
+  $('#kijker').hidden = true;
+  $('#groot').removeAttribute('src');
+  document.body.style.overflow = '';
+  if (!stil && location.hash.endsWith('&f')) history.back();
+}
+$('#dicht').addEventListener('click', () => sluitKijker());
+$('#vorige').addEventListener('click', () => toon(nu - 1));
+$('#volgende').addEventListener('click', () => toon(nu + 1));
+addEventListener('keydown', e => {
+  if ($('#kijker').hidden) return;
+  if (e.key === 'ArrowLeft') toon(nu - 1);
+  else if (e.key === 'ArrowRight') toon(nu + 1);
+  else if (e.key === 'Escape') sluitKijker();
+});
+let veegX = null, veegY = null;
+$('#beeld').addEventListener('touchstart', e => { if (e.touches.length === 1) { veegX = e.touches[0].clientX; veegY = e.touches[0].clientY; } else veegX = null; }, { passive: true });
+$('#beeld').addEventListener('touchend', e => {
+  if (veegX == null) return;
+  const dx = e.changedTouches[0].clientX - veegX, dy = e.changedTouches[0].clientY - veegY;
+  veegX = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) toon(nu + (dx < 0 ? 1 : -1));
+  else if (dy > 100 && Math.abs(dy) > Math.abs(dx)) sluitKijker();
+});
+$('#fotoWeg').addEventListener('click', async () => {
+  const f = fotos[nu];
+  if (!confirm('Deze foto verwijderen?')) return;
+  const { error } = await sb.rpc('fotoalbum_foto_weg', { p_id: f.id });
+  if (error) { alert(error.message); return; }
+  await verwijderBestanden([pad(album.id, f.id, false), pad(album.id, f.id, true)]);
+  fotos.splice(nu, 1);
+  if (!fotos.length) { sluitKijker(); await laadAlbums(); album = albums.find(a => a.id === album.id); await tekenAlbum(); return; }
+  toon(nu);
+  laadAlbums().then(() => { album = albums.find(a => a.id === album.id) || album; tekenAlbumStil(); });
+});
+// Het rooster achter de kijker bijwerken zonder te knipperen
+async function tekenAlbumStil() {
+  const urls = await haalLinks(fotos.map(f => pad(album.id, f.id, true)));
+  $('#fotos').innerHTML = fotos.map((f, i) => `<button data-i="${i}"><img src="${esc(urls[i])}" alt="" loading="lazy"></button>`).join('');
+  for (const b of $('#fotos').querySelectorAll('button')) b.addEventListener('click', () => open(+b.dataset.i));
+}
+
+try { await laadAlbums(); } catch (e) {
+  $('#melding').textContent = /fotoalbum_albums/.test(e.message) ? 'Het fotoalbum staat nog niet in de database (supabase/fotoalbum.sql).' : 'Laden mislukt: ' + e.message;
+}
+teken();
