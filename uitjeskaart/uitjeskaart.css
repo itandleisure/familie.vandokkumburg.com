@@ -94,3 +94,14 @@ textarea,select{font:inherit;padding:10px 12px;border:1px solid #d6d3cf;border-r
 @media (hover:none){.pijl{display:none}}
 .verstopt{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 .versie{text-align:center;font-size:.8rem;margin:1.2rem 0 .5rem}
+.zoekbalk{display:flex;gap:8px;margin-bottom:10px}
+.zoekbalk input{flex:1 1 auto;min-width:0;min-height:44px}
+.zoekbalk button{min-height:44px;flex:none}
+#zoekTekst{margin:-4px 0 10px}
+.buurt{margin-top:14px;display:grid;gap:8px}
+.buurt .subkop{display:flex;justify-content:space-between;align-items:center;margin:0}
+.buurtrij{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;color:var(--tekst);border:0;border-left:4px solid var(--k);border-radius:12px;padding:8px 12px;min-height:52px;box-shadow:0 1px 4px #0001}
+.buurtrij .stip{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:var(--k)}
+.buurtrij span:nth-child(2){flex:1;display:grid}
+.buurtrij small{color:var(--zacht)}
+.buurtrij em{font-style:normal;font-weight:600;color:var(--zacht);flex:none}
