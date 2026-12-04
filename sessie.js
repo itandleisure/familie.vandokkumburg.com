@@ -16,6 +16,7 @@ export const APPS = [
   { id: 'leren', naam: 'Leren', uitleg: 'Lezen en Spaans oefenen', icoon: '📚', url: 'https://familie.vandokkumburg.com/leren/' },
   { id: 'filmpjes', naam: 'Filmpjes', uitleg: 'Kijken naar goedgekeurde kanalen', icoon: '📺', url: 'https://familie.vandokkumburg.com/filmpjes/' },
   { id: 'fotoalbum', naam: 'Fotoalbum', uitleg: 'Onze foto\'s, alleen voor de familie', icoon: '📷', url: 'https://familie.vandokkumburg.com/fotoalbum/' },
+  { id: 'uitjeskaart', naam: 'Uitjeskaart', uitleg: 'Speeltuinen, zwembaden, restaurants en meer op de kaart, met foto\'s en tips', icoon: '🗺️', url: 'https://familie.vandokkumburg.com/uitjeskaart/' },
   { id: 'klusjes', naam: 'Klusjes', uitleg: 'Klusjes doen, zakgeld en speeltijd verdienen', icoon: '🧹', url: 'https://familie.vandokkumburg.com/klusjes/' },
 ];
 
