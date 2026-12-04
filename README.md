@@ -12,7 +12,7 @@ Centrale inlog voor het gezin en de keuze naar **Gezin**, **Games** en **Leren**
 - `sessie.js` bewaart de inlog in een cookie op `.vandokkumburg.com`. Daardoor ben je na één keer inloggen ook ingelogd op leren. en games. (en straks gezin.vandokkumburg.com).
 
 ## Versienummer
-Naast het nummer staat de knop **Zoek naar updates**; `updates.js` herlaadt ook vanzelf één keer als de server een hoger nummer heeft (bij openen en bij terugkomen in het tabblad). Gezin, Games en Filmpjes gebruiken hetzelfde bestand via `../updates.js`.
+Naast het nummer staat de knop **Zoek naar updates**; `updates.js` herlaadt ook vanzelf één keer als de server een hoger nummer heeft (bij openen en bij terugkomen in het tabblad). Gezin, Games, Filmpjes en Uitjeskaart gebruiken hetzelfde bestand via `../updates.js`.
 Onderaan staat "Familie · versie N" (`index.html`). Hoog N met 1 op bij elke push. `sw.js` (zonder cache) zorgt dat een nieuwe versie meteen doorkomt; de paden /gezin/, /games/ en /leren/ slaat hij over, die hebben een eigen service worker. Gezin, Games, Leren en Filmpjes tonen hun eigen nummer op hun beginscherm (Filmpjes: `filmpjes/index.html`, ophogen bij elke wijziging aan Filmpjes).
 Op de tegels van de beginpagina staat per onderdeel het nummer dat live staat ("Gezin · versie 96"). Dat komt uit `versies.json`, die de workflow *Site samenstellen* bij elke publicatie maakt uit de vier repo's; een nieuw onderdeel = daar een regel bij en een `id` in `APPS`.
 Herladen voor een update gaat via een adres met `?v=<nummer>` (wordt daarna weer uit de adresbalk gehaald), zodat de iPhone niet de oude pagina uit zijn eigen geheugen pakt. Lukt het dan nog niet, dan zegt de knop: sluit de app helemaal en open hem opnieuw.
@@ -81,3 +81,12 @@ In Beheer onder de knop "Wie mag waarbij?", bij "Nieuw account". Dat loopt via d
 - Alles staat in de map `eten/` (eigen `styles.css`, eigen versienummer "Eten · versie N"), zodat het later makkelijk naar een eigen repo of een andere app kan. Uitleg voor Claude: `eten/CLAUDE.md`.
 - Database: dezelfde tabellen als voorheen in Gezin; `supabase/eten.sql` laat ze toe met het vinkje Gezin óf Eten.
 - Pushmeldingen (wegen, padel, bewegen) zet je aan in Gezin; Gezin stuurt oude links als `#gezond` door naar Eten.
+
+## Uitjeskaart (leuke plekken op één kaart)
+- Tegel **Uitjeskaart** (`/uitjeskaart/`), sinds 4 december 2026 in plaats van "Uitjes" in Gezin. Je ziet hem met het vinkje Uitjeskaart bij "Wie mag waarbij?" (staat aan voor de ouders; kinderen kun je erbij aanvinken).
+- Eén kaart (OpenStreetMap) met één legenda: per soort een eigen pictogram en kleur (🛝 Speeltuin, 🎢 Speelpark, 🏊 Zwembad, 🍽️ Restaurant, 🏖️ Strand, 🥾 Wandelen, 📍 Overig). Tik op een soort in de legenda om alleen die te zien; tik er meer aan of uit. Wissel tussen **Kaart** en **Lijst** (lijst op afstand als je locatie aan staat, anders op duimpjes). Nieuwe soort: regel in `SOORTEN` bovenaan `uitjeskaart/uitjeskaart.js`, vóór Overig.
+- Per plek een kleine infohub: foto's van iedereen (veeg erdoorheen, tik voor groot), 👍 duimpje (met wie er een gaf), reacties/korte reviews, 🧭 Route (Apple Kaarten) en wat er leuk is, voor welke leeftijd.
+- Plek toevoegen: naam, soort, plaats, omschrijving, leeftijd en waar het is: tik op de kaart, **📍 Waar ik nu sta**, de GPS uit de foto (als de telefoon die meestuurt) of plak een kaartlink. De speld is te verslepen.
+- Iedereen met het vinkje mag plekken toevoegen, foto's erbij zetten, duimpjes geven en reageren. Eigen plekken, foto's en reacties pas je zelf aan of haal je weg; een ouder mag alles.
+- De oude Uitjes uit Gezin (tabel `outings`) zijn eenmalig overgenomen, met foto en "wat vonden we ervan" als eerste reactie. Gezin stuurt `#uitjes` door naar de Uitjeskaart.
+- Opslag: privé bucket `uitjeskaart` (`<plek>/<foto>.jpg` en `_klein.jpg`), tijdelijke links van een uur. Database: `supabase/uitjeskaart.sql` (schema `uitjeskaart`, functies `uitjeskaart_*`). Eigen versienummer onderaan (`uitjeskaart/index.html`).

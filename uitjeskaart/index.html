@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Uitjeskaart · Familie Van Dokkumburg</title>
+<meta name="theme-color" content="#1f4e79">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="../stijl.css">
+<link rel="stylesheet" href="uitjeskaart.css">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<style>html:not(.vdk-ok){visibility:hidden}</style>
+<script type="module">
+  import { poort } from '../sessie.js';
+  poort('uitjeskaart');
+</script>
+</head>
+<body>
+<header><a class="terug" id="terug" href="../">← Terug</a><h1 id="titel">🗺️ Uitjeskaart</h1><span></span></header>
+<main class="breed">
+  <!-- Overzicht: kaart of lijst, met de legenda als filter -->
+  <section id="overzicht">
+    <div class="balk">
+      <div class="wissel" role="tablist">
+        <button type="button" role="tab" data-weergave="kaart" aria-selected="true">🗺️ Kaart</button>
+        <button type="button" role="tab" data-weergave="lijst" aria-selected="false">📋 Lijst</button>
+      </div>
+      <button type="button" id="nieuw">＋ Plek toevoegen</button>
+    </div>
+    <div id="legenda" class="legenda" aria-label="Legenda: tik om een soort aan of uit te zetten"></div>
+    <div id="kaartVak" class="kaartvak">
+      <div id="kaart" class="kaart-groot"></div>
+      <button type="button" id="hierBen" class="rond kaartknop" title="Waar ben ik?" aria-label="Waar ben ik?">📍</button>
+    </div>
+    <div id="lijst" class="lijst" hidden></div>
+    <div id="zonderPlek" class="zonderplek" hidden></div>
+    <p id="melding" class="zacht midden">Even laden…</p>
+  </section>
+
+  <!-- Eén plek: de mini-infohub -->
+  <section id="plek" hidden></section>
+</main>
+
+<!-- Toevoegen of aanpassen -->
+<dialog id="venster" class="venster">
+  <form id="plekForm" method="dialog">
+    <h2 id="vensterTitel">Plek toevoegen</h2>
+    <label>Naam<input name="naam" maxlength="120" required placeholder="bijv. Parque del Mediterráneo"></label>
+    <label>Soort<select name="soort" id="soortKeuze"></select></label>
+    <label>Plaats<input name="plaats" maxlength="80" list="plaatsen" placeholder="bijv. Nerja, Torrox, Rincón de la Victoria"></label>
+    <datalist id="plaatsen"></datalist>
+    <label>Wat is er leuk?<textarea name="omschrijving" rows="3" maxlength="2000" placeholder="bijv. grote klimtoren, schaduw, toiletten, je kunt er iets drinken"></textarea></label>
+    <label>Voor welke leeftijd?<input name="leeftijd" placeholder="bijv. 2-10, tot 12, vanaf 6 (leeg = iedereen)"></label>
+    <fieldset class="locatie">
+      <legend>Waar is het?</legend>
+      <p class="zacht klein">Tik op de kaart, gebruik waar je nu staat, of kies een foto die op die plek gemaakt is.</p>
+      <div id="kiesKaart" class="kaart-klein"></div>
+      <div class="rij">
+        <button type="button" id="hierNu" class="licht">📍 Waar ik nu sta</button>
+        <span id="locatieTekst" class="zacht klein"></span>
+      </div>
+      <label>Of plak een kaartlink (Apple Kaarten of Google Maps)<input name="kaart_link" type="url" placeholder="https://…"></label>
+    </fieldset>
+    <label id="fotoVeld">Foto's (mag meer dan één)<input name="fotos" type="file" accept="image/*" multiple></label>
+    <p id="vensterMelding" class="melding"></p>
+    <div class="rij knoppen">
+      <button type="button" id="plekWeg" class="licht gevaar" title="Plek weghalen" aria-label="Plek weghalen" hidden>🗑</button>
+      <span class="vul"></span>
+      <button type="button" id="annuleer" class="licht">Annuleren</button>
+      <button type="submit" id="bewaar">Opslaan</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Grote foto -->
+<div id="kijker" class="kijker" hidden>
+  <div class="kijkbalk">
+    <button type="button" id="dicht" class="rond" aria-label="Sluiten">✕</button>
+    <span id="kijkTekst"></span>
+    <span class="rechts"><button type="button" id="fotoWeg" class="rond" aria-label="Foto weghalen" hidden>🗑</button></span>
+  </div>
+  <div class="beeld"><img id="groot" alt=""></div>
+  <button type="button" id="vorige" class="pijl links" aria-label="Vorige">‹</button>
+  <button type="button" id="volgende" class="pijl rechts" aria-label="Volgende">›</button>
+</div>
+
+<p class="versie zacht">Uitjeskaart · <span id="versieNr">versie 1</span> · <button type="button" id="updates" class="link">Zoek naar updates</button></p>
+<script type="module" src="uitjeskaart.js"></script>
+</body>
+</html>
