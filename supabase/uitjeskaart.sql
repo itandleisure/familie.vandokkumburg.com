@@ -42,6 +42,13 @@ create table if not exists uitjeskaart.plekken (
 -- Link naar een website met meer informatie (bijv. de gemeente), los van de kaartlink
 alter table uitjeskaart.plekken add column if not exists info_link text not null default '' check (info_link = '' or info_link ~ '^https://[^\s"''<>]+$');
 
+-- Google-score die iemand zelf overneemt van Google Maps (geen koppeling met Google), met de datum van overnemen
+alter table uitjeskaart.plekken add column if not exists google_score numeric(2,1) check (google_score between 1 and 5);
+alter table uitjeskaart.plekken add column if not exists google_aantal int check (google_aantal >= 0);
+alter table uitjeskaart.plekken add column if not exists google_datum date;
+-- "Speelpark" heet sinds versie 6 "Pretpark"
+update uitjeskaart.plekken set soort = 'Pretpark' where soort = 'Speelpark';
+
 create table if not exists uitjeskaart.fotos (
   id uuid primary key,
   plek_id uuid not null references uitjeskaart.plekken(id) on delete cascade,
@@ -111,6 +118,7 @@ begin
   return coalesce((select jsonb_agg(jsonb_build_object(
       'id', p.id, 'naam', p.naam, 'soort', p.soort, 'plaats', p.plaats, 'omschrijving', p.omschrijving,
       'leeftijd_min', p.leeftijd_min, 'leeftijd_max', p.leeftijd_max, 'lat', p.lat, 'lng', p.lng, 'kaart_link', p.kaart_link, 'info_link', p.info_link,
+      'google_score', p.google_score, 'google_aantal', p.google_aantal, 'google_datum', p.google_datum,
       'door', p.door, 'door_naam', uitjeskaart.naam(p.door), 'gemaakt', p.gemaakt,
       'duimpjes', (select count(*) from uitjeskaart.duimpjes d where d.plek_id = p.id),
       'mijn_duim', exists(select 1 from uitjeskaart.duimpjes d where d.plek_id = p.id and d.door = v_ik),
@@ -184,6 +192,19 @@ begin
   delete from uitjeskaart.plekken where id = p_id;
   return v;
 end $$;
+
+-- Google-score invullen of weghalen (p_score null = weg). Iedereen met het vinkje mag dit.
+create or replace function public.uitjeskaart_google(p_id uuid, p_score numeric, p_aantal int) returns void
+language plpgsql security definer set search_path='' as $$
+begin
+  if not public.uitjeskaart_mag() then raise exception 'Je hebt geen toegang tot de Uitjeskaart' using errcode = '42501'; end if;
+  if p_score is not null and (p_score < 1 or p_score > 5) then raise exception 'Een Google-score is een getal van 1 tot 5, bijv. 4,6'; end if;
+  update uitjeskaart.plekken set google_score = round(p_score, 1), google_aantal = case when p_score is null then null else p_aantal end,
+    google_datum = case when p_score is null then null else current_date end
+  where id = p_id;
+end $$;
+revoke all on function public.uitjeskaart_google(uuid, numeric, int) from public, anon;
+grant execute on function public.uitjeskaart_google(uuid, numeric, int) to authenticated;
 
 create or replace function public.uitjeskaart_foto_erbij(p_plek uuid, p_id uuid, p_breed int, p_hoog int) returns void
 language plpgsql security definer set search_path='' as $$
@@ -304,4 +325,28 @@ insert into uitjeskaart.plekken(id, naam, soort, plaats, omschrijving, info_link
    'Gemeentelijk zwembad in Los Romanes, bij het meer van La Viñuela.', ''),
   ('5a0b0001-0000-4000-8000-00000000000d', 'Piscina municipal de Riogordo', 'Zwembad', 'Calle Pablo Picasso, Riogordo',
    'Gemeentelijk zwembad van Riogordo.', '')
+on conflict (id) do nothing;
+
+-- 9. Pretparken en restaurants met een echte kinderhoek (december 2026). Zelfde aanpak: vaste id's, zonder foto, zonder locatie.
+insert into uitjeskaart.plekken(id, naam, soort, plaats, omschrijving, info_link) values
+  ('5a0b0002-0000-4000-8000-000000000001', 'Aquavelis', 'Pretpark', 'Torre del Mar',
+   'Waterpark met glijbanen (o.a. de Kamikaze), een golfslagbad en een kinderdeel. Alleen in de zomer open.', 'https://www.aquavelis.com/'),
+  ('5a0b0002-0000-4000-8000-000000000002', 'Tivoli World', 'Pretpark', 'Benalmádena',
+   'Klassiek pretpark met attracties voor kleine en grote kinderen, shows en eetgelegenheden.', 'https://www.tivoli.es/'),
+  ('5a0b0002-0000-4000-8000-000000000003', 'Aqualand Torremolinos', 'Pretpark', 'Torremolinos',
+   'Waterpark met snelle glijbanen, een kinderzone en een golfslagbad voor het hele gezin. Alleen in de zomer.', 'https://www.aqualand.es/'),
+  ('5a0b0002-0000-4000-8000-000000000004', 'Aquamijas', 'Pretpark', 'Las Lagunas, Mijas',
+   'Rustiger waterpark, fijn voor jonge kinderen: kinderbaden en een kinderdeel, plus een paar wilde glijbanen. Alleen in de zomer.', 'https://www.aquamijas.com/'),
+  ('5a0b0002-0000-4000-8000-000000000005', 'Selwo Marina', 'Pretpark', 'Benalmádena',
+   'Dolfijnen, zeeleeuwen, pinguïns en shows. Ligt naast de kabelbaan van Benalmádena.', 'https://www.selwomarina.es/'),
+  ('5a0b0002-0000-4000-8000-000000000006', 'Selwo Aventura', 'Pretpark', 'Estepona',
+   'Safaripark met wilde dieren, een rit door het park en avonturen zoals hangbruggen.', 'https://www.selwo.es/'),
+  ('5a0b0002-0000-4000-8000-000000000007', 'Bioparc Fuengirola', 'Pretpark', 'Fuengirola',
+   'Dierentuin met tropische natuur, midden in Fuengirola. Ook leuk met warm weer, veel schaduw.', 'https://www.bioparcfuengirola.es/'),
+  ('5a0b0002-0000-4000-8000-000000000011', 'Parada en la Granja', 'Restaurant met speelhoek', 'Torre de Benagalbón',
+   'Restaurant met een grote speelplek met toezicht: zandbak, glijbaan, tipi, muziekinstrumenten en een boerderijtje.',
+   'https://blog.visitacostadelsol.com/es/restaurantes-familiares-terraza-ninos'),
+  ('5a0b0002-0000-4000-8000-000000000012', 'Riosol', 'Restaurant met speelhoek', 'Rincón de la Victoria',
+   'Restaurant met een kinderdeel van meer dan 1000 m²: springkussens, schommels en in het weekend een clown en spelletjes.',
+   'https://blog.visitacostadelsol.com/es/restaurantes-familiares-terraza-ninos')
 on conflict (id) do nothing;

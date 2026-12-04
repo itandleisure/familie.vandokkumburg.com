@@ -9,14 +9,17 @@ import * as L from 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet-src.
 // Soorten met pictogram en kleur: één legenda voor de hele kaart. Een nieuwe soort? Zet hem hier vóór 'Overig'.
 export const SOORTEN = [
   { id: 'Speeltuin', icoon: '🛝', kleur: '#2e7d32' },
-  { id: 'Speelpark', icoon: '🎢', kleur: '#8e24aa' },
+  { id: 'Pretpark', icoon: '🎢', kleur: '#8e24aa' },
   { id: 'Zwembad', icoon: '🏊', kleur: '#0277bd' },
+  { id: 'Restaurant met speelhoek', icoon: '🧸', kleur: '#d81b60' },
   { id: 'Restaurant', icoon: '🍽️', kleur: '#c4502b' },
   { id: 'Strand', icoon: '🏖️', kleur: '#e0a100' },
   { id: 'Wandelen', icoon: '🥾', kleur: '#6d4c41' },
   { id: 'Overig', icoon: '📍', kleur: '#546e7a' },
 ];
-const soort = id => SOORTEN.find(s => s.id === id) || SOORTEN[SOORTEN.length - 1];
+const OUDE_NAMEN = { Speelpark: 'Pretpark' };
+const soort = id => SOORTEN.find(s => s.id === (OUDE_NAMEN[id] || id)) || SOORTEN[SOORTEN.length - 1];
+const getal = (n, d = 0) => Number(n).toLocaleString('nl-NL', { minimumFractionDigits: d, maximumFractionDigits: d });
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -339,9 +342,14 @@ async function tekenPlek(p) {
       <div class="acties">
         <button type="button" id="duim" class="duim${p.mijn_duim ? ' aan' : ''}" aria-pressed="${p.mijn_duim}">👍 <b>${p.duimpjes}</b></button>
         <a class="knop" href="${esc(routeLink(p))}" target="_blank" rel="noopener">🧭 Route</a>
-        <a class="knop licht" href="${esc(googleLink(p))}" target="_blank" rel="noopener">⭐ Reviews op Google</a>
         ${veiligeLink(p.info_link) ? `<a class="knop licht" href="${esc(veiligeLink(p.info_link))}" target="_blank" rel="noopener">ℹ️ Meer info</a>` : ''}
         ${info.mag_aanpassen ? '<button type="button" id="pasAan" class="licht">✏️ Aanpassen</button>' : ''}
+      </div>
+      <div class="scores">
+        <div><small>Bij ons</small><b>👍 ${p.duimpjes} · 💬 ${p.reacties}</b></div>
+        <a href="${esc(googleLink(p))}" target="_blank" rel="noopener"><small>Op Google</small>${p.google_score != null
+          ? `<b>⭐ ${getal(p.google_score, 1)}${p.google_aantal ? ` <span>(${getal(p.google_aantal)})</span>` : ''}</b>${p.google_datum ? `<small>${new Date(p.google_datum + 'T12:00').toLocaleDateString('nl-NL', { month: 'short', year: 'numeric' })}</small>` : ''}`
+          : '<b class="leeg">Bekijk ›</b>'}</a>
       </div>
       <p class="zacht klein">${duimTekst}${p.door_naam && p.door ? ` · Toegevoegd door ${esc(p.door_naam)}` : ''}${heeftPlek(p) ? '' : ' · Staat nog niet op de kaart'}</p>
     </div>
@@ -533,6 +541,8 @@ function bewerk(p = null) {
   f.leeftijd.value = p ? leeftijdInvul(p) : '';
   f.kaart_link.value = p?.kaart_link || '';
   f.info_link.value = p?.info_link || '';
+  f.google_score.value = p?.google_score != null ? getal(p.google_score, 1) : '';
+  f.google_aantal.value = p?.google_aantal ?? '';
   $('#plaatsen').innerHTML = [...new Set(plekken.map(x => x.plaats).filter(Boolean))].map(x => `<option value="${esc(x)}">`).join('');
   $('#venster').showModal();
   if (!kiesKaart) {
@@ -575,6 +585,9 @@ $('#plekForm').addEventListener('submit', async e => {
   if (!leeftijd) { m.textContent = 'Leeftijd snap ik niet. Schrijf bijv. 2-10, tot 12 of vanaf 6'; return; }
   if (f.kaart_link.value && !veiligeLink(f.kaart_link.value)) { m.textContent = 'De kaartlink moet beginnen met https://'; return; }
   if (f.info_link.value && !veiligeLink(f.info_link.value)) { m.textContent = 'De infolink moet beginnen met https://'; return; }
+  const gScore = f.google_score.value.trim() ? Number(f.google_score.value.trim().replace(',', '.')) : null;
+  const gAantal = f.google_aantal.value.trim() ? parseInt(f.google_aantal.value.replace(/\D/g, ''), 10) : null;
+  if (gScore != null && !(gScore >= 1 && gScore <= 5)) { m.textContent = 'Google-score is een getal van 1 tot 5, bijv. 4,6'; return; }
   const files = bewerkt ? [] : [...f.fotos.files];
   $('#bewaar').disabled = true; m.textContent = 'Opslaan…';
   let gezocht = null;
@@ -588,6 +601,10 @@ $('#plekForm').addEventListener('submit', async e => {
     p_leeftijd_min: leeftijd.min, p_leeftijd_max: leeftijd.max, p_lat: gekozen?.[0] ?? null, p_lng: gekozen?.[1] ?? null, p_kaart_link: f.kaart_link.value.trim(), p_info_link: f.info_link.value.trim(),
   });
   if (error) { $('#bewaar').disabled = false; m.textContent = error.message; return; }
+  if (gScore !== (bewerkt?.google_score ?? null) || (gAantal ?? null) !== (bewerkt?.google_aantal ?? null)) {
+    const g = await sb.rpc('uitjeskaart_google', { p_id: id, p_score: gScore, p_aantal: gAantal });
+    if (g.error) toast('Google-score opslaan lukte niet: ' + g.error.message);
+  }
   if (files.length) await uploadAlles(id, files, m);
   $('#bewaar').disabled = false;
   $('#venster').close();

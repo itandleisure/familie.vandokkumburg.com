@@ -108,3 +108,10 @@ main{overflow-x:clip}
 .buurtrij span:nth-child(2){flex:1;display:grid}
 .buurtrij small{color:var(--zacht)}
 .buurtrij em{font-style:normal;font-weight:600;color:var(--zacht);flex:none}
+.scores{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 8px}
+.scores>*{display:grid;gap:2px;background:var(--zand);border-radius:12px;padding:10px 12px;color:var(--tekst);text-decoration:none;min-height:44px}
+.scores small{color:var(--zacht);font-size:.8rem}
+.scores b{font-size:1.15rem}
+.scores b span{font-weight:400;color:var(--zacht);font-size:.9rem}
+.scores .leeg{color:var(--blauw);font-size:1rem}
+.half{flex:1 1 120px}

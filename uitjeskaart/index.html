@@ -72,6 +72,12 @@
       <label>Of plak een kaartlink (Google Maps, of een lange Apple Kaarten-link; een korte maps.apple-link snapt de app niet)<input name="kaart_link" type="url" placeholder="https://…"></label>
     </fieldset>
     <label>Website met meer info (optioneel, bijv. van de gemeente)<input name="info_link" type="url" placeholder="https://…"></label>
+    <fieldset class="locatie">
+      <legend>Score op Google (optioneel)</legend>
+      <p class="zacht klein">Kijk via ⭐ Op Google op de plekpagina en neem de sterren en het aantal reviews over.</p>
+      <div class="rij"><label class="half">Sterren<input name="google_score" inputmode="decimal" placeholder="bijv. 4,6"></label>
+      <label class="half">Aantal reviews<input name="google_aantal" inputmode="numeric" placeholder="bijv. 5200"></label></div>
+    </fieldset>
     <label id="fotoVeld">Foto's (mag meer dan één)<input name="fotos" type="file" accept="image/*" multiple></label>
     <p id="vensterMelding" class="melding"></p>
     <div class="rij knoppen">
@@ -95,7 +101,7 @@
   <button type="button" id="volgende" class="pijl rechts" aria-label="Volgende">›</button>
 </div>
 
-<p class="versie zacht">Uitjeskaart · <span id="versieNr">versie 5</span> · <button type="button" id="updates" class="link">Zoek naar updates</button></p>
+<p class="versie zacht">Uitjeskaart · <span id="versieNr">versie 6</span> · <button type="button" id="updates" class="link">Zoek naar updates</button></p>
 <script type="module" src="uitjeskaart.js"></script>
 </body>
 </html>
