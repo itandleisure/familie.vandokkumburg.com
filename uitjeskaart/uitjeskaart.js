@@ -136,7 +136,7 @@ $('#legenda').addEventListener('click', e => {
 const zichtbaar = () => plekken.filter(p => !uit.has(soort(p.soort).id));
 
 // ---------- Kaart ----------
-let kaart, laag;
+let kaart, laag, ikLaag;
 function pin(p) {
   const s = soort(p.soort);
   return L.divIcon({ className: 'pin', iconSize: [40, 40], iconAnchor: [20, 40], popupAnchor: [0, -38],
@@ -146,6 +146,7 @@ function maakKaart() {
   kaart = L.map('kaart', { zoomControl: true, attributionControl: true }).setView(START, START_ZOOM);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(kaart);
   laag = L.layerGroup().addTo(kaart);
+  ikLaag = L.layerGroup().addTo(kaart);
 }
 let eersteKeer = true;
 async function tekenKaart() {
@@ -167,7 +168,73 @@ async function tekenKaart() {
   setTimeout(() => kaart.invalidateSize(), 50);
 }
 $('#kaart').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) open(b.dataset.open); });
-$('#hierBen').addEventListener('click', () => waarBenIk(true));
+$('#hierBen').addEventListener('click', () => inDeBuurt());
+function tekenIk() {
+  if (!ikLaag || !ikHier) return;
+  ikLaag.clearLayers();
+  L.circleMarker(ikHier, { radius: 8, color: '#fff', weight: 3, fillColor: '#1f4e79', fillOpacity: 1 }).bindTooltip('Hier ben jij').addTo(ikLaag);
+}
+
+// ---------- Zoeken op plaats of regio ----------
+async function zoekGebied(q) {
+  const vraag = async extra => {
+    const r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=nl' + extra + '&q=' + encodeURIComponent(q));
+    const d = r.ok ? await r.json() : [];
+    return d[0] || null;
+  };
+  return (await vraag('&countrycodes=es')) || (await vraag(''));
+}
+$('#zoekForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const q = $('#zoekPlaats').value.trim(), t = $('#zoekTekst');
+  if (!q) return;
+  $('#zoekPlaats').blur();
+  t.hidden = false; t.textContent = 'Zoeken…';
+  let g = null;
+  try { g = await zoekGebied(q); } catch {}
+  if (!g) { t.textContent = `"${q}" niet gevonden. Probeer een andere schrijfwijze.`; return; }
+  if (weergave !== 'kaart') { weergave = 'kaart'; localStorage.setItem('uitjeskaart.weergave', weergave); await tekenOverzicht(); }
+  const bb = (g.boundingbox || []).map(Number);   // [zuid, noord, west, oost]
+  if (bb.length === 4 && bb.every(isFinite)) kaart.fitBounds([[bb[0], bb[2]], [bb[1], bb[3]]], { maxZoom: 14 });
+  else kaart.setView([+g.lat, +g.lon], 13);
+  const midden = [+g.lat, +g.lon];
+  t.textContent = '📍 ' + String(g.display_name || q).split(',').slice(0, 3).join(',');
+  tekenBuurt(midden, g.name || q);
+});
+
+// ---------- In de buurt: dichtstbijzijnde plekken vanaf jouw locatie of een gezochte plaats ----------
+let buurtVan = null;   // { ll, naam }
+function tekenBuurt(ll, naam) {
+  buurtVan = ll ? { ll, naam } : buurtVan;
+  const b = $('#buurt');
+  if (!buurtVan || weergave !== 'kaart') { b.hidden = true; return; }
+  const dichtbij = zichtbaar().filter(heeftPlek).map(p => ({ p, km: afstand(buurtVan.ll, [p.lat, p.lng]) }))
+    .sort((a, c) => a.km - c.km).slice(0, 8);
+  b.hidden = false;
+  b.innerHTML = `<h3 class="subkop">In de buurt van ${esc(buurtVan.naam)} <button type="button" class="link" id="buurtDicht" aria-label="Sluiten">✕</button></h3>`
+    + (dichtbij.length ? dichtbij.map(({ p, km }) => { const s = soort(p.soort);
+      return `<button type="button" class="buurtrij" data-open="${esc(p.id)}" style="--k:${s.kleur}"><span class="stip">${s.icoon}</span>
+        <span><b>${esc(p.naam)}</b><small>${esc([p.plaats, `👍 ${p.duimpjes}`].filter(Boolean).join(' · '))}</small></span><em>${kmTekst(km)}</em></button>`; }).join('')
+      : '<p class="zacht">Nog geen plekken op de kaart.</p>');
+}
+$('#buurt').addEventListener('click', e => {
+  if (e.target.closest('#buurtDicht')) { buurtVan = null; $('#buurt').hidden = true; return; }
+  const b = e.target.closest('[data-open]'); if (b) open(b.dataset.open);
+});
+async function inDeBuurt() {
+  const t = $('#zoekTekst');
+  t.hidden = false; t.textContent = 'Locatie zoeken…';
+  if (weergave !== 'kaart') { weergave = 'kaart'; localStorage.setItem('uitjeskaart.weergave', weergave); await tekenOverzicht(); }
+  const ll = await waarBenIk(false);
+  if (!ll) { t.hidden = true; return; }
+  t.hidden = true;
+  tekenIk();
+  const dichtbij = zichtbaar().filter(heeftPlek).map(p => [p.lat, p.lng]).sort((a, c) => afstand(ll, a) - afstand(ll, c)).slice(0, 3);
+  if (dichtbij.length) kaart.fitBounds(L.latLngBounds([ll, ...dichtbij]).pad(0.25), { maxZoom: 14 });
+  else kaart.setView(ll, 13);
+  tekenBuurt(ll, 'jou');
+}
+$('#inDeBuurt').addEventListener('click', () => inDeBuurt());
 
 function waarBenIk(naarKaart) {
   if (!navigator.geolocation) { toast('Deze telefoon kan geen locatie geven'); return Promise.resolve(null); }
@@ -175,7 +242,7 @@ function waarBenIk(naarKaart) {
     ikHier = [pos.coords.latitude, pos.coords.longitude];
     if (naarKaart && kaart) {
       kaart.setView(ikHier, 13);
-      L.circleMarker(ikHier, { radius: 8, color: '#fff', weight: 3, fillColor: '#1f4e79', fillOpacity: 1 }).addTo(laag);
+      tekenIk();
     }
     if (weergave === 'lijst') tekenLijst();
     ok(ikHier);
@@ -236,7 +303,8 @@ async function tekenOverzicht() {
   $('#melding').hidden = plekken.length > 0;
   $('#melding').textContent = 'Nog geen plekken. Tik op "＋ Plek toevoegen" en zet de eerste speeltuin, het lekkerste restaurant of het leukste zwembad op de kaart.';
   tekenZonderPlek();
-  if (weergave === 'kaart') await tekenKaart(); else await tekenLijst();
+  if (weergave === 'kaart') { await tekenKaart(); tekenIk(); } else await tekenLijst();
+  tekenBuurt();
 }
 for (const b of document.querySelectorAll('[data-weergave]')) b.addEventListener('click', () => {
   weergave = b.dataset.weergave; localStorage.setItem('uitjeskaart.weergave', weergave); tekenOverzicht();
