@@ -94,7 +94,7 @@ textarea,select{font:inherit;padding:10px 12px;border:1px solid #d6d3cf;border-r
 @media (hover:none){.pijl{display:none}}
 .verstopt{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;overflow:hidden}
 /* Nooit breder dan het scherm (anders zoomt de iPhone de hele pagina uit) */
-html,body{overflow-x:hidden}
+html,body{overflow-x:hidden;overscroll-behavior-x:none}
 main{overflow-x:clip}
 .versie{text-align:center;font-size:.8rem;margin:1.2rem 0 .5rem}
 .zoekbalk{display:flex;gap:8px;margin-bottom:10px}
