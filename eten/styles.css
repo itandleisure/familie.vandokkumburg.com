@@ -447,6 +447,12 @@ dialog h2{margin:0 0 14px;font-size:22px}
 .gp-tr .gp-tip{margin:0 0 12px}
 .gp-did{width:100%;margin:4px 0 8px}
 .gp-more summary{min-height:44px;display:flex;align-items:center;color:var(--blue);font-weight:700;cursor:pointer}
+.gp-msstat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
+.gp-msstat div{display:grid;gap:2px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+.gp-msstat small{font-size:12px;color:var(--mut)}
+.gp-msstat b{font-size:20px}
+.gp-msstat .ok{border-color:var(--ok);background:var(--okbg)}
+.gp-msstat .ok b{color:var(--ok)}
 .gp-mss{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
 .gp-ms{display:grid;justify-items:center;min-width:64px;padding:8px 6px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
 .gp-ms b{font-size:15px}
