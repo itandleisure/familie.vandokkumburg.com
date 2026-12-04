@@ -4,7 +4,7 @@
 //
 //   import { speeltijd } from 'https://familie.vandokkumburg.com/speeltijd.js';
 //   const st = await speeltijd();          // null voor ouders of als niemand is ingelogd
-//   st.stand()   -> { beperkt, tegoedSec, verdiendMin, extraMin, dagMin, goed, nogGoed, minPerBeloning, maxBereikt }
+//   st.stand()   -> { beperkt, tegoedSec, verdiendMin, extraMin, meeMin, dagMin, goed, nogGoed, minPerBeloning, maxBereikt }
 //   st.gebruik(sec)   // Games: seconden gespeeld
 //   st.goed()         // Leren: één goed antwoord; geeft { beloondMin, wasOp } terug
 //   st.bonus(min)     // Leren: bonusminuten, bijv. voor een vol stickerboek
@@ -14,6 +14,8 @@ import { sb } from './sessie.js';
 const SLEUTEL = 'vdk-speeltijd2';
 const OUDE_SLEUTEL = 'vdk-speeltijd'; // eerdere versie zonder server: alleen bonusminuten per account
 const STANDAARD = { beperkt: true, dag_min: 30, goed_per_beloning: 10, min_per_beloning: 0, max_extra_min: 45, boek_min: 15 };
+
+const gisteren = (d) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - 1); return t.toISOString().slice(0, 10); };
 
 export const vandaag = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(new Date());
 
@@ -27,9 +29,11 @@ export function reken(s, extraSec = 0, extraGoed = 0, extraBonus = 0) {
   const verdiendTotaal = Math.min(s.max_extra_min ?? 45, verdiendMin + bonusMin);
   const extraMin = (s.extra_min || 0) + bonusMin;
   const dagMin = s.dag_min ?? 30;
-  const tegoedSec = Math.max(0, (dagMin + verdiendTotaal + (s.extra_min || 0)) * 60 - (s.gebruikt_sec || 0) - extraSec);
+  // Verdiende minuten die gisteren over waren, gaan mee naar vandaag (server rekent dit uit als mee_min).
+  const meeMin = s.mee_min || 0;
+  const tegoedSec = Math.max(0, (dagMin + verdiendTotaal + (s.extra_min || 0) + meeMin) * 60 - (s.gebruikt_sec || 0) - extraSec);
   const maxBereikt = verdiendTotaal >= (s.max_extra_min ?? 45);
-  return { beperkt: !!s.beperkt, tegoedSec, verdiendMin, extraMin, bonusMin, verdiendTotaal, dagMin, goed, nogGoed: per - (goed % per), minPerBeloning: s.min_per_beloning ?? 0, boekMin: s.boek_min ?? 15, maxBereikt };
+  return { beperkt: !!s.beperkt, tegoedSec, verdiendMin, extraMin, meeMin, bonusMin, verdiendTotaal, dagMin, goed, nogGoed: per - (goed % per), minPerBeloning: s.min_per_beloning ?? 0, boekMin: s.boek_min ?? 15, maxBereikt };
 }
 
 function leesAlles() { try { return JSON.parse(localStorage.getItem(SLEUTEL) || '{}'); } catch { return {}; } }
@@ -57,19 +61,31 @@ async function maak() {
   const lees = () => { const a = leesAlles(); return a[uid] || (a[uid] = { server: null, wacht: {}, onderweg: null }); };
   const schrijf = (mijn) => { const a = leesAlles(); a[uid] = mijn; bewaarAlles(a); };
 
+  // nog niet verwerkte verschillen voor een datum (wachtrij + pakket dat onderweg is)
+  function wachtOp(mijn, d) {
+    let sec = 0, goed = 0, bonus = 0;
+    for (const bron of [mijn.wacht, ...(mijn.onderweg ? [Object.fromEntries(mijn.onderweg.items.map(i => [i.datum, i]))] : [])]) {
+      const v = bron && bron[d]; if (v) { sec += v.sec || 0; goed += v.goed || 0; bonus += v.bonus || 0; }
+    }
+    return [sec, goed, bonus];
+  }
+
   function basis(mijn) {
     const d = vandaag();
     const s = mijn.server && mijn.server.datum === d ? mijn.server
-      : { ...STANDAARD, ...(mijn.server || {}), datum: d, gebruikt_sec: 0, goed: 0, extra_min: 0, bonus_min: 0, dag_min_vandaag: null };
+      : { ...STANDAARD, ...(mijn.server || {}), datum: d, gebruikt_sec: 0, goed: 0, extra_min: 0, bonus_min: 0, dag_min_vandaag: null, mee_min: 0 };
+    // nieuwe dag (nog zonder internet): wat gisteren aan verdiende minuten over was, gaat mee
+    if (s !== mijn.server && mijn.server?.datum === gisteren(d)) {
+      const [ys, yg, yb] = wachtOp(mijn, mijn.server.datum);
+      const g = reken({ ...mijn.server, mee_min: 0 }, ys, yg, yb);
+      s.mee_min = Math.max(0, Math.min(g.verdiendTotaal, Math.floor(g.tegoedSec / 60)));
+    }
     // nieuwe dag (nog zonder internet): een uitzondering van gisteren geldt niet meer
     if (s.datum !== mijn.server?.datum && mijn.server?.dag_min_standaard != null) s.dag_min = mijn.server.dag_min_standaard;
     if (!mijn.server && ik.rol === 'kind') s.beperkt = true;
     if (!mijn.server && !ik.rol) s.beperkt = false; // onbekend en nog nooit online: niet blokkeren
     // nog niet verwerkte verschillen van vandaag erbij
-    let sec = 0, goed = 0, bonus = 0;
-    for (const bron of [mijn.wacht, ...(mijn.onderweg ? [Object.fromEntries(mijn.onderweg.items.map(i => [i.datum, i]))] : [])]) {
-      const v = bron && bron[d]; if (v) { sec += v.sec || 0; goed += v.goed || 0; bonus += v.bonus || 0; }
-    }
+    const [sec, goed, bonus] = wachtOp(mijn, d);
     return reken(s, sec, goed, bonus);
   }
 
