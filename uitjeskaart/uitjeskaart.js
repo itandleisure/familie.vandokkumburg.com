@@ -9,14 +9,19 @@ import * as L from 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet-src.
 // Soorten met pictogram en kleur: één legenda voor de hele kaart. Een nieuwe soort? Zet hem hier vóór 'Overig'.
 export const SOORTEN = [
   { id: 'Speeltuin', icoon: '🛝', kleur: '#2e7d32' },
-  { id: 'Speelpark', icoon: '🎢', kleur: '#8e24aa' },
+  { id: 'Pretpark', icoon: '🎢', kleur: '#8e24aa' },
+  { id: 'Dieren', icoon: '🐐', kleur: '#ef6c00' },
   { id: 'Zwembad', icoon: '🏊', kleur: '#0277bd' },
+  { id: 'Restaurant met speelhoek', icoon: '🧸', kleur: '#d81b60' },
   { id: 'Restaurant', icoon: '🍽️', kleur: '#c4502b' },
   { id: 'Strand', icoon: '🏖️', kleur: '#e0a100' },
   { id: 'Wandelen', icoon: '🥾', kleur: '#6d4c41' },
+  { id: 'Zorg', icoon: '🏥', kleur: '#b71c1c' },
   { id: 'Overig', icoon: '📍', kleur: '#546e7a' },
 ];
-const soort = id => SOORTEN.find(s => s.id === id) || SOORTEN[SOORTEN.length - 1];
+const OUDE_NAMEN = { Speelpark: 'Pretpark' };
+const soort = id => SOORTEN.find(s => s.id === (OUDE_NAMEN[id] || id)) || SOORTEN[SOORTEN.length - 1];
+const getal = (n, d = 0) => Number(n).toLocaleString('nl-NL', { minimumFractionDigits: d, maximumFractionDigits: d });
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -59,6 +64,18 @@ export function coordsUitLink(u) {
   const lat = +m[1], lng = +m[2];
   return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? [lat, lng] : null;
 }
+// Naam en plek uit een lange Google Maps-link (…/maps/place/<naam>/@lat,lng…!3d<lat>!4d<lng>). Zelfde regels als de functie uitjeskaart-link.
+export function uitGoogleLink(adres) {
+  let u; try { u = new URL(adres); } catch { return null; }
+  const pad = (() => { try { return decodeURIComponent(u.pathname.replace(/\+/g, ' ')); } catch { return u.pathname; } })();
+  let naam = pad.match(/\/maps\/place\/([^/]+)/)?.[1] ?? null;
+  const q = u.searchParams.get('q') ?? u.searchParams.get('query') ?? '';
+  if (!naam && q && !/^\s*-?\d+\.\d+\s*,/.test(q)) naam = q.split(',')[0];
+  const ll = coordsUitLink(adres);
+  return { naam: naam ? naam.trim().slice(0, 120) : null, adres: q && !ll ? q.trim() : null, ll };
+}
+const isGoogle = u => /^https?:\/\/((maps\.app\.)?goo\.gl|g\.co|((www|maps)\.)?google\.[a-z.]{2,6})\//i.test(u);
+const isKort = u => /^https?:\/\/(maps\.app\.goo\.gl|goo\.gl|g\.co)\//i.test(u);
 const heeftPlek = p => p.lat != null && p.lng != null;
 // Plek opzoeken op naam en plaats (OpenStreetMap Nominatim, gratis, zonder sleutel; alleen op een tik of één keer per plek).
 // Eerst naam + plaats, lukt dat niet, dan alleen de plaats (dan staat de speld in het midden van het dorp).
@@ -89,6 +106,8 @@ const kmTekst = km => km < 1 ? `${Math.round(km * 1000)} m` : km < 10 ? `${km.to
 // Route: met coördinaten rechtstreeks, anders de geplakte link, anders zoeken op naam en plaats
 const routeLink = p => heeftPlek(p) ? `https://maps.apple.com/?daddr=${p.lat},${p.lng}&q=${encodeURIComponent(p.naam)}`
   : veiligeLink(p.kaart_link) || 'https://maps.apple.com/?q=' + encodeURIComponent([p.naam, p.plaats].filter(Boolean).join(', '));
+// Google Maps op deze plek (daar staan de sterren en reviews). Een gewone zoeklink, zonder sleutel en zonder kosten.
+const googleLink = p => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([p.naam, p.plaats].filter(Boolean).join(', '));
 const toast = t => { const el = $('#melding'); el.hidden = false; el.textContent = t; };
 
 // ---------- Tijdelijke links naar de privé foto's ----------
@@ -337,7 +356,14 @@ async function tekenPlek(p) {
       <div class="acties">
         <button type="button" id="duim" class="duim${p.mijn_duim ? ' aan' : ''}" aria-pressed="${p.mijn_duim}">👍 <b>${p.duimpjes}</b></button>
         <a class="knop" href="${esc(routeLink(p))}" target="_blank" rel="noopener">🧭 Route</a>
+        ${veiligeLink(p.info_link) ? `<a class="knop licht" href="${esc(veiligeLink(p.info_link))}" target="_blank" rel="noopener">ℹ️ Meer info</a>` : ''}
         ${info.mag_aanpassen ? '<button type="button" id="pasAan" class="licht">✏️ Aanpassen</button>' : ''}
+      </div>
+      <div class="scores">
+        <div><small>Bij ons</small><b>👍 ${p.duimpjes} · 💬 ${p.reacties}</b></div>
+        <a href="${esc(googleLink(p))}" target="_blank" rel="noopener"><small>Op Google</small>${p.google_score != null
+          ? `<b>⭐ ${getal(p.google_score, 1)}${p.google_aantal ? ` <span>(${getal(p.google_aantal)})</span>` : ''}</b>${p.google_datum ? `<small>${new Date(p.google_datum + 'T12:00').toLocaleDateString('nl-NL', { month: 'short', year: 'numeric' })}</small>` : ''}`
+          : '<b class="leeg">Bekijk ›</b>'}</a>
       </div>
       <p class="zacht klein">${duimTekst}${p.door_naam && p.door ? ` · Toegevoegd door ${esc(p.door_naam)}` : ''}${heeftPlek(p) ? '' : ' · Staat nog niet op de kaart'}</p>
     </div>
@@ -523,11 +549,16 @@ function bewerk(p = null) {
   $('#plekWeg').hidden = !p;
   $('#fotoVeld').hidden = !!p;   // bij aanpassen voeg je foto's toe op de plek zelf
   f.naam.value = p?.naam || '';
+  $('#plakBlok').hidden = !!p; plakBezig = '';
+  $('#plakTekst').innerHTML = 'In Google Maps: tik op de plek, dan <b>Delen</b> en <b>Link kopiëren</b>. Naam en plek vullen zich dan vanzelf in.';
   f.soort.value = p ? soort(p.soort).id : (uit.size && SOORTEN.find(s => !uit.has(s.id))?.id) || 'Speeltuin';
   f.plaats.value = p?.plaats || '';
   f.omschrijving.value = p?.omschrijving || '';
   f.leeftijd.value = p ? leeftijdInvul(p) : '';
   f.kaart_link.value = p?.kaart_link || '';
+  f.info_link.value = p?.info_link || '';
+  f.google_score.value = p?.google_score != null ? getal(p.google_score, 1) : '';
+  f.google_aantal.value = p?.google_aantal ?? '';
   $('#plaatsen').innerHTML = [...new Set(plekken.map(x => x.plaats).filter(Boolean))].map(x => `<option value="${esc(x)}">`).join('');
   $('#venster').showModal();
   if (!kiesKaart) {
@@ -556,6 +587,39 @@ $('#zoekNaam').addEventListener('click', async () => {
   if (g) zetGekozen(g.ll, g.precies ? 'Gevonden op naam' : 'Midden van de plaats gekozen');
   else $('#locatieTekst').textContent = 'Niet gevonden. Tik op de kaart waar het is.';
 });
+// Google Maps-link plakken: lange link lezen we zelf, een korte (maps.app.goo.gl) klapt de functie uitjeskaart-link open.
+let plakBezig = '';
+async function googlePlak() {
+  const f = $('#plekForm'), tekst = $('#plakTekst');
+  const url = f.google_plak.value.match(/https?:\/\/\S+/)?.[0];
+  if (!url || url === plakBezig) return;
+  if (!isGoogle(url)) { tekst.textContent = 'Dat lijkt geen Google Maps-link. Kopieer hem via Delen in Google Maps.'; return; }
+  plakBezig = url;
+  let lang = url, info = uitGoogleLink(url);
+  if (isKort(url) || !info?.ll) {
+    tekst.textContent = 'Link openen…';
+    try {
+      const { data, error } = await sb.functions.invoke('uitjeskaart-link', { body: { url } });
+      if (error || data?.fout) throw new Error(data?.fout || error.message);
+      lang = data.url;
+      info = { naam: data.naam, adres: data.adres, ll: data.lat != null && data.lng != null ? [data.lat, data.lng] : null };
+    } catch { plakBezig = ''; tekst.textContent = 'Die link lukte niet. Vul de naam in en tik op de kaart.'; return; }
+  }
+  if (plakBezig !== url) return;
+  if (info?.naam && !f.naam.value.trim()) f.naam.value = info.naam;
+  f.kaart_link.value = lang.replace(/^http:/, 'https:');
+  if (!info?.ll && (info?.adres || info?.naam)) {   // alleen een naam of adres in de link: dan zoeken we hem op de kaart op
+    tekst.textContent = 'Plek zoeken…';
+    const g = await zoekOpKaart(info.adres || info.naam, '');
+    if (g?.precies) info.ll = g.ll;
+  }
+  if (info?.ll) zetGekozen(info.ll, 'Plek uit de Google-link');
+  tekst.textContent = info?.ll || info?.naam
+    ? '✓ ' + [info.naam && 'Naam', info.ll && 'plek'].filter(Boolean).join(' en ') + ' overgenomen. Kies nog de soort en vul aan wat leuk is.'
+    : 'In deze link stond geen plek. Tik op de kaart waar het is.';
+}
+$('#plekForm').google_plak.addEventListener('input', googlePlak);
+$('#plekForm').google_plak.addEventListener('change', googlePlak);
 $('#plekForm').kaart_link.addEventListener('change', e => { const ll = coordsUitLink(e.target.value); if (ll) zetGekozen(ll, 'Plek uit de kaartlink'); });
 $('#plekForm').fotos.addEventListener('change', async e => {
   if (gekozen) return;
@@ -569,6 +633,10 @@ $('#plekForm').addEventListener('submit', async e => {
   if (!f.naam.value.trim()) { m.textContent = 'Vul een naam in'; return; }
   if (!leeftijd) { m.textContent = 'Leeftijd snap ik niet. Schrijf bijv. 2-10, tot 12 of vanaf 6'; return; }
   if (f.kaart_link.value && !veiligeLink(f.kaart_link.value)) { m.textContent = 'De kaartlink moet beginnen met https://'; return; }
+  if (f.info_link.value && !veiligeLink(f.info_link.value)) { m.textContent = 'De infolink moet beginnen met https://'; return; }
+  const gScore = f.google_score.value.trim() ? Number(f.google_score.value.trim().replace(',', '.')) : null;
+  const gAantal = f.google_aantal.value.trim() ? parseInt(f.google_aantal.value.replace(/\D/g, ''), 10) : null;
+  if (gScore != null && !(gScore >= 1 && gScore <= 5)) { m.textContent = 'Google-score is een getal van 1 tot 5, bijv. 4,6'; return; }
   const files = bewerkt ? [] : [...f.fotos.files];
   $('#bewaar').disabled = true; m.textContent = 'Opslaan…';
   let gezocht = null;
@@ -579,9 +647,13 @@ $('#plekForm').addEventListener('submit', async e => {
   }
   const { data: id, error } = await sb.rpc('uitjeskaart_bewaar', {
     p_id: bewerkt?.id || null, p_naam: f.naam.value, p_soort: f.soort.value, p_plaats: f.plaats.value, p_omschrijving: f.omschrijving.value,
-    p_leeftijd_min: leeftijd.min, p_leeftijd_max: leeftijd.max, p_lat: gekozen?.[0] ?? null, p_lng: gekozen?.[1] ?? null, p_kaart_link: f.kaart_link.value.trim(),
+    p_leeftijd_min: leeftijd.min, p_leeftijd_max: leeftijd.max, p_lat: gekozen?.[0] ?? null, p_lng: gekozen?.[1] ?? null, p_kaart_link: f.kaart_link.value.trim(), p_info_link: f.info_link.value.trim(),
   });
   if (error) { $('#bewaar').disabled = false; m.textContent = error.message; return; }
+  if (gScore !== (bewerkt?.google_score ?? null) || (gAantal ?? null) !== (bewerkt?.google_aantal ?? null)) {
+    const g = await sb.rpc('uitjeskaart_google', { p_id: id, p_score: gScore, p_aantal: gAantal });
+    if (g.error) toast('Google-score opslaan lukte niet: ' + g.error.message);
+  }
   if (files.length) await uploadAlles(id, files, m);
   $('#bewaar').disabled = false;
   $('#venster').close();
