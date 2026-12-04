@@ -5,9 +5,20 @@
 -- de gegevens in schema fotoalbum (niet in de API). De app praat via functies in public.
 -- Mag vaker gedraaid worden (ook na een update: dan komt alleen het nieuwe erbij, zoals de omslagfoto).
 
--- 1. Fotoalbum als onderdeel bij "Wie mag waarbij?"
-alter table toegang.app_rechten drop constraint if exists app_rechten_app_check;
-alter table toegang.app_rechten add constraint app_rechten_app_check check (app in ('gezin', 'games', 'leren', 'filmpjes', 'fotoalbum'));
+-- 1. Fotoalbum als onderdeel bij "Wie mag waarbij?" (bestaande onderdelen blijven staan, ook als er intussen nieuwe zijn bijgekomen)
+do $$
+declare v_apps text[];
+begin
+  -- de huidige lijst uit de controle halen: ARRAY['gezin'::text, ...] of '{gezin,...}'::text[]
+  select coalesce(array_agg(distinct a), '{}') into v_apps
+  from pg_constraint c, regexp_matches(pg_get_constraintdef(c.oid), '''([^'']+)''', 'g') m,
+       unnest(case when m[1] like '{%' then m[1]::text[] else array[m[1]] end) a
+  where c.conrelid = 'toegang.app_rechten'::regclass and c.conname = 'app_rechten_app_check';
+  v_apps := array(select distinct a from unnest(v_apps || array['gezin', 'games', 'leren', 'filmpjes', 'fotoalbum']) a
+                  union select distinct app from toegang.app_rechten);
+  alter table toegang.app_rechten drop constraint if exists app_rechten_app_check;
+  execute format('alter table toegang.app_rechten add constraint app_rechten_app_check check (app = any (%L::text[]))', v_apps);
+end $$;
 
 -- 2. Albums en foto's
 create schema if not exists fotoalbum;
