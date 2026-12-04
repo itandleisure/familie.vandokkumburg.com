@@ -89,6 +89,8 @@ const kmTekst = km => km < 1 ? `${Math.round(km * 1000)} m` : km < 10 ? `${km.to
 // Route: met coördinaten rechtstreeks, anders de geplakte link, anders zoeken op naam en plaats
 const routeLink = p => heeftPlek(p) ? `https://maps.apple.com/?daddr=${p.lat},${p.lng}&q=${encodeURIComponent(p.naam)}`
   : veiligeLink(p.kaart_link) || 'https://maps.apple.com/?q=' + encodeURIComponent([p.naam, p.plaats].filter(Boolean).join(', '));
+// Google Maps op deze plek (daar staan de sterren en reviews). Een gewone zoeklink, zonder sleutel en zonder kosten.
+const googleLink = p => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([p.naam, p.plaats].filter(Boolean).join(', '));
 const toast = t => { const el = $('#melding'); el.hidden = false; el.textContent = t; };
 
 // ---------- Tijdelijke links naar de privé foto's ----------
@@ -337,6 +339,7 @@ async function tekenPlek(p) {
       <div class="acties">
         <button type="button" id="duim" class="duim${p.mijn_duim ? ' aan' : ''}" aria-pressed="${p.mijn_duim}">👍 <b>${p.duimpjes}</b></button>
         <a class="knop" href="${esc(routeLink(p))}" target="_blank" rel="noopener">🧭 Route</a>
+        <a class="knop licht" href="${esc(googleLink(p))}" target="_blank" rel="noopener">⭐ Reviews op Google</a>
         ${veiligeLink(p.info_link) ? `<a class="knop licht" href="${esc(veiligeLink(p.info_link))}" target="_blank" rel="noopener">ℹ️ Meer info</a>` : ''}
         ${info.mag_aanpassen ? '<button type="button" id="pasAan" class="licht">✏️ Aanpassen</button>' : ''}
       </div>
