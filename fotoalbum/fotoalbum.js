@@ -72,7 +72,7 @@ async function tekenAlbum() {
   $('#melding').hidden = fotos.length > 0;
   $('#melding').textContent = beheer ? 'Nog leeg. Tik op "Foto\'s toevoegen" en kies foto\'s van je telefoon.' : 'Dit album is nog leeg.';
   const urls = await haalLinks(fotos.map(f => pad(album.id, f.id, true)));
-  $('#fotos').innerHTML = fotos.map((f, i) => `<button data-i="${i}"><img src="${esc(urls[i])}" alt="" loading="lazy"></button>`).join('');
+  $('#fotos').innerHTML = fotos.map((f, i) => `<button data-i="${i}"><img src="${esc(urls[i])}" alt="" loading="lazy">${album.omslag_gekozen && album.omslag === f.id ? '<span class="ster">⭐</span>' : ''}</button>`).join('');
   for (const b of $('#fotos').querySelectorAll('button')) b.addEventListener('click', () => open(+b.dataset.i));
 }
 
@@ -220,12 +220,16 @@ async function toon(i) {
   const f = fotos[nu];
   $('#teller').textContent = `${nu + 1} / ${fotos.length}`;
   $('#datum').textContent = f.genomen ? datumFmt.format(new Date(f.genomen)) : '';
+  const isOmslag = album.omslag_gekozen && album.omslag === f.id;
+  $('#omslag').textContent = isOmslag ? '★' : '☆';
+  $('#omslag').classList.toggle('aan', isOmslag);
   const [klein, groot] = await haalLinks([pad(album.id, f.id, true), pad(album.id, f.id, false)]);
   const el = $('#groot');
   el.src = klein; // eerst het kleine plaatje, dan het scherpe
   const scherp = new Image();
   scherp.onload = () => { if (fotos[nu] === f) el.src = groot; };
   scherp.src = groot;
+  klaarzettenVoorDelen(f, groot);
   // alvast de volgende klaarzetten
   const n = fotos[(nu + 1) % fotos.length];
   if (n) haalLinks([pad(album.id, n.id, false)]).then(([u]) => { new Image().src = u; }).catch(() => {});
@@ -233,6 +237,7 @@ async function toon(i) {
 function open(i) {
   $('#kijker').hidden = false;
   $('#fotoWeg').hidden = !beheer;
+  $('#omslag').hidden = !beheer;
   document.body.style.overflow = 'hidden';
   history.pushState(null, '', location.hash + '&f');
   toon(i);
@@ -273,10 +278,66 @@ $('#fotoWeg').addEventListener('click', async () => {
   toon(nu);
   laadAlbums().then(() => { album = albums.find(a => a.id === album.id) || album; tekenAlbumStil(); });
 });
+// ---------- Omslagfoto kiezen ----------
+$('#omslag').addEventListener('click', async () => {
+  const f = fotos[nu];
+  const weg = album.omslag_gekozen && album.omslag === f.id; // nog eens tikken = weer automatisch
+  const { error } = await sb.rpc('fotoalbum_omslag', { p_album: album.id, p_foto: weg ? null : f.id });
+  if (error) { meld(error.message); return; }
+  await laadAlbums();
+  album = albums.find(a => a.id === album.id) || album;
+  toon(nu);
+  tekenAlbumStil();
+  meld(weg ? 'Omslag weer automatisch (nieuwste foto)' : 'Dit is nu de omslagfoto ⭐');
+});
+
+// ---------- Delen (WhatsApp, Berichten, Mail, opslaan in Foto's...) ----------
+// De foto wordt alvast opgehaald zodra hij groot in beeld staat: de iPhone wil dat het deelvenster
+// direct na de tik opent, zonder wachten.
+let deel = null; // { id, file }
+async function klaarzettenVoorDelen(f, url) {
+  if (deel?.id === f.id) return;
+  deel = { id: f.id, file: null };
+  try {
+    const blob = await (await fetch(url)).blob();
+    const d = f.genomen ? new Date(f.genomen) : new Date();
+    const naam = `foto-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.jpg`;
+    if (deel.id === f.id) deel.file = new File([blob], naam, { type: 'image/jpeg' });
+  } catch {}
+}
+function meld(tekst) {
+  const m = $('#kijkMelding');
+  m.textContent = tekst; m.hidden = false;
+  clearTimeout(meld.t); meld.t = setTimeout(() => { m.hidden = true; }, 2500);
+}
+$('#delen').addEventListener('click', async () => {
+  const f = fotos[nu];
+  if (deel?.id !== f.id || !deel.file) {
+    meld('Even geduld, de foto wordt nog geladen…');
+    const [groot] = await haalLinks([pad(album.id, f.id, false)]);
+    await klaarzettenVoorDelen(f, groot);
+    if (!deel?.file) { meld('Delen lukt nu niet, probeer het nog eens'); return; }
+    meld('Klaar, tik nog een keer op 📤');
+    return;
+  }
+  const file = deel.file;
+  if (navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); }
+    catch (e) { if (e.name !== 'AbortError') meld('Delen lukte niet: ' + e.message); }
+    return;
+  }
+  // Geen deelknop in deze browser (bijv. op een computer): dan downloaden
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file); a.download = file.name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  meld('Foto gedownload');
+});
+
 // Het rooster achter de kijker bijwerken zonder te knipperen
 async function tekenAlbumStil() {
   const urls = await haalLinks(fotos.map(f => pad(album.id, f.id, true)));
-  $('#fotos').innerHTML = fotos.map((f, i) => `<button data-i="${i}"><img src="${esc(urls[i])}" alt="" loading="lazy"></button>`).join('');
+  $('#fotos').innerHTML = fotos.map((f, i) => `<button data-i="${i}"><img src="${esc(urls[i])}" alt="" loading="lazy">${album.omslag_gekozen && album.omslag === f.id ? '<span class="ster">⭐</span>' : ''}</button>`).join('');
   for (const b of $('#fotos').querySelectorAll('button')) b.addEventListener('click', () => open(+b.dataset.i));
 }
 

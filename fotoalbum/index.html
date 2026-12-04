@@ -35,12 +35,17 @@
   <div class="kijkbalk">
     <button id="dicht" class="rond" aria-label="Sluiten">✕</button>
     <span id="teller"></span>
-    <span class="rechts"><button id="fotoWeg" class="rond" aria-label="Verwijderen" hidden>🗑</button></span>
+    <span class="rechts">
+      <button id="delen" class="rond" aria-label="Delen" title="Delen">📤</button>
+      <button id="omslag" class="rond" aria-label="Als omslagfoto" title="Als omslagfoto van het album" hidden>☆</button>
+      <button id="fotoWeg" class="rond" aria-label="Verwijderen" title="Verwijderen" hidden>🗑</button>
+    </span>
   </div>
   <div id="beeld" class="beeld"><img id="groot" alt=""></div>
   <button id="vorige" class="pijl links" aria-label="Vorige">‹</button>
   <button id="volgende" class="pijl rechts" aria-label="Volgende">›</button>
   <p id="datum" class="datum"></p>
+  <p id="kijkMelding" class="kijkmelding" hidden></p>
 </div>
 <script type="module" src="fotoalbum.js"></script>
 </body>
