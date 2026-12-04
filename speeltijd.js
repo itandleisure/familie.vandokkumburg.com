@@ -15,7 +15,7 @@ const SLEUTEL = 'vdk-speeltijd2';
 const OUDE_SLEUTEL = 'vdk-speeltijd'; // eerdere versie zonder server: alleen bonusminuten per account
 const STANDAARD = { beperkt: true, dag_min: 30, goed_per_beloning: 10, min_per_beloning: 0, max_extra_min: 45, boek_min: 15 };
 
-const gisteren = (d) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - 1); return t.toISOString().slice(0, 10); };
+const morgen = (d) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + 1); return t.toISOString().slice(0, 10); };
 
 export const vandaag = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(new Date());
 
@@ -29,7 +29,7 @@ export function reken(s, extraSec = 0, extraGoed = 0, extraBonus = 0) {
   const verdiendTotaal = Math.min(s.max_extra_min ?? 45, verdiendMin + bonusMin);
   const extraMin = (s.extra_min || 0) + bonusMin;
   const dagMin = s.dag_min ?? 30;
-  // Verdiende minuten die gisteren over waren, gaan mee naar vandaag (server rekent dit uit als mee_min).
+  // Gespaarde tijd: verdiende minuten die eerder niet zijn opgespeeld, blijven staan tot ze op zijn (server: mee_min).
   const meeMin = s.mee_min || 0;
   const tegoedSec = Math.max(0, (dagMin + verdiendTotaal + (s.extra_min || 0) + meeMin) * 60 - (s.gebruikt_sec || 0) - extraSec);
   const maxBereikt = verdiendTotaal >= (s.max_extra_min ?? 45);
@@ -74,11 +74,18 @@ async function maak() {
     const d = vandaag();
     const s = mijn.server && mijn.server.datum === d ? mijn.server
       : { ...STANDAARD, ...(mijn.server || {}), datum: d, gebruikt_sec: 0, goed: 0, extra_min: 0, bonus_min: 0, dag_min_vandaag: null, mee_min: 0 };
-    // nieuwe dag (nog zonder internet): wat gisteren aan verdiende minuten over was, gaat mee
-    if (s !== mijn.server && mijn.server?.datum === gisteren(d)) {
-      const [ys, yg, yb] = wachtOp(mijn, mijn.server.datum);
-      const g = reken({ ...mijn.server, mee_min: 0 }, ys, yg, yb);
-      s.mee_min = Math.max(0, Math.min(g.verdiendTotaal, Math.floor(g.tegoedSec / 60)));
+    // nieuwe dag (nog zonder internet): gespaarde tijd zelf doorrekenen vanaf de laatste stand van de server
+    if (s !== mijn.server && mijn.server?.datum && mijn.server.datum < d) {
+      let dag = mijn.server, n = 0;
+      while (dag.datum < d && n++ < 60) {
+        const [ys, yg, yb] = wachtOp(mijn, dag.datum);
+        const g = reken(dag, ys, yg, yb);
+        const mee = Math.max(0, Math.min(g.verdiendTotaal + g.meeMin, Math.floor(g.tegoedSec / 60)));
+        const volgende = morgen(dag.datum);
+        dag = { ...STANDAARD, ...mijn.server, datum: volgende, gebruikt_sec: 0, goed: 0, extra_min: 0, bonus_min: 0, dag_min_vandaag: null, mee_min: mee };
+        if (mijn.server.dag_min_standaard != null) dag.dag_min = mijn.server.dag_min_standaard;
+      }
+      s.mee_min = dag.datum === d ? dag.mee_min : 0;
     }
     // nieuwe dag (nog zonder internet): een uitzondering van gisteren geldt niet meer
     if (s.datum !== mijn.server?.datum && mijn.server?.dag_min_standaard != null) s.dag_min = mijn.server.dag_min_standaard;
