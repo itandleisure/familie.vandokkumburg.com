@@ -3,11 +3,22 @@
 -- Kinderen met het vinkje kunnen kijken. De tegel zie je pas als een ouder bij "Wie mag waarbij?" het vinkje aanzet.
 -- Bestanden staan in de privé bucket 'fotoalbum' (pad: <album-id>/<foto-id>.jpg en <foto-id>_klein.jpg),
 -- de gegevens in schema fotoalbum (niet in de API). De app praat via functies in public.
--- Mag vaker gedraaid worden.
+-- Mag vaker gedraaid worden (ook na een update: dan komt alleen het nieuwe erbij, zoals de omslagfoto).
 
--- 1. Fotoalbum als onderdeel bij "Wie mag waarbij?"
-alter table toegang.app_rechten drop constraint if exists app_rechten_app_check;
-alter table toegang.app_rechten add constraint app_rechten_app_check check (app in ('gezin', 'games', 'leren', 'filmpjes', 'fotoalbum'));
+-- 1. Fotoalbum als onderdeel bij "Wie mag waarbij?" (bestaande onderdelen blijven staan, ook als er intussen nieuwe zijn bijgekomen)
+do $$
+declare v_apps text[];
+begin
+  -- de huidige lijst uit de controle halen: ARRAY['gezin'::text, ...] of '{gezin,...}'::text[]
+  select coalesce(array_agg(distinct a), '{}') into v_apps
+  from pg_constraint c, regexp_matches(pg_get_constraintdef(c.oid), '''([^'']+)''', 'g') m,
+       unnest(case when m[1] like '{%' then m[1]::text[] else array[m[1]] end) a
+  where c.conrelid = 'toegang.app_rechten'::regclass and c.conname = 'app_rechten_app_check';
+  v_apps := array(select distinct a from unnest(v_apps || array['gezin', 'games', 'leren', 'filmpjes', 'fotoalbum']) a
+                  union select distinct app from toegang.app_rechten);
+  alter table toegang.app_rechten drop constraint if exists app_rechten_app_check;
+  execute format('alter table toegang.app_rechten add constraint app_rechten_app_check check (app = any (%L::text[]))', v_apps);
+end $$;
 
 -- 2. Albums en foto's
 create schema if not exists fotoalbum;
@@ -30,6 +41,8 @@ create table if not exists fotoalbum.fotos (
   gemaakt timestamptz not null default now()
 );
 create index if not exists fotos_album_idx on fotoalbum.fotos(album_id, genomen);
+-- Omslagfoto die een ouder zelf kiest (leeg = de nieuwste foto)
+alter table fotoalbum.albums add column if not exists omslag uuid references fotoalbum.fotos(id) on delete set null;
 
 alter table fotoalbum.albums enable row level security;
 alter table fotoalbum.fotos enable row level security;
@@ -65,7 +78,8 @@ begin
   return coalesce((select jsonb_agg(jsonb_build_object(
       'id', a.id, 'naam', a.naam, 'gemaakt', a.gemaakt,
       'aantal', (select count(*) from fotoalbum.fotos f where f.album_id = a.id),
-      'omslag', (select f.id from fotoalbum.fotos f where f.album_id = a.id order by f.genomen desc nulls last, f.gemaakt desc limit 1),
+      'omslag', coalesce(a.omslag, (select f.id from fotoalbum.fotos f where f.album_id = a.id order by f.genomen desc nulls last, f.gemaakt desc limit 1)),
+      'omslag_gekozen', a.omslag is not null,
       'laatst', greatest(a.gemaakt, (select max(f.gemaakt) from fotoalbum.fotos f where f.album_id = a.id))
     ) order by greatest(a.gemaakt, (select max(f.gemaakt) from fotoalbum.fotos f where f.album_id = a.id)) desc)
     from fotoalbum.albums a), '[]'::jsonb);
@@ -98,6 +112,17 @@ begin
   update fotoalbum.albums set naam = left(trim(p_naam), 80) where id = p_album;
 end $$;
 
+-- Omslagfoto van een album kiezen (null = weer automatisch de nieuwste)
+create or replace function public.fotoalbum_omslag(p_album uuid, p_foto uuid) returns void
+language plpgsql security definer set search_path='' as $$
+begin
+  if not public.fotoalbum_beheer() then raise exception 'Alleen een ouder mag de omslagfoto kiezen' using errcode = '42501'; end if;
+  if p_foto is not null and not exists (select 1 from fotoalbum.fotos where id = p_foto and album_id = p_album) then
+    raise exception 'Die foto zit niet in dit album';
+  end if;
+  update fotoalbum.albums set omslag = p_foto where id = p_album;
+end $$;
+
 -- Na het uploaden van de bestanden: foto vastleggen in het album
 create or replace function public.fotoalbum_foto_erbij(p_album uuid, p_id uuid, p_breed int, p_hoog int, p_genomen timestamptz) returns void
 language plpgsql security definer set search_path='' as $$
@@ -127,8 +152,8 @@ begin
 end $$;
 
 revoke all on function public.fotoalbum_beheer(), public.fotoalbum_albums(), public.fotoalbum_fotos(uuid), public.fotoalbum_album_maak(text),
-  public.fotoalbum_album_naam(uuid, text), public.fotoalbum_foto_erbij(uuid, uuid, int, int, timestamptz),
+  public.fotoalbum_album_naam(uuid, text), public.fotoalbum_omslag(uuid, uuid), public.fotoalbum_foto_erbij(uuid, uuid, int, int, timestamptz),
   public.fotoalbum_foto_weg(uuid), public.fotoalbum_album_weg(uuid) from public, anon;
 grant execute on function public.fotoalbum_beheer(), public.fotoalbum_albums(), public.fotoalbum_fotos(uuid), public.fotoalbum_album_maak(text),
-  public.fotoalbum_album_naam(uuid, text), public.fotoalbum_foto_erbij(uuid, uuid, int, int, timestamptz),
+  public.fotoalbum_album_naam(uuid, text), public.fotoalbum_omslag(uuid, uuid), public.fotoalbum_foto_erbij(uuid, uuid, int, int, timestamptz),
   public.fotoalbum_foto_weg(uuid), public.fotoalbum_album_weg(uuid) to authenticated;

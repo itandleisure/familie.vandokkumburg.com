@@ -64,6 +64,8 @@ In Beheer onder de knop "Wie mag waarbij?", bij "Nieuw account". Dat loopt via d
 - Iedereen met het vinkje kan kijken. Ouders (met het vinkje) maken albums, geven ze een andere naam, uploaden en verwijderen.
 - Uploaden: in een album op **Foto's toevoegen** tikken; de iPhone opent de fotobibliotheek en je kiest er meerdere tegelijk. Op het toestel wordt elke foto verkleind (lange kant 2048 px, JPEG) met een voorbeeld van 400 px; de datum komt uit de foto zelf.
 - Opslag: privé bucket `fotoalbum` in Supabase (`<album>/<foto>.jpg` en `<foto>_klein.jpg`), bekijken via tijdelijke links van een uur. Een foto is ongeveer 0,5 MB.
+- Omslagfoto: een ouder tikt in de grote foto op ☆ om die foto de omslag van het album te maken (nog eens tikken = weer automatisch de nieuwste).
+- Delen: 📤 in de grote foto opent het deelvenster van de telefoon (WhatsApp, Berichten, Mail, Bewaar afbeelding). Op een computer zonder deelvenster wordt de foto gedownload.
 - Database: `supabase/fotoalbum.sql` (schema `fotoalbum`, functies `fotoalbum_*`).
 
 ## Klusjes (met pictogrammen, voor kinderen die nog niet lezen)
