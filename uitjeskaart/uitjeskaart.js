@@ -10,11 +10,13 @@ import * as L from 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet-src.
 export const SOORTEN = [
   { id: 'Speeltuin', icoon: '🛝', kleur: '#2e7d32' },
   { id: 'Pretpark', icoon: '🎢', kleur: '#8e24aa' },
+  { id: 'Dieren', icoon: '🐐', kleur: '#ef6c00' },
   { id: 'Zwembad', icoon: '🏊', kleur: '#0277bd' },
   { id: 'Restaurant met speelhoek', icoon: '🧸', kleur: '#d81b60' },
   { id: 'Restaurant', icoon: '🍽️', kleur: '#c4502b' },
   { id: 'Strand', icoon: '🏖️', kleur: '#e0a100' },
   { id: 'Wandelen', icoon: '🥾', kleur: '#6d4c41' },
+  { id: 'Zorg', icoon: '🏥', kleur: '#b71c1c' },
   { id: 'Overig', icoon: '📍', kleur: '#546e7a' },
 ];
 const OUDE_NAMEN = { Speelpark: 'Pretpark' };
@@ -62,6 +64,18 @@ export function coordsUitLink(u) {
   const lat = +m[1], lng = +m[2];
   return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? [lat, lng] : null;
 }
+// Naam en plek uit een lange Google Maps-link (…/maps/place/<naam>/@lat,lng…!3d<lat>!4d<lng>). Zelfde regels als de functie uitjeskaart-link.
+export function uitGoogleLink(adres) {
+  let u; try { u = new URL(adres); } catch { return null; }
+  const pad = (() => { try { return decodeURIComponent(u.pathname.replace(/\+/g, ' ')); } catch { return u.pathname; } })();
+  let naam = pad.match(/\/maps\/place\/([^/]+)/)?.[1] ?? null;
+  const q = u.searchParams.get('q') ?? u.searchParams.get('query') ?? '';
+  if (!naam && q && !/^\s*-?\d+\.\d+\s*,/.test(q)) naam = q.split(',')[0];
+  const ll = coordsUitLink(adres);
+  return { naam: naam ? naam.trim().slice(0, 120) : null, adres: q && !ll ? q.trim() : null, ll };
+}
+const isGoogle = u => /^https?:\/\/((maps\.app\.)?goo\.gl|g\.co|((www|maps)\.)?google\.[a-z.]{2,6})\//i.test(u);
+const isKort = u => /^https?:\/\/(maps\.app\.goo\.gl|goo\.gl|g\.co)\//i.test(u);
 const heeftPlek = p => p.lat != null && p.lng != null;
 // Plek opzoeken op naam en plaats (OpenStreetMap Nominatim, gratis, zonder sleutel; alleen op een tik of één keer per plek).
 // Eerst naam + plaats, lukt dat niet, dan alleen de plaats (dan staat de speld in het midden van het dorp).
@@ -535,6 +549,8 @@ function bewerk(p = null) {
   $('#plekWeg').hidden = !p;
   $('#fotoVeld').hidden = !!p;   // bij aanpassen voeg je foto's toe op de plek zelf
   f.naam.value = p?.naam || '';
+  $('#plakBlok').hidden = !!p; plakBezig = '';
+  $('#plakTekst').innerHTML = 'In Google Maps: tik op de plek, dan <b>Delen</b> en <b>Link kopiëren</b>. Naam en plek vullen zich dan vanzelf in.';
   f.soort.value = p ? soort(p.soort).id : (uit.size && SOORTEN.find(s => !uit.has(s.id))?.id) || 'Speeltuin';
   f.plaats.value = p?.plaats || '';
   f.omschrijving.value = p?.omschrijving || '';
@@ -571,6 +587,39 @@ $('#zoekNaam').addEventListener('click', async () => {
   if (g) zetGekozen(g.ll, g.precies ? 'Gevonden op naam' : 'Midden van de plaats gekozen');
   else $('#locatieTekst').textContent = 'Niet gevonden. Tik op de kaart waar het is.';
 });
+// Google Maps-link plakken: lange link lezen we zelf, een korte (maps.app.goo.gl) klapt de functie uitjeskaart-link open.
+let plakBezig = '';
+async function googlePlak() {
+  const f = $('#plekForm'), tekst = $('#plakTekst');
+  const url = f.google_plak.value.match(/https?:\/\/\S+/)?.[0];
+  if (!url || url === plakBezig) return;
+  if (!isGoogle(url)) { tekst.textContent = 'Dat lijkt geen Google Maps-link. Kopieer hem via Delen in Google Maps.'; return; }
+  plakBezig = url;
+  let lang = url, info = uitGoogleLink(url);
+  if (isKort(url) || !info?.ll) {
+    tekst.textContent = 'Link openen…';
+    try {
+      const { data, error } = await sb.functions.invoke('uitjeskaart-link', { body: { url } });
+      if (error || data?.fout) throw new Error(data?.fout || error.message);
+      lang = data.url;
+      info = { naam: data.naam, adres: data.adres, ll: data.lat != null && data.lng != null ? [data.lat, data.lng] : null };
+    } catch { plakBezig = ''; tekst.textContent = 'Die link lukte niet. Vul de naam in en tik op de kaart.'; return; }
+  }
+  if (plakBezig !== url) return;
+  if (info?.naam && !f.naam.value.trim()) f.naam.value = info.naam;
+  f.kaart_link.value = lang.replace(/^http:/, 'https:');
+  if (!info?.ll && (info?.adres || info?.naam)) {   // alleen een naam of adres in de link: dan zoeken we hem op de kaart op
+    tekst.textContent = 'Plek zoeken…';
+    const g = await zoekOpKaart(info.adres || info.naam, '');
+    if (g?.precies) info.ll = g.ll;
+  }
+  if (info?.ll) zetGekozen(info.ll, 'Plek uit de Google-link');
+  tekst.textContent = info?.ll || info?.naam
+    ? '✓ ' + [info.naam && 'Naam', info.ll && 'plek'].filter(Boolean).join(' en ') + ' overgenomen. Kies nog de soort en vul aan wat leuk is.'
+    : 'In deze link stond geen plek. Tik op de kaart waar het is.';
+}
+$('#plekForm').google_plak.addEventListener('input', googlePlak);
+$('#plekForm').google_plak.addEventListener('change', googlePlak);
 $('#plekForm').kaart_link.addEventListener('change', e => { const ll = coordsUitLink(e.target.value); if (ll) zetGekozen(ll, 'Plek uit de kaartlink'); });
 $('#plekForm').fotos.addEventListener('change', async e => {
   if (gekozen) return;

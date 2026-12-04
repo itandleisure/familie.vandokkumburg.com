@@ -337,11 +337,11 @@ insert into uitjeskaart.plekken(id, naam, soort, plaats, omschrijving, info_link
    'Waterpark met snelle glijbanen, een kinderzone en een golfslagbad voor het hele gezin. Alleen in de zomer.', 'https://www.aqualand.es/'),
   ('5a0b0002-0000-4000-8000-000000000004', 'Aquamijas', 'Pretpark', 'Las Lagunas, Mijas',
    'Rustiger waterpark, fijn voor jonge kinderen: kinderbaden en een kinderdeel, plus een paar wilde glijbanen. Alleen in de zomer.', 'https://www.aquamijas.com/'),
-  ('5a0b0002-0000-4000-8000-000000000005', 'Selwo Marina', 'Pretpark', 'Benalmádena',
+  ('5a0b0002-0000-4000-8000-000000000005', 'Selwo Marina', 'Dieren', 'Benalmádena',
    'Dolfijnen, zeeleeuwen, pinguïns en shows. Ligt naast de kabelbaan van Benalmádena.', 'https://www.selwomarina.es/'),
-  ('5a0b0002-0000-4000-8000-000000000006', 'Selwo Aventura', 'Pretpark', 'Estepona',
+  ('5a0b0002-0000-4000-8000-000000000006', 'Selwo Aventura', 'Dieren', 'Estepona',
    'Safaripark met wilde dieren, een rit door het park en avonturen zoals hangbruggen.', 'https://www.selwo.es/'),
-  ('5a0b0002-0000-4000-8000-000000000007', 'Bioparc Fuengirola', 'Pretpark', 'Fuengirola',
+  ('5a0b0002-0000-4000-8000-000000000007', 'Bioparc Fuengirola', 'Dieren', 'Fuengirola',
    'Dierentuin met tropische natuur, midden in Fuengirola. Ook leuk met warm weer, veel schaduw.', 'https://www.bioparcfuengirola.es/'),
   ('5a0b0002-0000-4000-8000-000000000011', 'Parada en la Granja', 'Restaurant met speelhoek', 'Torre de Benagalbón',
    'Restaurant met een grote speelplek met toezicht: zandbak, glijbaan, tipi, muziekinstrumenten en een boerderijtje.',
@@ -349,4 +349,46 @@ insert into uitjeskaart.plekken(id, naam, soort, plaats, omschrijving, info_link
   ('5a0b0002-0000-4000-8000-000000000012', 'Riosol', 'Restaurant met speelhoek', 'Rincón de la Victoria',
    'Restaurant met een kinderdeel van meer dan 1000 m²: springkussens, schommels en in het weekend een clown en spelletjes.',
    'https://blog.visitacostadelsol.com/es/restaurantes-familiares-terraza-ninos')
+on conflict (id) do nothing;
+
+-- 10. Dieren (dierentuinen en kinderboerderij) en Zorg (huisarts, apotheek, ziekenhuis), december 2026.
+--     Zonder locatie: de app zoekt de plek één keer op naam op. Telefoonnummers zijn openbare praktijknummers.
+--     Was dit bestand al eerder gedraaid, dan zet deze regel de drie dierenparken van Pretpark naar Dieren.
+update uitjeskaart.plekken set soort = 'Dieren'
+ where id in ('5a0b0002-0000-4000-8000-000000000005', '5a0b0002-0000-4000-8000-000000000006', '5a0b0002-0000-4000-8000-000000000007')
+   and soort = 'Pretpark';
+insert into uitjeskaart.plekken(id, naam, soort, plaats, omschrijving, info_link) values
+  ('5a0b0003-0000-4000-8000-000000000001', 'Parque Ornitológico Loro Sexi', 'Dieren', 'Almuñécar',
+   'Vogelpark met papegaaien en andere tropische vogels, onder het kasteel van Almuñécar. Klein en goed te doen met jonge kinderen.',
+   'https://andalucia.org/en/almunecar-leisure-and-fun-leisure-parks-parque-ornitologico-loro-sexi'),
+  ('5a0b0003-0000-4000-8000-000000000002', 'Crocodile Park', 'Dieren', 'Torremolinos',
+   'Krokodillenpark met honderden krokodillen, ook hele grote, en uitleg tijdens een rondleiding.',
+   'https://www.malagacar.com/sp/informacion/malaga/torremolinos-parque-cocodrilos.htm'),
+  ('5a0b0003-0000-4000-8000-000000000003', 'Sea Life Benalmádena', 'Dieren', 'Benalmádena',
+   'Aquarium bij de jachthaven van Benalmádena, met haaien, roggen en een tunnel onder water. Fijn als het regent of te heet is.',
+   'https://www.visitsealife.com/benalmadena/en/find'),
+  ('5a0b0003-0000-4000-8000-000000000004', 'Mariposario de Benalmádena', 'Dieren', 'Benalmádena',
+   'Vlindertuin met honderden tropische vlinders die vrij rondvliegen. Kort bezoek, leuk te combineren met de kabelbaan of Selwo Marina.',
+   'https://www.andalucia.org/en/benalmadena-leisure-and-fun-leisure-parks-mariposario-de-benalmadena'),
+  ('5a0b0003-0000-4000-8000-000000000005', 'Lobo Park', 'Dieren', 'Antequera',
+   'Wolvenpark in de bergen bij Antequera (A-343), met rondleidingen langs de wolven en een boerderijtje. Mooi te combineren met El Torcal.',
+   'https://www.andalucia.com/entertainment/wildlife-parks/lobo-park.htm'),
+  ('5a0b0003-0000-4000-8000-000000000006', 'LD Farm Granja Educativa', 'Dieren', 'Alhaurín el Grande',
+   'Kinderboerderij waar kinderen de dieren mogen voeren. Vooraf reserveren via de website. In de zomer (eind juli tot september) dicht.',
+   'https://www.ldfarmgranja.com'),
+  ('5a0b0004-0000-4000-8000-000000000001', 'Centro de Salud Cómpeta', 'Zorg', 'Cómpeta',
+   'Huisarts van het dorp (gezondheidscentrum), Plaza España, naast de gemeentelijke parkeergarage. Telefoon 951 28 97 91. Spoed: 112.',
+   'https://turismocompeta.com/en/services/address-phones'),
+  ('5a0b0004-0000-4000-8000-000000000002', 'Farmacia Lisbona', 'Zorg', 'Cómpeta',
+   'Apotheek, Calle San Antonio 19. Telefoon 952 51 60 31.',
+   'https://turismocompeta.com/en/services/address-phones'),
+  ('5a0b0004-0000-4000-8000-000000000003', 'Farmacia Lechuga', 'Zorg', 'Cómpeta',
+   'Apotheek, Plaza Pantaleón Romero 3b. Telefoon 952 55 34 01.',
+   'https://turismocompeta.com/en/services/address-phones'),
+  ('5a0b0004-0000-4000-8000-000000000004', 'Hospital Comarcal de la Axarquía', 'Zorg', 'Vélez-Málaga',
+   'Het ziekenhuis van de streek, met spoedeisende hulp (urgencias). Finca El Tomillar. Telefoon 951 06 70 00.',
+   'https://www.andalucia.com/health/hospitals/hospitals_malaga.htm'),
+  ('5a0b0004-0000-4000-8000-000000000005', 'Hospital Materno Infantil', 'Zorg', 'Málaga',
+   'Kinderziekenhuis van Málaga (bij het Hospital Regional), met spoedeisende hulp voor kinderen. Avenida Arroyo de los Ángeles. Telefoon 951 03 02 00.',
+   'https://www.andalucia.com/health/hospitals/hospitals_malaga.htm')
 on conflict (id) do nothing;

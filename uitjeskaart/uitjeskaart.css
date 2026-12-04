@@ -115,3 +115,5 @@ main{overflow-x:clip}
 .scores b span{font-weight:400;color:var(--zacht);font-size:.9rem}
 .scores .leeg{color:var(--blauw);font-size:1rem}
 .half{flex:1 1 120px}
+.plakblok{background:light-dark(#eef3fa,#1c2633);border:1px solid light-dark(#c9d8ec,#2c3e55);border-radius:12px;padding:10px 12px;display:grid;gap:6px}
+.plakblok p{margin:0}
