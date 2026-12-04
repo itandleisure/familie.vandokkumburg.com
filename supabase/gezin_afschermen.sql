@@ -1,7 +1,7 @@
 -- Gezin-data alleen voor wie in "Wie mag waarbij?" het vinkje Gezin heeft.
 -- Voorheen mocht iedereen met een inlog bij de gezinstabellen. Met accounts voor de kinderen
 -- zou dat betekenen dat zij via de database ook financiën en documenten kunnen lezen.
--- Mag vaker gedraaid worden.
+-- Mag vaker gedraaid worden. Draai daarna ook eten.sql opnieuw (anders kan Eten zonder vinkje Gezin niet meer bij menu, gezond en boodschappen).
 
 do $$
 declare t record;

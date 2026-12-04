@@ -73,3 +73,9 @@ In Beheer onder "Nieuw account". Dat loopt via de Edge Function `account-aanmake
 - Goedgekeurd: het zakgeld komt in het spaarpotje 🐷 van het kind, de minuten komen bij het speeltijdtegoed van vandaag (zelfde tegoed als Games en Filmpjes). Het kind ziet een feestje ⭐ met de beloning.
 - In Beheer onder "Klusjes": goedkeuren, spaarpotjes (Uitbetaald / Erbij) en klusjes maken of aanpassen door pictogrammen aan te tikken uit een vaste set (of een eigen emoji). Per klus kies je voor welke kinderen hij is.
 - Database: `supabase/klusjes.sql` (schema `klusjes`, functies `klusjes_*` in public). Zet ook `klusjes` bij de toegestane onderdelen, zonder andere onderdelen weg te halen.
+
+## Eten (weekmenu, gezond, boodschappen en recepten)
+- Tegel **Eten** (`/eten/`), sinds 4 december 2026 los van Gezin. Je ziet hem pas met het vinkje Eten bij "Wie mag waarbij?" (nu aan voor Frans en Samantha).
+- Alles staat in de map `eten/` (eigen `styles.css`, eigen versienummer "Eten · versie N"), zodat het later makkelijk naar een eigen repo of een andere app kan. Uitleg voor Claude: `eten/CLAUDE.md`.
+- Database: dezelfde tabellen als voorheen in Gezin; `supabase/eten.sql` laat ze toe met het vinkje Gezin óf Eten.
+- Pushmeldingen (wegen, padel, bewegen) zet je aan in Gezin; Gezin stuurt oude links als `#gezond` door naar Eten.

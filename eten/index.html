@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1d4e89">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Eten">
+<title>Eten</title>
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!-- Eten: weekmenu, gewicht en sport, sporten, boodschappenlijst en recepten.
+     Inloggen gaat via familie.vandokkumburg.com (sessie.js, recht 'eten'). Zie CLAUDE.md in deze map. -->
+<div id="app" hidden>
+  <header class="top">
+    <h1 id="viewTitle">Weekmenu</h1>
+    <div class="top-btns">
+      <a class="icon-btn" id="familieBtn" href="../" aria-label="Naar de beginpagina van de familie" title="Familie">
+        <svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg>
+      </a>
+      <button class="icon-btn" id="logout" aria-label="Uitloggen" title="Uitloggen">
+        <svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="nudge" id="nudge" role="status" hidden>
+    <button class="nudge-go" id="nudgeGo"><span id="nudgeText"></span><b>Invullen</b></button>
+    <button class="icon-btn" id="nudgeClose" aria-label="Vandaag niet meer tonen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+
+  <main>
+    <!-- Boodschappen -->
+    <section class="view" id="view-boodschappen" hidden>
+      <form class="card add" id="shopAdd">
+        <label class="sr" for="shopPick">Wat moet er gehaald worden?</label>
+        <select id="shopPick"></select>
+        <div class="custom" id="shopCustom" hidden>
+          <input id="shopName" placeholder="Wat is het?" autocomplete="off">
+          <select id="shopCat" aria-label="Categorie"></select>
+          <label class="check"><input type="checkbox" id="shopRemember" checked> Onthouden in de keuzelijst</label>
+        </div>
+        <input id="shopQty" placeholder="Aantal (optioneel)" autocomplete="off" aria-label="Aantal">
+        <button class="btn primary" type="submit">Toevoegen</button>
+      </form>
+      <div class="list" id="shopList"></div>
+      <div class="actions">
+        <button class="btn" id="shopShare">Lijst delen</button>
+        <button class="btn" id="shopNewWeek">Nieuwe week</button>
+        <button class="btn danger" id="shopClear">Lijst leegmaken</button>
+      </div>
+    </section>
+
+    <!-- Weekmenu -->
+    <section class="view" id="view-menu">
+      <div id="menuRoot"></div>
+    </section>
+
+    <!-- Receptenboekje (via Menu > Avondeten en via de tab Recepten) -->
+    <section class="view" id="view-recepten" hidden>
+      <div id="receptenRoot"></div>
+    </section>
+
+    <!-- Gewicht en sport -->
+    <section class="view" id="view-gezond" hidden>
+      <div id="gezondRoot"></div>
+    </section>
+
+    <!-- Sporten: vandaag bewogen, weekidee en het kettlebell-schema -->
+    <section class="view" id="view-sporten" hidden>
+      <div id="kettlebellRoot"></div>
+    </section>
+
+    <p class="versie">Eten · <span id="versieNr">versie 1</span> · <button type="button" id="updates" class="linkbtn">Zoek naar updates</button></p>
+  </main>
+
+  <nav class="tabs" aria-label="Onderdelen">
+    <a href="#menu" data-v="menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3.5"/><path d="M2 4v6M2 7h0M22 4v16"/></svg><span>Menu</span></a>
+    <a href="#gezond" data-v="gezond"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M3 12h4l2-3 3 6 2-3h7"/></svg><span>Gezond</span></a>
+    <a href="#boodschappen" data-v="boodschappen"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h10.2L20 8H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg><span>Lijst</span></a>
+    <a href="#sporten" data-v="sporten"><svg viewBox="0 0 24 24"><path d="M8.5 9.5a3.5 3.5 0 1 1 7 0"/><path d="M8 9.5h8l1.6 3A6 6 0 1 1 6.4 12.5z"/></svg><span>Sporten</span></a>
+    <a href="#recepten" data-v="recepten"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7M8 11h5"/></svg><span>Recepten</span></a>
+  </nav>
+</div>
+
+<dialog id="dlg">
+  <form method="dialog" id="dlgForm">
+    <h2 id="dlgTitle"></h2>
+    <div id="dlgFields"></div>
+    <div class="dlg-actions">
+      <button class="btn danger" type="button" id="dlgDelete" hidden>Verwijderen</button>
+      <span></span>
+      <button class="btn" value="cancel" type="button" id="dlgCancel">Annuleren</button>
+      <button class="btn primary" value="save" type="submit">Opslaan</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="eten.js"></script>
+</body>
+</html>

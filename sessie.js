@@ -10,7 +10,8 @@ export const SUPABASE_KEY = 'sb_publishable_TfAtjPgAPcGi2t8iAHTUOQ_VfW_KHHW';
 export const PORTAAL = 'https://familie.vandokkumburg.com/';
 
 export const APPS = [
-  { id: 'gezin', naam: 'Gezin', uitleg: 'Boodschappen, menu, taken en meer', icoon: '🏡', url: 'https://familie.vandokkumburg.com/gezin/' },
+  { id: 'gezin', naam: 'Gezin', uitleg: 'Notities, taken, nummers en meer', icoon: '🏡', url: 'https://familie.vandokkumburg.com/gezin/' },
+  { id: 'eten', naam: 'Eten', uitleg: 'Weekmenu, gezond, boodschappen en recepten', icoon: '🍽️', url: 'https://familie.vandokkumburg.com/eten/' },
   { id: 'games', naam: 'Games', uitleg: 'Spelletjes en highscores', icoon: '🎮', url: 'https://familie.vandokkumburg.com/games/' },
   { id: 'leren', naam: 'Leren', uitleg: 'Lezen en Spaans oefenen', icoon: '📚', url: 'https://familie.vandokkumburg.com/leren/' },
   { id: 'filmpjes', naam: 'Filmpjes', uitleg: 'Kijken naar goedgekeurde kanalen', icoon: '📺', url: 'https://familie.vandokkumburg.com/filmpjes/' },
