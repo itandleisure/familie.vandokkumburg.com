@@ -168,6 +168,7 @@ export function extrasHtml({ day, today, dow, info, days, sport, settings, minKg
 
     <div class="card gp-card">
       <h3 class="gz-h3">🎉 Mijlpalen</h3>
+      <div class="gp-msstat"><div><small>Startgewicht</small><b>${kgf(startKg)} kg</b></div><div class="${minKg != null && minKg < startKg ? 'ok' : ''}"><small>Al eraf</small><b>${minKg != null && minKg < startKg ? '−' + kgf(startKg - minKg) + ' kg' : '0 kg'}</b></div></div>
       <ol class="gp-mss">${msHtml}</ol>
       <p class="gp-tip mut">${best == null ? `Je eerste feestje is bij ${kgf(ms[0])} kg.` : best <= goal ? 'Doel gehaald. Wat een prestatie!' : `Volgende feestje bij ${kgf(next)} kg.`}</p>
     </div>`;
