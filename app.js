@@ -176,7 +176,7 @@ async function toonMijnSpeeltijd(ik) {
     if (!s.beperkt) { el.hidden = true; el.textContent = ''; return; }
     el.hidden = location.hash === '#beheer';
     el.innerHTML = s.tegoedSec > 0
-      ? `🎮 Nog <b>${mmss(s.tegoedSec)}</b> speeltijd vandaag.` + (s.maxBereikt ? '' : ` Nog ${s.nogGoed} goed in Leren voor +${s.minPerBeloning} min.`)
+      ? `🎮 Nog <b>${mmss(s.tegoedSec)}</b> speeltijd vandaag.` + (s.meeMin ? ` (+${s.meeMin} min van gisteren)` : '') + (s.maxBereikt ? '' : ` Nog ${s.nogGoed} goed in Leren voor +${s.minPerBeloning} min.`)
       : `📚 Je speeltijd is op. ` + (!s.minPerBeloning ? 'Morgen weer, of maak je stickerboek vol in Leren (+15 min).' : s.maxBereikt ? 'Morgen weer!' : `Doe ${s.nogGoed} oefeningen goed in Leren voor +${s.minPerBeloning} minuten.`);
   };
   if (speeltijdUit) speeltijdUit();
@@ -204,6 +204,7 @@ async function laadSpeeltijd() {
         <div class="cijfers">
           <span>Nog over: <b>${r.beperkt ? mmss(r.tegoedSec) : 'onbeperkt'}</b></span>
           <span>Gespeeld: ${mmss(s.gebruikt_sec)}</span>
+          ${s.mee_min ? `<span>Van gisteren: +${s.mee_min} min</span>` : ''}
           ${s.bonus_min ? `<span>Stickerboek: +${s.bonus_min} min</span>` : ''}
           ${s.extra_min ? `<span>Van jullie: ${s.extra_min > 0 ? '+' : ''}${s.extra_min} min</span>` : ''}
         </div>
