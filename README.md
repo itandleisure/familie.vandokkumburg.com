@@ -58,3 +58,10 @@ In Beheer onder "Nieuw account". Dat loopt via de Edge Function `account-aanmake
 - Kijken gaat van hetzelfde speeltijdtegoed af als gamen (`speeltijd.js`). Op = stoppen, met de tip om in Leren minuten te verdienen.
 - Database: `supabase/filmpjes.sql`. Ophalen bij YouTube: Edge Function `filmpjes` (verify_jwt uit, controleert zelf de inlog).
 - Fully Kiosk: zet "Enable Fullscreen Videos" aan. Als je een URL-whitelist gebruikt, voeg dan toe: `*youtube-nocookie.com*`, `*youtube.com/iframe_api*`, `*youtube.com/s/*`, `*googlevideo.com*`, `*ytimg.com*`, `*ggpht.com*`, `*googleusercontent.com*`.
+
+## Fotoalbum (privé foto's)
+- Tegel **Fotoalbum** (`/fotoalbum/`). Je ziet hem pas als een ouder bij "Wie mag waarbij?" het vinkje Fotoalbum aanzet (standaard uit, ook bij nieuwe accounts).
+- Iedereen met het vinkje kan kijken. Ouders (met het vinkje) maken albums, geven ze een andere naam, uploaden en verwijderen.
+- Uploaden: in een album op **Foto's toevoegen** tikken; de iPhone opent de fotobibliotheek en je kiest er meerdere tegelijk. Op het toestel wordt elke foto verkleind (lange kant 2048 px, JPEG) met een voorbeeld van 400 px; de datum komt uit de foto zelf.
+- Opslag: privé bucket `fotoalbum` in Supabase (`<album>/<foto>.jpg` en `<foto>_klein.jpg`), bekijken via tijdelijke links van een uur. Een foto is ongeveer 0,5 MB.
+- Database: `supabase/fotoalbum.sql` (schema `fotoalbum`, functies `fotoalbum_*`).

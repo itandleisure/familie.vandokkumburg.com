@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fotoalbum · Familie Van Dokkumburg</title>
+<meta name="theme-color" content="#1f4e79">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../stijl.css">
+<link rel="stylesheet" href="fotoalbum.css">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<style>html:not(.vdk-ok){visibility:hidden}</style>
+<script type="module">
+  import { poort } from '../sessie.js';
+  poort('fotoalbum');
+</script>
+</head>
+<body>
+<header><a class="terug" id="terug" href="../">← Terug</a><h1 id="titel">📷 Fotoalbum</h1><span></span></header>
+<main class="breed">
+  <div id="balk" class="balk" hidden>
+    <button id="nieuwAlbum" type="button">＋ Nieuw album</button>
+    <label id="toevoegen" class="knop" hidden>📷 Foto's toevoegen<input id="kiezer" class="verstopt" type="file" accept="image/*" multiple></label>
+    <button id="hernoem" type="button" class="licht" hidden>✏️ Naam</button>
+    <button id="albumWeg" type="button" class="licht" hidden>🗑 Album verwijderen</button>
+  </div>
+  <p id="voortgang" class="voortgang" hidden></p>
+  <p id="melding" class="zacht midden">Even laden…</p>
+  <div id="albums" class="albums"></div>
+  <div id="fotos" class="fotos"></div>
+</main>
+
+<div id="kijker" class="kijker" hidden>
+  <div class="kijkbalk">
+    <button id="dicht" class="rond" aria-label="Sluiten">✕</button>
+    <span id="teller"></span>
+    <span class="rechts"><button id="fotoWeg" class="rond" aria-label="Verwijderen" hidden>🗑</button></span>
+  </div>
+  <div id="beeld" class="beeld"><img id="groot" alt=""></div>
+  <button id="vorige" class="pijl links" aria-label="Vorige">‹</button>
+  <button id="volgende" class="pijl rechts" aria-label="Volgende">›</button>
+  <p id="datum" class="datum"></p>
+</div>
+<script type="module" src="fotoalbum.js"></script>
+</body>
+</html>

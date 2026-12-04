@@ -330,7 +330,7 @@ function zetNieuwAccount() {
   const f = $('#nieuwAccount');
   const tekenApps = () => {
     const kind = f.rol.value === 'kind';
-    $('#nieuwApps').innerHTML = APPS.map(a => `<label class="vink"><input type="checkbox" name="app" value="${a.id}" ${a.id === 'filmpjes' ? '' : !kind || a.id !== 'gezin' ? 'checked' : ''}> ${a.icoon} ${a.naam}</label>`).join('');
+    $('#nieuwApps').innerHTML = APPS.map(a => `<label class="vink"><input type="checkbox" name="app" value="${a.id}" ${a.id === 'filmpjes' || a.id === 'fotoalbum' ? '' : !kind || a.id !== 'gezin' ? 'checked' : ''}> ${a.icoon} ${a.naam}</label>`).join('');
   };
   tekenApps();
   f.rol.addEventListener('change', tekenApps);
