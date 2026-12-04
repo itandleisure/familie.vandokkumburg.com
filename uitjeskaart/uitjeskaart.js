@@ -1,10 +1,27 @@
 // Uitjeskaart: één gedeelde kaart met leuke plekken voor het gezin (speeltuinen, speelparken, restaurants, zwembaden …).
 // Iedereen met het vinkje Uitjeskaart zet plekken op de kaart, voegt foto's toe, geeft een duimpje en schrijft een reactie.
 // Per plek een kleine infohub: foto's van iedereen, duimpjes, reacties, route.
-// Kaart: Leaflet met OpenStreetMap. Foto's: privé bucket 'uitjeskaart', verkleind op het toestel; bekijken via tijdelijke links.
+// Kaart: Leaflet met tegels van MapTiler (sleutel beperkt tot vandokkumburg.com), terugval op OpenStreetMap. Foto's: privé bucket 'uitjeskaart', verkleind op het toestel; bekijken via tijdelijke links.
 // Database: supabase/uitjeskaart.sql (schema uitjeskaart, functies uitjeskaart_* in public).
 import { sb } from '../sessie.js';
 import * as L from 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet-src.esm.js';
+
+// MapTiler: openbare sleutel voor de browser, in MapTiler beperkt tot familie.vandokkumburg.com.
+const MAPTILER = 'zTJAnLb7girxwDE1YJoO';
+const OSM = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+// Ondergrond: MapTiler Streets; lukt dat niet (sleutel, limiet), dan na een paar fouten vanzelf OpenStreetMap.
+function ondergrond(map) {
+  const laag = L.tileLayer('https://api.maptiler.com/maps/streets-v2/{z}/{x}/{y}.png?key=' + MAPTILER, {
+    tileSize: 512, zoomOffset: -1, minZoom: 1, maxZoom: 20, crossOrigin: true,
+    attribution: '<a href="https://www.maptiler.com/copyright/" target="_blank">© MapTiler</a> <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap</a>',
+  }).addTo(map);
+  let fouten = 0;
+  laag.on('tileerror', () => {
+    if (++fouten !== 4) return;
+    map.removeLayer(laag);
+    L.tileLayer(OSM, { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
+  });
+}
 
 // Soorten met pictogram en kleur: één legenda voor de hele kaart. Een nieuwe soort? Zet hem hier vóór 'Overig'.
 export const SOORTEN = [
@@ -80,8 +97,14 @@ const heeftPlek = p => p.lat != null && p.lng != null;
 // Plek opzoeken op naam en plaats (OpenStreetMap Nominatim, gratis, zonder sleutel; alleen op een tik of één keer per plek).
 // Eerst naam + plaats, lukt dat niet, dan alleen de plaats (dan staat de speld in het midden van het dorp).
 async function zoekOpKaart(naam, plaats) {
-  const vraag = async q => {
+  const vraag = async (q, plek = true) => {
     if (!q) return null;
+    try {   // eerst MapTiler (vindt ook winkels, parken en zwembaden), in de buurt van Cómpeta
+      const r = await fetch('https://api.maptiler.com/geocoding/' + encodeURIComponent(q) + '.json?limit=1&country=es&language=es&proximity=-3.976,36.833&key=' + MAPTILER);
+      const f = r.ok ? (await r.json()).features?.[0] : null;
+      // Bij naam + plaats alleen een echte plek (poi/adres) goedkeuren, niet het dorp zelf
+      if (f?.center && (!plek || (f.place_type || []).some(t => ['poi', 'address', 'street'].includes(t)))) return [f.center[1], f.center[0]];
+    } catch {}
     const r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=es&accept-language=nl&q=' + encodeURIComponent(q));
     const d = r.ok ? await r.json() : [];
     return d[0] ? [+d[0].lat, +d[0].lon] : null;
@@ -89,7 +112,7 @@ async function zoekOpKaart(naam, plaats) {
   try {
     const ll = await vraag([naam, plaats].filter(Boolean).join(', '));
     if (ll) return { ll, precies: true };
-    const ll2 = await vraag(plaats);
+    const ll2 = await vraag(plaats, false);
     return ll2 ? { ll: ll2, precies: false } : null;
   } catch { return null; }
 }
@@ -163,7 +186,7 @@ function pin(p) {
 }
 function maakKaart() {
   kaart = L.map('kaart', { zoomControl: true, attributionControl: true }).setView(START, START_ZOOM);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(kaart);
+  ondergrond(kaart);
   laag = L.layerGroup().addTo(kaart);
   ikLaag = L.layerGroup().addTo(kaart);
 }
@@ -563,7 +586,7 @@ function bewerk(p = null) {
   $('#venster').showModal();
   if (!kiesKaart) {
     kiesKaart = L.map('kiesKaart').setView(START, START_ZOOM);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(kiesKaart);
+    ondergrond(kiesKaart);
     kiesKaart.on('click', e => zetGekozen([e.latlng.lat, e.latlng.lng], 'Plek gekozen op de kaart'));
   }
   setTimeout(() => {
