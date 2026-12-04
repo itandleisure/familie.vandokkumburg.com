@@ -43,29 +43,43 @@
     <div id="tegels" class="tegels"></div>
     <div id="beheer" hidden>
       <button type="button" id="terugKnop" class="link">← Terug</button>
+      <nav class="beheertabs" role="tablist">
+        <button type="button" role="tab" data-tab="speeltijd">🎮 Speeltijd</button>
+        <button type="button" role="tab" data-tab="filmpjes">📺 Filmpjes</button>
+        <button type="button" role="tab" data-tab="klusjes">🧹 Klusjes <span id="klusjesTeller" class="teller" hidden></span></button>
+        <button type="button" role="tab" data-tab="mensen">👥 Wie mag waarbij?</button>
+      </nav>
+
+      <div class="tabblad" data-tab="speeltijd" role="tabpanel">
       <h2>🎮 Speeltijd</h2>
       <p class="zacht">Per kind: zoveel minuten gamen per dag, en extra minuten voor goede antwoorden in Leren. Werkt ook op de tablet zonder internet; zodra er weer internet is, telt het hier mee.</p>
       <div id="speeltijd"></div>
+      </div>
 
-      <h2 class="kop">📺 Filmpjes</h2>
-      <p class="zacht">Plak de link van een YouTube-kanaal, de @naam van een kanaal of de link van één filmpje. Vink aan voor wie het is: kinderen en ouders, ieder ziet alleen wat voor hem of haar is aangevinkt. Van een kanaal komen nieuwe filmpjes vanzelf bij. Kijken gaat bij kinderen van de speeltijd af. De tegel Filmpjes verschijnt pas als je hieronder bij "Wie mag waarbij?" het vinkje Filmpjes aanzet, ook bij jezelf.</p>
+      <div class="tabblad" data-tab="filmpjes" role="tabpanel" hidden>
+      <h2>📺 Filmpjes</h2>
+      <p class="zacht">Plak de link van een YouTube-kanaal, de @naam van een kanaal of de link van één filmpje. Vink aan voor wie het is: kinderen en ouders, ieder ziet alleen wat voor hem of haar is aangevinkt. Van een kanaal komen nieuwe filmpjes vanzelf bij. Kijken gaat bij kinderen van de speeltijd af. De tegel Filmpjes verschijnt pas als je bij <button type="button" class="link" data-naar="mensen">👥 Wie mag waarbij?</button> het vinkje Filmpjes aanzet, ook bij jezelf.</p>
       <form id="filmpjeErbij" class="persoon">
         <div class="rij"><input type="text" name="invoer" placeholder="Link van een kanaal of filmpje, of @naam" autocomplete="off" required><button type="submit">Toevoegen</button></div>
         <div class="rij" id="filmpjeKinderen"></div>
         <div class="rij"><span class="opgeslagen"></span></div>
       </form>
       <div id="filmpjesLijst"></div>
+      </div>
 
-      <h2 class="kop">🧹 Klusjes</h2>
-      <p class="zacht">Klusjes met grote pictogrammen, zodat de kinderen ze zonder lezen snappen. Het kind tikt ✅ als het klaar is; hier keur je het goed. Dan komt het zakgeld in het spaarpotje en de speeltijd bij het tegoed van vandaag. De tegel Klusjes verschijnt pas als je hieronder bij "Wie mag waarbij?" het vinkje Klusjes aanzet.</p>
+      <div class="tabblad" data-tab="klusjes" role="tabpanel" hidden>
+      <h2>🧹 Klusjes</h2>
+      <p class="zacht">Klusjes met grote pictogrammen, zodat de kinderen ze zonder lezen snappen. Het kind tikt ✅ als het klaar is; hier keur je het goed. Dan komt het zakgeld in het spaarpotje en de speeltijd bij het tegoed van vandaag. De tegel Klusjes verschijnt pas als je bij <button type="button" class="link" data-naar="mensen">👥 Wie mag waarbij?</button> het vinkje Klusjes aanzet.</p>
       <div id="klusjesWacht"></div>
       <h3 class="subkop">🐷 Spaarpotjes</h3>
       <div id="klusjesPot"></div>
       <h3 class="subkop">Klusjes</h3>
       <div id="klusjesLijst"></div>
       <button type="button" id="klusErbij" class="klein">➕ Nieuwe klus</button>
+      </div>
 
-      <h2 class="kop">Wie mag waarbij?</h2>
+      <div class="tabblad" data-tab="mensen" role="tabpanel" hidden>
+      <h2>👥 Wie mag waarbij?</h2>
       <p class="zacht">Roepnaam is de naam die Games en Leren gebruiken (de voornaam). Vink per persoon aan welke onderdelen die mag openen. Een onderdeel zonder vinkje ziet die persoon ook niet op de beginpagina.</p>
       <div id="mensen"></div>
 
@@ -82,10 +96,11 @@
         <div class="rij" id="nieuwApps"></div>
         <div class="rij"><button type="submit">Account aanmaken</button><span class="opgeslagen"></span></div>
       </form>
+      </div>
     </div>
   </section>
 </main>
-<p class="versie zacht">Familie · <span id="versieNr">versie 29</span> · <button type="button" id="updates" class="link">Zoek naar updates</button></p>
+<p class="versie zacht">Familie · <span id="versieNr">versie 30</span> · <button type="button" id="updates" class="link">Zoek naar updates</button></p>
 <script type="module" src="app.js"></script>
 </body>
 </html>
