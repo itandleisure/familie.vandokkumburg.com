@@ -71,7 +71,7 @@ async function toonVersies() {
     const v = await (await fetch('versies.json?v=' + Date.now(), { cache: 'no-store' })).json();
     document.querySelectorAll('[data-versie]').forEach(el => {
       const n = Number(v[el.dataset.versie]);
-      if (n) el.textContent = `${el.closest('.tegel').querySelector('b').textContent} · versie ${n}`;
+      if (n) el.textContent = `versie ${n}`;
     });
   } catch {}
 }
