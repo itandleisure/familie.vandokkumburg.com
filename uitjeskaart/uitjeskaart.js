@@ -60,6 +60,26 @@ export function coordsUitLink(u) {
   return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? [lat, lng] : null;
 }
 const heeftPlek = p => p.lat != null && p.lng != null;
+// Plek opzoeken op naam en plaats (OpenStreetMap Nominatim, gratis, zonder sleutel; alleen op een tik of één keer per plek).
+// Eerst naam + plaats, lukt dat niet, dan alleen de plaats (dan staat de speld in het midden van het dorp).
+async function zoekOpKaart(naam, plaats) {
+  const vraag = async q => {
+    if (!q) return null;
+    const r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=es&accept-language=nl&q=' + encodeURIComponent(q));
+    const d = r.ok ? await r.json() : [];
+    return d[0] ? [+d[0].lat, +d[0].lon] : null;
+  };
+  try {
+    const ll = await vraag([naam, plaats].filter(Boolean).join(', '));
+    if (ll) return { ll, precies: true };
+    const ll2 = await vraag(plaats);
+    return ll2 ? { ll: ll2, precies: false } : null;
+  } catch { return null; }
+}
+const bewaarPlek = (p, ll) => sb.rpc('uitjeskaart_bewaar', {
+  p_id: p.id, p_naam: p.naam, p_soort: p.soort, p_plaats: p.plaats, p_omschrijving: p.omschrijving,
+  p_leeftijd_min: p.leeftijd_min, p_leeftijd_max: p.leeftijd_max, p_lat: ll[0], p_lng: ll[1], p_kaart_link: p.kaart_link || '',
+});
 function afstand(a, b) {   // km, hemelsbreed
   const r = Math.PI / 180, dLat = (b[0] - a[0]) * r, dLng = (b[1] - a[1]) * r;
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLng / 2) ** 2;
@@ -185,10 +205,25 @@ $('#lijst').addEventListener('click', e => { const b = e.target.closest('[data-o
 function tekenZonderPlek() {
   const z = zichtbaar().filter(p => !heeftPlek(p));
   $('#zonderPlek').hidden = weergave !== 'kaart' || !z.length;
-  $('#zonderPlek').innerHTML = `<p class="zacht klein">Nog niet op de kaart. Open de plek en tik op ✏️ Aanpassen om hem op de kaart te zetten:</p>`
+  $('#zonderPlek').innerHTML = `<p class="klein"><b>${z.length === 1 ? '1 plek staat' : z.length + ' plekken staan'} nog niet op de kaart.</b> Open de plek, tik op ✏️ Aanpassen en tik op de kaart waar hij ligt:</p>`
     + z.map(p => `<button type="button" class="licht" data-open="${esc(p.id)}">${soort(p.soort).icoon} ${esc(p.naam)}</button>`).join(' ');
 }
 $('#zonderPlek').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) open(b.dataset.open); });
+
+// Plekken zonder locatie (bijv. met een korte Apple-link): één keer per plek opzoeken op naam en plaats en opslaan.
+async function zetOpKaart() {
+  const geprobeerd = new Set(JSON.parse(localStorage.getItem('uitjeskaart.gezocht') || '[]'));
+  let gelukt = 0;
+  for (const p of plekken.filter(p => !heeftPlek(p) && !geprobeerd.has(p.id) && (p.naam || p.plaats))) {
+    geprobeerd.add(p.id);
+    localStorage.setItem('uitjeskaart.gezocht', JSON.stringify([...geprobeerd]));
+    const g = await zoekOpKaart(p.naam, p.plaats);
+    if (!g) continue;
+    const { error } = await bewaarPlek(p, g.ll);
+    if (!error) { p.lat = g.ll[0]; p.lng = g.ll[1]; gelukt++; }
+  }
+  return gelukt;
+}
 
 async function tekenOverzicht() {
   $('#titel').textContent = '🗺️ Uitjeskaart';
@@ -445,6 +480,14 @@ $('#hierNu').addEventListener('click', async () => {
   const ll = await waarBenIk(false);
   if (ll) zetGekozen(ll, 'Waar je nu staat'); else $('#locatieTekst').textContent = 'Locatie lukte niet. Tik op de kaart.';
 });
+$('#zoekNaam').addEventListener('click', async () => {
+  const f = $('#plekForm');
+  if (!f.naam.value.trim() && !f.plaats.value.trim()) { $('#locatieTekst').textContent = 'Vul eerst een naam of plaats in'; return; }
+  $('#locatieTekst').textContent = 'Zoeken…';
+  const g = await zoekOpKaart(f.naam.value.trim(), f.plaats.value.trim());
+  if (g) zetGekozen(g.ll, g.precies ? 'Gevonden op naam' : 'Midden van de plaats gekozen');
+  else $('#locatieTekst').textContent = 'Niet gevonden. Tik op de kaart waar het is.';
+});
 $('#plekForm').kaart_link.addEventListener('change', e => { const ll = coordsUitLink(e.target.value); if (ll) zetGekozen(ll, 'Plek uit de kaartlink'); });
 $('#plekForm').fotos.addEventListener('change', async e => {
   if (gekozen) return;
@@ -460,6 +503,12 @@ $('#plekForm').addEventListener('submit', async e => {
   if (f.kaart_link.value && !veiligeLink(f.kaart_link.value)) { m.textContent = 'De kaartlink moet beginnen met https://'; return; }
   const files = bewerkt ? [] : [...f.fotos.files];
   $('#bewaar').disabled = true; m.textContent = 'Opslaan…';
+  let gezocht = null;
+  if (!gekozen) {   // geen speld gezet (een korte Apple-link snappen we niet): zoek op naam en plaats
+    m.textContent = 'Plek opzoeken op de kaart…';
+    gezocht = await zoekOpKaart(f.naam.value.trim(), f.plaats.value.trim());
+    if (gezocht) gekozen = gezocht.ll;
+  }
   const { data: id, error } = await sb.rpc('uitjeskaart_bewaar', {
     p_id: bewerkt?.id || null, p_naam: f.naam.value, p_soort: f.soort.value, p_plaats: f.plaats.value, p_omschrijving: f.omschrijving.value,
     p_leeftijd_min: leeftijd.min, p_leeftijd_max: leeftijd.max, p_lat: gekozen?.[0] ?? null, p_lng: gekozen?.[1] ?? null, p_kaart_link: f.kaart_link.value.trim(),
@@ -470,6 +519,8 @@ $('#plekForm').addEventListener('submit', async e => {
   $('#venster').close();
   await laad();
   if (!bewerkt) open(id); else teken();
+  if (gezocht) toast(gezocht.precies ? 'Op de kaart gezet op naam. Klopt de speld niet? Tik op ✏️ Aanpassen en versleep hem.'
+    : 'Op de kaart gezet in het midden van de plaats. Tik op ✏️ Aanpassen en versleep de speld naar de goede plek.');
 });
 $('#plekWeg').addEventListener('click', async () => {
   if (!bewerkt || !confirm(`"${bewerkt.naam}" met alle foto's en reacties weghalen? Dit kan niet ongedaan worden.`)) return;
@@ -486,7 +537,8 @@ $('#plekWeg').addEventListener('click', async () => {
 
 // ---------- Start ----------
 try { await laad(); } catch (e) { toast('Laden mislukt: ' + e.message); }
-teken();
+await teken();
+zetOpKaart().then(n => { if (n) { eersteKeer = true; teken(); } }).catch(() => {});
 
 // Versienummer onderaan (uitjeskaart/index.html, ophogen bij elke wijziging) en knop "Zoek naar updates"
 import('../updates.js').then(m => m.updates({
