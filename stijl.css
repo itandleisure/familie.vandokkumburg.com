@@ -15,12 +15,23 @@ button.link{background:none;color:var(--blauw);padding:4px;text-decoration:under
 .melding{text-align:center;color:var(--terra);min-height:1.4em}
 .zacht{color:var(--zacht);font-size:.95rem}
 .hallo{font-size:1.3rem;margin:4px 0 16px}
-.tegels{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
-.tegel{display:block;background:#fff;border-radius:18px;padding:22px 18px;text-decoration:none;color:inherit;box-shadow:0 2px 10px #0001;border-top:5px solid var(--blauw)}
-.tegel .icoon{font-size:2.4rem}
-.tegel b{display:block;font-size:1.25rem;margin-top:6px}
-.tegel span{color:var(--zacht);font-size:.95rem}
-.tegelversie{display:block;margin-top:8px;color:var(--zacht);font-size:.8rem}
+.tegels{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tegel{display:flex;flex-direction:column;align-items:center;text-align:center;background:#fff;border-radius:14px;padding:12px 8px;text-decoration:none;color:inherit;box-shadow:0 2px 8px #0001;border-top:4px solid var(--blauw)}
+.tegel .icoon{font-size:2rem;line-height:1.1}
+.tegel b{display:block;font-size:1.05rem;margin-top:4px}
+.tegel span{color:var(--zacht);font-size:.85rem;line-height:1.3}
+.tegelversie{display:block;margin-top:4px;color:var(--zacht);font-size:.72rem}
+/* Telefoon: drie tegels naast elkaar, alleen icoon en naam */
+@media (max-width:600px){
+  main{padding:14px 12px}
+  .hallo{margin:0 0 10px}
+  .tegels{grid-template-columns:repeat(3,1fr);gap:8px}
+  .tegel{padding:10px 4px;border-radius:12px;border-top-width:3px}
+  .tegel .icoon{font-size:1.8rem}
+  .tegel b{font-size:.9rem;margin-top:2px;word-break:break-word;hyphens:auto}
+  .tegel span{display:none}
+  .tegelversie{font-size:.65rem;margin-top:2px}
+}
 #beheer{margin-top:34px}
 .persoon{background:#fff;border-radius:14px;padding:14px 16px;margin:10px 0;box-shadow:0 1px 6px #0001;display:grid;gap:10px}
 .persoon .rij{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
