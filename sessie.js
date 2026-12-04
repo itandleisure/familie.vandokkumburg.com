@@ -15,6 +15,7 @@ export const APPS = [
   { id: 'leren', naam: 'Leren', uitleg: 'Lezen en Spaans oefenen', icoon: '📚', url: 'https://familie.vandokkumburg.com/leren/' },
   { id: 'filmpjes', naam: 'Filmpjes', uitleg: 'Kijken naar goedgekeurde kanalen', icoon: '📺', url: 'https://familie.vandokkumburg.com/filmpjes/' },
   { id: 'fotoalbum', naam: 'Fotoalbum', uitleg: 'Onze foto\'s, alleen voor de familie', icoon: '📷', url: 'https://familie.vandokkumburg.com/fotoalbum/' },
+  { id: 'klusjes', naam: 'Klusjes', uitleg: 'Klusjes doen, zakgeld en speeltijd verdienen', icoon: '🧹', url: 'https://familie.vandokkumburg.com/klusjes/' },
 ];
 
 const host = location.hostname;

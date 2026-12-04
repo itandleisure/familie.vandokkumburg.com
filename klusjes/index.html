@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Klusjes · Familie Van Dokkumburg</title>
+<meta name="theme-color" content="#1f4e79">
+<link rel="stylesheet" href="../stijl.css">
+<link rel="stylesheet" href="klusjes.css">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<style>html:not(.vdk-ok){visibility:hidden}</style>
+<script type="module">
+  import { poort } from '../sessie.js';
+  poort('klusjes');
+</script>
+</head>
+<body>
+<header><a class="terug" href="../">← Terug</a><h1>🧹 Klusjes</h1><span id="pot" class="pot" hidden></span></header>
+<main class="breed">
+  <div id="vandaag" class="vandaagkaart" hidden></div>
+  <p id="melding" class="zacht midden">Even laden…</p>
+  <div id="klussen" class="klussen"></div>
+</main>
+
+<div id="feest" class="feest" hidden>
+  <div class="feestkaart">
+    <div class="groot" id="feestIcoon">⭐</div>
+    <div class="beloning" id="feestBeloning"></div>
+    <button id="feestDicht" class="grootknop" aria-label="Oké">👍</button>
+  </div>
+</div>
+<script type="module" src="klusjes.js"></script>
+</body>
+</html>

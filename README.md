@@ -65,3 +65,11 @@ In Beheer onder "Nieuw account". Dat loopt via de Edge Function `account-aanmake
 - Uploaden: in een album op **Foto's toevoegen** tikken; de iPhone opent de fotobibliotheek en je kiest er meerdere tegelijk. Op het toestel wordt elke foto verkleind (lange kant 2048 px, JPEG) met een voorbeeld van 400 px; de datum komt uit de foto zelf.
 - Opslag: privé bucket `fotoalbum` in Supabase (`<album>/<foto>.jpg` en `<foto>_klein.jpg`), bekijken via tijdelijke links van een uur. Een foto is ongeveer 0,5 MB.
 - Database: `supabase/fotoalbum.sql` (schema `fotoalbum`, functies `fotoalbum_*`).
+
+## Klusjes (met pictogrammen, voor kinderen die nog niet lezen)
+- Tegel **Klusjes** (`/klusjes/`). Je ziet hem pas als een ouder bij "Wie mag waarbij?" het vinkje Klusjes aanzet (standaard uit).
+- Elke klus is een groot pictogram met daaronder de stappen als pictogrammen in volgorde (bijv. 🧸 ➜ 📦 ➜ 👕 ➜ 🧺 ➜ 🛏️), een kleine naam als steuntje en de beloning: 🪙 zakgeld en/of 🎮 speeltijdminuten.
+- Het kind tikt de grote ✅; de klus wacht dan (⏳) tot een ouder in Beheer op **✓ Goed** tikt. Per ongeluk getikt? ↩️ draait het terug. Elke klus kan één keer per dag.
+- Goedgekeurd: het zakgeld komt in het spaarpotje 🐷 van het kind, de minuten komen bij het speeltijdtegoed van vandaag (zelfde tegoed als Games en Filmpjes). Het kind ziet een feestje ⭐ met de beloning.
+- In Beheer onder "Klusjes": goedkeuren, spaarpotjes (Uitbetaald / Erbij) en klusjes maken of aanpassen door pictogrammen aan te tikken uit een vaste set (of een eigen emoji). Per klus kies je voor welke kinderen hij is.
+- Database: `supabase/klusjes.sql` (schema `klusjes`, functies `klusjes_*` in public). Zet ook `klusjes` bij de toegestane onderdelen, zonder andere onderdelen weg te halen.

@@ -52,3 +52,30 @@ button.licht{background:var(--zand);color:var(--tekst)}
 .kindtijd .blok{border-top:1px solid #eee;padding-top:10px;display:grid;gap:8px}
 .kindtijd h3{margin:0;font-size:1rem;color:var(--blauw)}
 .zacht.klein{font-size:.85rem;margin:0}
+
+/* Klusjes in Beheer */
+.subkop{margin:18px 0 4px;font-size:1.05rem;color:var(--blauw)}
+.klicoon{font-size:2.6rem;line-height:1;min-width:3.2rem;text-align:center}
+.klnaam{flex:1 1 160px;display:grid}
+.klstappen{font-size:1.5rem}
+.klsaldo{font-size:1.2rem;font-weight:700;margin-left:auto}
+.klpot label.getal{display:inline-flex;flex-direction:row;align-items:center;gap:6px}
+.klpot input[type=text]{flex:0 0 6em!important;width:6em;padding:7px 8px}
+.klrecent{background:#fff;border-radius:14px;padding:10px 16px;box-shadow:0 1px 6px #0001;font-size:.95rem}
+.klrecent summary{cursor:pointer;color:var(--blauw)}
+.klrecent .plus{color:#2e7d32;font-weight:600}.klrecent .min{color:var(--terra);font-weight:600}
+.klbewerk{border:2px solid var(--blauw)}
+.klvoorbeeld{gap:14px!important}
+.klslot{font-size:3rem;width:84px;height:84px;padding:0;border-radius:18px;background:var(--zand);color:var(--tekst);border:3px dashed #d6d3cf}
+.klstapslots{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.klstapslots .pijl{color:var(--zacht)}
+.klstap{font-size:1.9rem;width:56px;height:56px;padding:0;border-radius:14px;background:var(--zand);color:var(--tekst)}
+.klslot.actief,.klstap.actief{border:3px solid var(--terra)}
+.klstap.leeg{border:3px dashed #d6d3cf;color:var(--zacht)}
+.klset{display:grid;gap:8px;max-height:320px;overflow:auto;background:var(--zand);border-radius:12px;padding:10px}
+.klgroep>div{display:flex;flex-wrap:wrap;gap:4px}
+.klpict{font-size:1.7rem;width:48px;height:48px;padding:0;background:#fff;color:var(--tekst);border-radius:12px}
+.klbewerk label.getal{display:inline-flex;flex-direction:row;align-items:center;gap:6px}
+.klbewerk input[type=number]{width:4.6em;padding:7px 8px}
+.klbewerk input[name=zakgeld]{flex:0 0 5em!important;width:5em}
+.klbewerk input[name=eigen]{flex:0 0 4em!important;width:4em;font-size:1.4rem;padding:4px 8px}
