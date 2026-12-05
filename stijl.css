@@ -38,6 +38,7 @@ button.link{background:none;color:var(--blauw);padding:4px;text-decoration:under
 .persoon .rij input[type=text]{flex:1 1 140px}
 .persoon select{font:inherit;padding:9px;border-radius:10px;border:1px solid #d6d3cf}
 .vink{display:inline-flex;gap:6px;align-items:center;background:var(--zand);padding:6px 10px;border-radius:999px}
+.persoon .meekijk{background:#fff;color:#7c2d12;border:1px solid #e7c3b1}
 .persoon .email{font-size:.85rem;color:var(--zacht)}
 .opgeslagen{color:#2e7d32;font-size:.9rem}
 header nav{display:flex;gap:6px}
