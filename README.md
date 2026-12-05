@@ -14,7 +14,7 @@ Centrale inlog voor het gezin en de keuze naar **Gezin**, **Games** en **Leren**
 ## Versienummer
 Naast het nummer staat de knop **Zoek naar updates**; `updates.js` herlaadt ook vanzelf één keer als de server een hoger nummer heeft (bij openen en bij terugkomen in het tabblad). Gezin, Games, Filmpjes en Uitjeskaart gebruiken hetzelfde bestand via `../updates.js`.
 Onderaan staat "Familie · versie N" (`index.html`). Hoog N met 1 op bij elke push. `sw.js` (zonder cache) zorgt dat een nieuwe versie meteen doorkomt; de paden /gezin/, /games/ en /leren/ slaat hij over, die hebben een eigen service worker. Gezin, Games, Leren en Filmpjes tonen hun eigen nummer op hun beginscherm (Filmpjes: `filmpjes/index.html`, ophogen bij elke wijziging aan Filmpjes).
-Op de tegels van de beginpagina staat per onderdeel het nummer dat live staat ("Gezin · versie 96"). Dat komt uit `versies.json`, die de workflow *Site samenstellen* bij elke publicatie maakt uit de vier repo's; een nieuw onderdeel = daar een regel bij en een `id` in `APPS`.
+Onderaan de beginpagina staat per onderdeel het nummer dat live staat ("Versies: Gezin 96 · Games 40 …"). Dat komt uit `versies.json`, die de workflow *Site samenstellen* bij elke publicatie maakt uit de vier repo's; een nieuw onderdeel = daar een regel bij en een `id` in `APPS`, plus een kleur in `stijl.css` (`.tegel[data-app=…]`) en een lijnicoontje in `iconen.js` (anders valt de tegel terug op de emoji).
 Herladen voor een update gaat via een adres met `?v=<nummer>` (wordt daarna weer uit de adresbalk gehaald), zodat de iPhone niet de oude pagina uit zijn eigen geheugen pakt. Lukt het dan nog niet, dan zegt de knop: sluit de app helemaal en open hem opnieuw.
 
 ## Een app laten meedoen
@@ -47,6 +47,12 @@ De pagina blijft onzichtbaar tot de inlog en het recht gecontroleerd zijn. Zonde
 - Ouders stellen per kind in Beheer in: standaard minuten per dag, alleen vandaag een andere speeltijd (morgen weer standaard), elke X goed = Y minuten, maximum extra per dag, en +/- minuten voor vandaag. Ouders zelf hebben geen limiet.
 - **Rooster**: per kind een schooldag- en een vrije-dag-instelling (speeltijd per dag, *eerst leren* in minuten, max. extra te verdienen) en welke weekdagen schooldagen zijn (standaard ma t/m vr). Bovenaan het tabblad wijs je losse dagen aan als vrije dag (studiedag, vakantie) of als schooldag, voor alle of enkele kinderen. *Eerst leren*: de gewone dagspeeltijd komt pas vrij als het kind zoveel minuten actief in Leren heeft geoefend (Leren meldt dat via `st.leer(sec)`); verdiende, gespaarde en gegeven minuten mogen altijd. Database: `supabase/speeltijd_rooster.sql` (kolommen in `speeltijd.instellingen`, `speeltijd.dagen.soort` en `geleerd_sec`, functies `speeltijd_rooster_zet`, `speeltijd_dagsoort_zet`, `speeltijd_dagsoorten`). De stand bevat het hele rooster, zodat de tablet ook offline de volgende dag goed rekent.
 - `speeltijd.js` doet het rekenwerk op de tablet en werkt ook offline; de verschillen gaan later in één pakketje naar Supabase (`speeltijd_sync`). Database: `supabase/speeltijd.sql`, plus `supabase/boek_min.sql` (minuten voor een vol stickerboek per kind, in Beheer in stapjes van 5).
+
+## Meekijken als een kind (troubleshooting)
+- In Beheer onder "Wie mag waarbij?" staat bij elk kind **👀 Meekijken als …**. Je ziet dan de beginpagina, Games, Leren, Klusjes enz. precies zoals dat kind ze ziet.
+- Hoe: de Edge Function `meekijken` (verify_jwt uit, controleert zelf dat je ouder bent en dat het doel een kind is) maakt een eenmalige inlogsleutel voor het kind; `sessie.js` (`kijkMeeAls`) wisselt die in voor een sessie van het kind en zet je eigen sessie apart in cookie `vdk-meekijk`. Er gaat geen mail uit en het wachtwoord van het kind blijft onbekend. Elke keer meekijken staat in de logs van de functie.
+- Zolang je meekijkt staat onderin elke pagina die `sessie.js` laadt een balk "Je kijkt mee als Sven · Terug naar Frans" (`stopMeekijken`). Uitloggen tijdens meekijken brengt je ook terug, en logt het kind nooit uit op zijn eigen tablet.
+- Wat je doet tijdens meekijken telt echt voor het kind (speeltijd, klusjes, highscores).
 
 ## Account aanmaken
 In Beheer onder de knop "Wie mag waarbij?", bij "Nieuw account". Dat loopt via de Edge Function `account-aanmaken` (`supabase/functions/`), die controleert of je ouder bent.

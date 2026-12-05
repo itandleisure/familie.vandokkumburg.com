@@ -38,6 +38,7 @@ button.link{background:none;color:var(--blauw);padding:4px;text-decoration:under
 .persoon .rij input[type=text]{flex:1 1 140px}
 .persoon select{font:inherit;padding:9px;border-radius:10px;border:1px solid #d6d3cf}
 .vink{display:inline-flex;gap:6px;align-items:center;background:var(--zand);padding:6px 10px;border-radius:999px}
+.persoon .meekijk{background:#fff;color:#7c2d12;border:1px solid #e7c3b1}
 .persoon .email{font-size:.85rem;color:var(--zacht)}
 .opgeslagen{color:#2e7d32;font-size:.9rem}
 header nav{display:flex;gap:6px}
@@ -98,6 +99,63 @@ button.licht{background:var(--zand);color:var(--tekst)}
 .beheertabs .teller{display:inline-block;min-width:1.4em;padding:0 6px;border-radius:999px;background:var(--terra);color:#fff;font-size:.85rem;font-weight:700}
 .tabblad h2:first-child{margin-top:0}
 .zacht button.link{padding:0;font-size:inherit}
+
+/* ===== Beginpagina in rustige stijl (versie 35): zachte kleuren, lijnicoontjes, geen zware balk ===== */
+.begin{--achter:#fbf8f4;--rand:#eee8e0;--inkt:#23262b;--grijs:#8a8378;background:var(--achter);color:var(--inkt)}
+.begin header{background:none;color:var(--grijs);padding:calc(16px + env(safe-area-inset-top)) 20px 0;max-width:720px;margin:0 auto}
+.begin header h1{font-size:.9rem;font-weight:500;letter-spacing:.01em}
+.begin header button.link{color:var(--grijs);text-decoration:none;font-size:.9rem;padding:6px 8px;border-radius:999px}
+.begin header button.link:hover{background:#f1ece5;color:var(--inkt)}
+.begin main{padding-top:6px}
+.begin .hallo{font-size:1.9rem;font-weight:700;letter-spacing:-.02em;margin:8px 0 18px}
+
+/* Speeltijd als balkje dat leegloopt */
+.begin .speeltijdregel{display:grid;gap:10px;background:#fff;border:1px solid var(--rand);box-shadow:none;border-radius:18px;padding:14px 16px;margin:0 0 20px}
+.begin .speelrij{display:flex;justify-content:space-between;gap:10px;font-size:.95rem;color:#5f5a52}
+.begin .speelrij b{color:var(--inkt)}
+.begin .balk{display:block;height:8px;background:#f1ece5;border-radius:99px;overflow:hidden}
+.begin .balk i{display:block;height:100%;background:#7fa37f;border-radius:99px;transition:width .4s}
+.begin .speeltip{font-size:.85rem;color:var(--grijs)}
+
+/* Tegels: elk onderdeel een eigen zachte kleur */
+.begin .tegels{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.begin .tegel{position:relative;justify-content:center;gap:10px;aspect-ratio:1/1.02;padding:10px 6px;border:0;border-radius:22px;box-shadow:none;background:var(--bg,#f1ece5);color:var(--ink,#55524d);transition:transform .15s ease,filter .15s ease;-webkit-tap-highlight-color:transparent}
+.begin .tegel:hover{filter:brightness(.98)}
+.begin .tegel:active{transform:scale(.96)}
+.begin .tegel:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.begin .tegel .icoon{width:40px;height:40px;font-size:2rem;line-height:40px}
+.begin .tegel .icoon svg{display:block;width:100%;height:100%}
+.begin .tegel b{margin:0;font-size:.95rem;font-weight:600;color:#2a2a2a}
+.begin .tegel .wacht{position:absolute;top:10px;right:10px;display:grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:99px;background:var(--terra);color:#fff;font-size:.8rem;font-weight:700;line-height:1}
+.begin .tegel[data-app=gezin]{--bg:#e3ecdd;--ink:#3e6b47}
+.begin .tegel[data-app=eten]{--bg:#f7e3d3;--ink:#a3532c}
+.begin .tegel[data-app=games]{--bg:#dce7f3;--ink:#2c5c88}
+.begin .tegel[data-app=leren]{--bg:#f6ebc6;--ink:#866512}
+.begin .tegel[data-app=filmpjes]{--bg:#eae2f2;--ink:#5c4788}
+.begin .tegel[data-app=fotoalbum]{--bg:#f4dde1;--ink:#984156}
+.begin .tegel[data-app=uitjeskaart]{--bg:#d8ece8;--ink:#2d6c64}
+.begin .tegel[data-app=klusjes]{--bg:#efe2d5;--ink:#7a5236}
+.begin .tegel[data-app=beheer]{--bg:#e8e6e2;--ink:#55524d}
+@media (max-width:600px){
+  .begin .tegels{grid-template-columns:repeat(3,1fr);gap:10px}
+  .begin .tegel{padding:8px 4px;border-radius:20px}
+  .begin .tegel .icoon{width:36px;height:36px;font-size:1.8rem;line-height:36px}
+  .begin .tegel b{font-size:.88rem}
+}
+
+/* Knoppen en kaarten: zachter, rand in plaats van schaduw */
+.begin button{border-radius:12px;transition:filter .15s ease,transform .1s ease}
+.begin button:not(.link):active{transform:scale(.98)}
+.begin .kaart{border:1px solid var(--rand);box-shadow:none;border-radius:20px}
+.begin input,.begin .persoon select{border-color:#e2dcd3;background:#fff}
+.begin .persoon,.begin .klrecent{border:1px solid var(--rand);box-shadow:none;border-radius:16px}
+.begin .vink{background:#f4efe8}
+.begin .beheertabs{background:var(--achter);gap:6px}
+.begin .beheertabs button{background:#fff;color:var(--inkt);box-shadow:none;border:1px solid var(--rand);border-radius:999px;padding:9px 14px;font-size:.95rem}
+.begin .beheertabs button[aria-selected=true]{background:var(--inkt);border-color:var(--inkt);color:#fff}
+.begin #terugKnop{text-decoration:none}
+.begin .versie{color:var(--grijs)}
+.begin #versiesOnderdelen{font-size:.72rem;opacity:.85}
 .kindtijd table.rooster{border-collapse:collapse;font-size:.95rem;width:100%;max-width:520px}
 .kindtijd table.rooster th,.kindtijd table.rooster td{padding:5px 6px;text-align:left;white-space:nowrap}
 .kindtijd table.rooster thead th{color:var(--zacht);font-weight:600}

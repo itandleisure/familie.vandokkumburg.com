@@ -99,6 +99,79 @@ export async function poort(app) {
 }
 
 export async function uitloggen() {
+  if (meekijkInfo()) return stopMeekijken(); // nooit het kind zelf uitloggen
   await sb.auth.signOut();
   location.href = PORTAAL;
+}
+
+// ---------- Meekijken als een kind (troubleshooting voor ouders) ----------
+// De ouder krijgt tijdelijk de inlog van het kind, dus alles (tegels, apps, speeltijd) is precies
+// wat het kind ziet. De eigen sessie van de ouder staat zolang apart in cookie vdk-meekijk.
+// Onderin elke app die sessie.js gebruikt staat dan een balk met "Terug naar <ouder>".
+const MEEKIJK = 'vdk-meekijk';
+
+// { als, ouder } als je nu meekijkt, anders null
+export function meekijkInfo() {
+  try { const m = JSON.parse(cookieOpslag.getItem(MEEKIJK) || 'null'); return m && m.terug ? { als: m.als, ouder: m.ouder } : null; } catch { return null; }
+}
+
+export async function kijkMeeAls(userId) {
+  if (meekijkInfo()) throw new Error('Je kijkt al mee. Ga eerst terug naar je eigen account.');
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) throw new Error('Niet ingelogd');
+  const ik = await mijnToegang();
+  const r = await fetch(SUPABASE_URL + '/functions/v1/meekijken', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + session.access_token },
+    body: JSON.stringify({ user_id: userId }),
+  });
+  const res = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(res.fout || 'Meekijken lukte niet');
+  // Eerst de eigen sessie veilig wegzetten, dan pas wisselen
+  cookieOpslag.setItem(MEEKIJK, JSON.stringify({
+    terug: { access_token: session.access_token, refresh_token: session.refresh_token },
+    ouder: ik.naam || ik.email, als: res.naam,
+  }));
+  const { error } = await sb.auth.verifyOtp({ token_hash: res.token_hash, type: 'magiclink' });
+  if (error) {
+    cookieOpslag.removeItem(MEEKIJK);
+    await sb.auth.setSession({ access_token: session.access_token, refresh_token: session.refresh_token }).catch(() => {});
+    throw new Error('Meekijken lukte niet: ' + error.message);
+  }
+  location.href = PORTAAL;
+}
+
+export async function stopMeekijken() {
+  let m = null;
+  try { m = JSON.parse(cookieOpslag.getItem(MEEKIJK) || 'null'); } catch {}
+  // Alleen deze meekijk-sessie beëindigen; het kind blijft op zijn eigen tablet ingelogd.
+  await sb.auth.signOut({ scope: 'local' }).catch(() => {});
+  cookieOpslag.removeItem(MEEKIJK);
+  if (m?.terug) {
+    const { error } = await sb.auth.setSession(m.terug);
+    if (error) console.warn('Terugzetten mislukt, opnieuw inloggen', error);
+  }
+  try { localStorage.removeItem('vdk-toegang'); } catch {}
+  location.href = PORTAAL + (m?.terug ? '#beheer' : '');
+}
+
+// De balk onderin, op elke pagina die sessie.js laadt
+function toonMeekijkBalk() {
+  const m = meekijkInfo();
+  if (!m || document.getElementById('vdk-meekijkbalk')) return;
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const balk = document.createElement('div');
+  balk.id = 'vdk-meekijkbalk';
+  balk.setAttribute('role', 'status');
+  balk.style.cssText = 'position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(10px + env(safe-area-inset-bottom));z-index:2147483647;'
+    + 'display:flex;align-items:center;gap:10px;padding:6px 8px 8px 14px;border-radius:999px;background:#7c2d12;color:#fff;'
+    + 'font:600 15px/1.2 system-ui,-apple-system,sans-serif;box-shadow:0 4px 16px #0004;visibility:visible;max-width:calc(100vw - 20px)';
+  balk.innerHTML = `<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">👀 Je kijkt mee als <b>${esc(m.als)}</b></span>`
+    + `<button type="button" style="font:inherit;border:0;border-radius:999px;padding:7px 12px;background:#fff;color:#7c2d12;cursor:pointer;white-space:nowrap">Terug naar ${esc(m.ouder)}</button>`;
+  balk.querySelector('button').addEventListener('click', e => { e.target.disabled = true; e.target.textContent = 'Even…'; stopMeekijken(); });
+  document.body.appendChild(balk);
+}
+if (typeof document !== 'undefined') {
+  if (document.body) toonMeekijkBalk();
+  else document.addEventListener('DOMContentLoaded', toonMeekijkBalk);
 }
