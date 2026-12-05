@@ -25,14 +25,20 @@ function ondergrond(map) {
 
 // Soorten met pictogram en kleur: één legenda voor de hele kaart. Een nieuwe soort? Zet hem hier vóór 'Overig'.
 export const SOORTEN = [
+// kort = naam op de soortknop (past op een telefoon).
   { id: 'Speeltuin', icoon: '🛝', kleur: '#2e7d32' },
+  { id: 'Binnen spelen', kort: 'Binnen', icoon: '🤸', kleur: '#00897b' },
   { id: 'Pretpark', icoon: '🎢', kleur: '#8e24aa' },
   { id: 'Dieren', icoon: '🐐', kleur: '#ef6c00' },
   { id: 'Zwembad', icoon: '🏊', kleur: '#0277bd' },
-  { id: 'Restaurant met speelhoek', icoon: '🧸', kleur: '#d81b60' },
-  { id: 'Restaurant', icoon: '🍽️', kleur: '#c4502b' },
   { id: 'Strand', icoon: '🏖️', kleur: '#e0a100' },
-  { id: 'Wandelen', icoon: '🥾', kleur: '#6d4c41' },
+  { id: 'Natuur', icoon: '🌳', kleur: '#689f38' },
+  { id: 'Grot', icoon: '🦇', kleur: '#4e342e' },
+  { id: 'Wandelen', icoon: '🥾', kleur: '#8d6e63' },
+  { id: 'Museum', icoon: '🏛️', kleur: '#3949ab' },
+  { id: 'Cultuur', icoon: '🏰', kleur: '#c2185b' },
+  { id: 'Restaurant met speelhoek', kort: 'Eten + spelen', icoon: '🧸', kleur: '#f06292' },
+  { id: 'Restaurant', icoon: '🍽️', kleur: '#c4502b' },
   { id: 'Zorg', icoon: '🏥', kleur: '#b71c1c' },
   { id: 'Overig', icoon: '📍', kleur: '#546e7a' },
 ];
@@ -51,7 +57,7 @@ await (window.vdkIk || new Promise(r => addEventListener('vdk-ingelogd', e => r(
 
 let plekken = [];
 let weergave = localStorage.getItem('uitjeskaart.weergave') === 'lijst' ? 'lijst' : 'kaart';
-let uit = new Set(JSON.parse(localStorage.getItem('uitjeskaart.uit') || '[]'));   // soorten die uit staan
+let alleen = new Set(JSON.parse(localStorage.getItem('uitjeskaart.filter') || '[]'));   // gekozen soorten; leeg = alles
 let ikHier = null;   // [lat, lng] als de telefoon het mocht weten
 
 // ---------- Hulpjes ----------
@@ -159,23 +165,23 @@ async function laad() {
 // ---------- Legenda (ook het filter) ----------
 function tekenLegenda() {
   const tel = id => plekken.filter(p => soort(p.soort).id === id).length;
-  $('#legenda').innerHTML = SOORTEN.map(s => {
-    const n = tel(s.id), aan = !uit.has(s.id);
-    return `<button type="button" class="soortknop${aan ? ' aan' : ''}" data-soort="${esc(s.id)}" aria-pressed="${aan}" style="--k:${s.kleur}">
-      <span class="stip">${s.icoon}</span>${esc(s.id)}${n ? ` <small>${n}</small>` : ''}</button>`;
-  }).join('');
+  const knop = (id, icoon, naam, n, kleur, aan) => `<button type="button" class="soortknop${aan ? ' aan' : ''}" data-soort="${esc(id)}" aria-pressed="${aan}" style="--k:${kleur}">
+      <span class="stip">${icoon}${n ? `<small>${n}</small>` : ''}</span><span class="naam">${esc(naam)}</span></button>`;
+  // Alleen soorten die ook echt op de kaart staan (of die je gekozen hebt), in de volgorde van SOORTEN.
+  $('#legenda').innerHTML = knop('', '✨', 'Alles', plekken.length, '#1f4e79', !alleen.size)
+    + SOORTEN.filter(s => tel(s.id) || alleen.has(s.id)).map(s => knop(s.id, s.icoon, s.kort || s.id, tel(s.id), s.kleur, alleen.has(s.id))).join('');
 }
 $('#legenda').addEventListener('click', e => {
   const b = e.target.closest('[data-soort]'); if (!b) return;
   const id = b.dataset.soort;
-  // Alles aan en je tikt er één? Dan alleen die. Daarna los aan/uit. Alles uit = weer alles aan.
-  if (!uit.size) uit = new Set(SOORTEN.map(s => s.id).filter(s => s !== id));
-  else if (uit.has(id)) uit.delete(id); else uit.add(id);
-  if (uit.size === SOORTEN.length) uit.clear();
-  localStorage.setItem('uitjeskaart.uit', JSON.stringify([...uit]));
+  // Tik = die soort erbij; nog een tik = weer eraf. "Alles" (of niets meer gekozen) = alles tonen.
+  if (!id) alleen.clear(); else if (alleen.has(id)) alleen.delete(id); else alleen.add(id);
+  localStorage.setItem('uitjeskaart.filter', JSON.stringify([...alleen]));
+  sluitKaartje();
+  eersteKeer = true;   // kaart past zich aan de gekozen soorten aan
   tekenOverzicht();
 });
-const zichtbaar = () => plekken.filter(p => !uit.has(soort(p.soort).id));
+const zichtbaar = () => alleen.size ? plekken.filter(p => alleen.has(soort(p.soort).id)) : plekken;
 
 // ---------- Kaart ----------
 let kaart, laag, ikLaag;
@@ -185,32 +191,84 @@ function pin(p) {
     html: `<span style="--k:${s.kleur}"><i>${s.icoon}</i></span>${p.duimpjes ? `<b>👍${p.duimpjes}</b>` : ''}` });
 }
 function maakKaart() {
-  kaart = L.map('kaart', { zoomControl: true, attributionControl: true }).setView(START, START_ZOOM);
+  kaart = L.map('kaart', { zoomControl: false, attributionControl: false }).setView(START, START_ZOOM);
+  L.control.attribution({ position: 'bottomleft', prefix: false }).addTo(kaart);
   ondergrond(kaart);
   laag = L.layerGroup().addTo(kaart);
   ikLaag = L.layerGroup().addTo(kaart);
+  kaart.on('zoomend', () => zetPins());
+  kaart.on('click', () => sluitKaartje());
+}
+// Groepjes: plekken die op het scherm dicht bij elkaar liggen worden één rondje met een getal. Tik = inzoomen.
+let opKaart = [], fotoVan = new Map();
+const GROEP_PX = 52;
+function zetPins() {
+  if (!kaart) return;
+  laag.clearLayers();
+  const z = kaart.getZoom(), groepen = [];
+  for (const p of opKaart) {
+    const pt = kaart.project([p.lat, p.lng], z);
+    const g = z < 16 && groepen.find(g => Math.abs(g.x - pt.x) < GROEP_PX && Math.abs(g.y - pt.y) < GROEP_PX);
+    if (g) { g.ps.push(p); g.x = (g.x * (g.ps.length - 1) + pt.x) / g.ps.length; g.y = (g.y * (g.ps.length - 1) + pt.y) / g.ps.length; }
+    else groepen.push({ x: pt.x, y: pt.y, ps: [p] });
+  }
+  for (const g of groepen) {
+    if (g.ps.length === 1) {
+      const p = g.ps[0];
+      L.marker([p.lat, p.lng], { icon: pin(p), title: p.naam }).addTo(laag).on('click', () => toonKaartje(p));
+      continue;
+    }
+    // Kleur en pictogrammen van de soorten die het meest in het groepje zitten
+    const tel = new Map();
+    for (const p of g.ps) { const s = soort(p.soort); tel.set(s, (tel.get(s) || 0) + 1); }
+    const top = [...tel].sort((a, b) => b[1] - a[1]).map(([s]) => s);
+    const maat = g.ps.length < 10 ? 48 : g.ps.length < 30 ? 56 : 64;
+    const ll = kaart.unproject([g.x, g.y], z);
+    L.marker(ll, { icon: L.divIcon({ className: 'groepje', iconSize: [maat, maat], iconAnchor: [maat / 2, maat / 2],
+      html: `<span style="--k:${top[0].kleur}"><b>${g.ps.length}</b><i>${top.slice(0, 3).map(s => s.icoon).join('')}</i></span>` }),
+      title: g.ps.length + ' plekken' }).addTo(laag).on('click', () => {
+        sluitKaartje();
+        const bb = L.latLngBounds(g.ps.map(p => [p.lat, p.lng]));
+        if (bb.getNorthEast().equals(bb.getSouthWest())) kaart.setView(bb.getCenter(), 17);
+        else kaart.fitBounds(bb.pad(0.3), { maxZoom: 17 });
+      });
+  }
 }
 let eersteKeer = true;
 async function tekenKaart() {
   if (!kaart) maakKaart();
-  laag.clearLayers();
-  const op = zichtbaar().filter(heeftPlek);
-  const fotos = await haalLinks(op.filter(p => p.foto).map(p => fotoPad(p.id, p.foto, true))).catch(() => []);
-  let i = 0;
-  for (const p of op) {
-    const url = p.foto ? fotos[i++] : '';
-    const s = soort(p.soort);
-    L.marker([p.lat, p.lng], { icon: pin(p), title: p.naam }).addTo(laag).bindPopup(`<div class="popje">
-      ${url ? `<img src="${esc(url)}" alt="">` : ''}
-      <b>${s.icoon} ${esc(p.naam)}</b>
-      <small>${esc([p.plaats, `👍 ${p.duimpjes}`, `💬 ${p.reacties}`].filter(Boolean).join(' · '))}</small>
-      <button type="button" data-open="${esc(p.id)}">Bekijk</button></div>`, { maxWidth: 240, minWidth: 200 });
-  }
-  if (eersteKeer && op.length) { eersteKeer = false; kaart.fitBounds(L.latLngBounds(op.map(p => [p.lat, p.lng])).pad(0.2), { maxZoom: 14 }); }
+  opKaart = zichtbaar().filter(heeftPlek);
+  const metFoto = opKaart.filter(p => p.foto);
+  const urls = await haalLinks(metFoto.map(p => fotoPad(p.id, p.foto, true))).catch(() => []);
+  fotoVan = new Map(metFoto.map((p, i) => [p.id, urls[i] || '']));
+  if (eersteKeer && opKaart.length) { eersteKeer = false; kaart.fitBounds(L.latLngBounds(opKaart.map(p => [p.lat, p.lng])).pad(0.1), { maxZoom: 14 }); }
+  zetPins();
   setTimeout(() => kaart.invalidateSize(), 50);
 }
-$('#kaart').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) open(b.dataset.open); });
-$('#hierBen').addEventListener('click', () => inDeBuurt());
+// Kaartje onderin de kaart als je op een speld tikt (in plaats van een klein ballonnetje)
+function toonKaartje(p) {
+  const s = soort(p.soort), url = fotoVan.get(p.id);
+  const km = ikHier ? kmTekst(afstand(ikHier, [p.lat, p.lng])) : '';
+  const k = $('#kaartje');
+  k.style.setProperty('--k', s.kleur);
+  k.innerHTML = `<button type="button" class="kaartjedicht rond" aria-label="Sluiten">✕</button>
+    <button type="button" class="kaartjeplek" data-open="${esc(p.id)}">
+      <span class="foto" ${url ? `style="background-image:url('${esc(url)}')"` : ''}>${url ? '' : s.icoon}</span>
+      <span class="tekst"><small class="soortnaam">${s.icoon} ${esc(s.id)}</small><b>${esc(p.naam)}</b>
+        <small>${esc([plaatsKort(p.plaats), km].filter(Boolean).join(' · '))}</small>
+        <small>${p.google_score != null ? `⭐ ${getal(p.google_score, 1)} · ` : ''}👍 ${p.duimpjes} · 💬 ${p.reacties}</small></span></button>
+    <div class="kaartjeknoppen"><a class="knop licht" href="${esc(routeLink(p))}" target="_blank" rel="noopener">🧭 Route</a>
+      <button type="button" data-open="${esc(p.id)}">Bekijk ›</button></div>`;
+  k.hidden = false;
+  $('#nieuw').hidden = true;   // de knop + Plek zou over het kaartje vallen
+}
+function sluitKaartje() { const k = $('#kaartje'); if (!k || k.hidden) return; k.hidden = true; $('#nieuw').hidden = $('#overzicht').hidden; }
+$('#kaartje').addEventListener('click', e => {
+  if (e.target.closest('.kaartjedicht')) return sluitKaartje();
+  const b = e.target.closest('[data-open]'); if (b) open(b.dataset.open);
+});
+// Alleen het dorp of de stad uit "Calle …, Nerja" (de lijst en het kaartje worden er rustiger van)
+const plaatsKort = t => String(t || '').split(',').map(x => x.trim()).filter(Boolean).pop() || '';
 function tekenIk() {
   if (!ikLaag || !ikHier) return;
   ikLaag.clearLayers();
@@ -304,9 +362,10 @@ async function tekenLijst() {
     const km = ikHier && heeftPlek(p) ? kmTekst(afstand(ikHier, [p.lat, p.lng])) : '';
     return `<button type="button" class="plekkaart" data-open="${esc(p.id)}" style="--k:${s.kleur}">
       <span class="foto" ${url ? `style="background-image:url('${esc(url)}')"` : ''}>${url ? '' : s.icoon}</span>
-      <span class="tekst"><b>${esc(p.naam)}</b>
-        <small>${s.icoon} ${esc(s.id)}${p.plaats ? ' · ' + esc(p.plaats) : ''}${km ? ' · ' + km : ''}</small>
-        <small>👍 ${p.duimpjes} · 💬 ${p.reacties} · 📷 ${p.fotos}${heeftPlek(p) ? '' : ' · nog niet op de kaart'}</small></span></button>`;
+      <span class="tekst"><small class="soortnaam">${s.icoon} ${esc(s.id)}</small><b>${esc(p.naam)}</b>
+        <small>${esc([plaatsKort(p.plaats), km, p.leeftijd_min != null || p.leeftijd_max != null ? leeftijdTekst(p.leeftijd_min, p.leeftijd_max) : ''].filter(Boolean).join(' · '))}</small>
+        <span class="tellers">${p.google_score != null ? `<span>⭐ ${getal(p.google_score, 1)}</span>` : ''}<span>👍 ${p.duimpjes}</span><span>💬 ${p.reacties}</span>${p.fotos ? `<span>📷 ${p.fotos}</span>` : ''}${heeftPlek(p) ? '' : '<span>nog niet op de kaart</span>'}</span></span>
+      <span class="pijltje" aria-hidden="true">›</span></button>`;
   }).join('');
 }
 $('#lijst').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) open(b.dataset.open); });
@@ -337,7 +396,7 @@ async function zetOpKaart() {
 async function tekenOverzicht() {
   $('#titel').textContent = '🗺️ Uitjeskaart';
   $('#terug').textContent = '← Terug';
-  $('#overzicht').hidden = false; $('#plek').hidden = true;
+  $('#overzicht').hidden = false; $('#plek').hidden = true; $('#nieuw').hidden = false;
   for (const b of document.querySelectorAll('[data-weergave]')) b.setAttribute('aria-selected', b.dataset.weergave === weergave);
   $('#kaartVak').hidden = weergave !== 'kaart';
   $('#lijst').hidden = weergave !== 'lijst';
@@ -349,7 +408,7 @@ async function tekenOverzicht() {
   tekenBuurt();
 }
 for (const b of document.querySelectorAll('[data-weergave]')) b.addEventListener('click', () => {
-  weergave = b.dataset.weergave; localStorage.setItem('uitjeskaart.weergave', weergave); tekenOverzicht();
+  sluitKaartje(); weergave = b.dataset.weergave; localStorage.setItem('uitjeskaart.weergave', weergave); tekenOverzicht();
 });
 
 // ---------- Eén plek: de mini-infohub ----------
@@ -358,7 +417,7 @@ function open(id) { history.pushState(null, '', '#p=' + id); teken(); scrollTo(0
 let huidig = null;   // { plek, info }
 
 async function tekenPlek(p) {
-  $('#overzicht').hidden = true; $('#plek').hidden = false;
+  $('#overzicht').hidden = true; $('#plek').hidden = false; $('#nieuw').hidden = true; sluitKaartje();
   $('#titel').textContent = soort(p.soort).icoon + ' ' + p.naam;
   $('#terug').textContent = '← Kaart';
   const { data: info, error } = await sb.rpc('uitjeskaart_plek', { p_id: p.id });
@@ -368,7 +427,8 @@ async function tekenPlek(p) {
   const urls = await haalLinks(info.fotos.map(f => fotoPad(p.id, f, true))).catch(() => []);
   const duimTekst = info.duimen.length ? 'Duimpje van ' + info.duimen.map(esc).join(', ') : 'Nog geen duimpjes';
   $('#plek').innerHTML = `
-    <div class="strook">${info.fotos.map((f, i) => `<button type="button" data-foto="${i}"><img src="${esc(urls[i])}" alt="" loading="lazy"></button>`).join('')}
+    <div class="strook">${info.fotos.length ? info.fotos.map((f, i) => `<button type="button" data-foto="${i}"><img src="${esc(urls[i])}" alt="" loading="lazy"></button>`).join('')
+      : `<div class="held" style="--k:${s.kleur}" aria-hidden="true">${s.icoon}</div>`}
       <label class="fotoerbij">📷<span>Foto toevoegen</span><input id="fotoKiezer" class="verstopt" type="file" accept="image/*" multiple></label></div>
     <p id="fotoVoortgang" class="voortgang" hidden></p>
     <div class="infokaart" style="--k:${s.kleur}">
@@ -574,7 +634,7 @@ function bewerk(p = null) {
   f.naam.value = p?.naam || '';
   $('#plakBlok').hidden = !!p; plakBezig = '';
   $('#plakTekst').innerHTML = 'In Google Maps: tik op de plek, dan <b>Delen</b> en <b>Link kopiëren</b>. Naam en plek vullen zich dan vanzelf in.';
-  f.soort.value = p ? soort(p.soort).id : (uit.size && SOORTEN.find(s => !uit.has(s.id))?.id) || 'Speeltuin';
+  f.soort.value = p ? soort(p.soort).id : (alleen.size === 1 && [...alleen][0]) || 'Speeltuin';
   f.plaats.value = p?.plaats || '';
   f.omschrijving.value = p?.omschrijving || '';
   f.leeftijd.value = p ? leeftijdInvul(p) : '';

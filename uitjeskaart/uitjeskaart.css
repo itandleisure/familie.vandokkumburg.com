@@ -5,58 +5,87 @@ header h1{text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:n
 main.breed{max-width:1100px}
 .midden{text-align:center}
 .klein{font-size:.85rem}
-.balk{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;align-items:center;justify-content:space-between}
-.wissel{display:inline-flex;background:#fff;border-radius:12px;padding:3px;box-shadow:0 1px 6px #0001}
-.wissel button{background:none;color:var(--tekst);min-height:44px}
-.wissel button[aria-selected=true]{background:var(--blauw);color:#fff}
+.balk{display:flex;margin:2px 0 10px}
+.wissel{display:flex;flex:1;background:#e9e4dc;border-radius:14px;padding:4px;gap:4px}
+.wissel button{flex:1;background:none;color:var(--tekst);min-height:40px;padding:6px 10px;border-radius:11px;font-weight:600}
+.wissel button[aria-selected=true]{background:#fff;color:var(--blauw);box-shadow:0 1px 4px #0002}
 .knop{font:inherit;padding:11px 16px;border-radius:10px;background:var(--blauw);color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none;min-height:44px}
 .licht{background:#fff;color:var(--tekst);box-shadow:0 1px 6px #0001}
 .gevaar{color:#b3261e}
 
-/* Legenda = filter */
-.legenda{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
-.soortknop{flex:none;display:inline-flex;align-items:center;gap:6px;background:#fff;color:var(--zacht);border:2px solid #0000;min-height:44px;padding:6px 12px 6px 6px;border-radius:999px;box-shadow:0 1px 4px #0001;opacity:.55}
-.soortknop.aan{color:var(--tekst);border-color:var(--k);opacity:1}
-.soortknop .stip{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--k);font-size:1rem}
-.soortknop small{color:var(--zacht)}
+/* Soortknoppen = filter: speelse tegeltjes om doorheen te vegen */
+.legenda{display:flex;gap:6px;overflow-x:auto;margin:0 -12px 10px;padding:10px 12px 6px;scrollbar-width:none;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.legenda::-webkit-scrollbar{display:none}
+.soortknop{flex:none;width:76px;display:grid;justify-items:center;gap:5px;background:none;color:var(--tekst);padding:2px 0 0;border-radius:14px;scroll-snap-align:start;-webkit-tap-highlight-color:transparent}
+.soortknop .stip{position:relative;display:grid;place-items:center;width:58px;height:58px;border-radius:18px;font-size:1.75rem;
+  background:color-mix(in srgb,var(--k) 14%,#fff);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--k) 22%,#fff);transition:transform .15s,background .15s}
+.soortknop .stip small{position:absolute;top:-6px;right:-8px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#fff;color:var(--k);font:700 12px/22px system-ui;box-shadow:0 1px 4px #0003}
+.soortknop .naam{font-size:.78rem;font-weight:600;line-height:1.15;text-align:center;max-width:76px;color:var(--zacht)}
+.soortknop.aan .stip{background:var(--k);box-shadow:0 4px 12px color-mix(in srgb,var(--k) 45%,#0000);transform:translateY(-2px)}
+.soortknop.aan .stip small{background:var(--tekst);color:#fff}
+.soortknop.aan .naam{color:var(--tekst)}
+.soortknop:active .stip{transform:scale(.93)}
 
 /* Kaart */
 .kaartvak{position:relative}
-.kaart-groot{height:min(68vh,640px);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px #0002;z-index:0}
-.kaartknop{position:absolute;right:12px;bottom:24px;z-index:500;background:#fff;box-shadow:0 2px 8px #0003}
+.kaart-groot{height:min(64vh,640px);border-radius:20px;overflow:hidden;box-shadow:0 2px 12px #0002;z-index:0}
+.kaartknop{position:absolute;right:12px;top:12px;z-index:500;background:#fff;box-shadow:0 2px 8px #0003}
 .rond{font-size:1.3rem;line-height:1;width:48px;height:48px;border-radius:50%;padding:0}
 .pin span{display:grid;place-items:center;width:40px;height:40px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--k);border:3px solid #fff;box-shadow:0 2px 6px #0005}
 .pin span i{transform:rotate(45deg);font-style:normal;font-size:18px}
 .pin b{position:absolute;top:-8px;right:-14px;background:#fff;color:var(--tekst);font:700 11px/1 system-ui;padding:3px 5px;border-radius:999px;box-shadow:0 1px 3px #0004;white-space:nowrap}
-.popje{display:grid;gap:4px;font:15px/1.35 system-ui,-apple-system,sans-serif}
-.popje img{width:100%;height:110px;object-fit:cover;border-radius:8px}
-.popje small{color:var(--zacht)}
-.popje button{margin-top:4px;min-height:40px}
+.groepje span{display:grid;place-content:center;justify-items:center;width:100%;height:100%;border-radius:50%;background:var(--k);color:#fff;
+  border:3px solid #fff;box-shadow:0 0 0 5px color-mix(in srgb,var(--k) 30%,#0000),0 3px 10px #0004}
+.groepje b{font:800 16px/1 system-ui}
+.groepje i{font-style:normal;font-size:11px;line-height:1.1;letter-spacing:-2px}
+/* Kaartje onderin na een tik op een speld */
+.kaartje{position:absolute;left:10px;right:10px;bottom:10px;z-index:600;background:#fff;border-radius:18px;padding:10px;box-shadow:0 6px 24px #0004;display:grid;gap:10px;animation:omhoog .18s ease-out}
+@keyframes omhoog{from{transform:translateY(16px);opacity:0}}
+.kaartjedicht{position:absolute;top:6px;right:6px;width:36px;height:36px;font-size:1rem;background:var(--zand);color:var(--tekst);z-index:1}
+.kaartjeplek{display:flex;gap:12px;align-items:center;text-align:left;background:none;color:var(--tekst);padding:0 40px 0 0}
+.kaartjeplek .foto,.plekkaart .foto{flex:none;width:72px;height:72px;border-radius:14px;background:color-mix(in srgb,var(--k) 16%,#fff) center/cover no-repeat;display:grid;place-items:center;font-size:2.1rem}
+.kaartjeplek .tekst,.plekkaart .tekst{display:grid;gap:1px;min-width:0}
+.kaartjeplek b,.plekkaart b{font-size:1.05rem;line-height:1.25}
+.kaartjeplek small,.plekkaart small{color:var(--zacht);font-size:.85rem}
+.soortnaam{color:var(--k)!important;font-weight:700;font-size:.75rem!important;text-transform:uppercase;letter-spacing:.03em}
+.kaartjeknoppen{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kaartjeknoppen>*{justify-content:center;min-height:46px;font-weight:600}
 .zonderplek{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#fff3e0;border-left:4px solid #c4502b;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .zonderplek p{flex-basis:100%;margin:0}
 
 /* Lijst */
-.lijst{display:grid;gap:10px}
-.plekkaart{display:flex;gap:12px;align-items:center;text-align:left;background:#fff;color:var(--tekst);border-radius:16px;padding:8px;box-shadow:0 1px 6px #0001;border-left:6px solid var(--k)}
-.plekkaart .foto{flex:none;width:84px;height:84px;border-radius:12px;background:var(--zand) center/cover no-repeat;display:grid;place-items:center;font-size:2rem}
-.plekkaart .tekst{display:grid;gap:2px;min-width:0}
-.plekkaart b{font-size:1.05rem}
-.plekkaart small{color:var(--zacht)}
+.lijst{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.plekkaart{display:flex;gap:12px;align-items:center;text-align:left;background:#fff;color:var(--tekst);border-radius:18px;padding:10px 12px 10px 10px;box-shadow:0 1px 6px #0001;width:100%}
+.plekkaart:active{transform:scale(.99)}
+.plekkaart .tekst{flex:1}
+.tellers{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.tellers span{background:var(--zand);border-radius:999px;padding:1px 8px;font-size:.78rem;color:var(--zacht)}
+.pijltje{flex:none;font-size:1.6rem;color:#c9c4bd}
+
+/* Knop om een plek toe te voegen, rechtsonder in beeld */
+.fab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:900;display:flex;align-items:center;gap:6px;min-height:56px;padding:0 20px 0 16px;border-radius:999px;
+  background:var(--terra);color:#fff;font-size:1.6rem;font-weight:700;box-shadow:0 6px 18px color-mix(in srgb,var(--terra) 50%,#0000),0 2px 6px #0003}
+.fab span{font-size:1rem}
 
 /* Eén plek */
 .strook{position:relative;display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 0 12px;padding:0}
 .strook>button,.strook>.fotoerbij{flex:none;width:min(70vw,280px);aspect-ratio:4/3;scroll-snap-align:start;border-radius:14px;overflow:hidden;padding:0;background:#ddd}
 .strook img{width:100%;height:100%;object-fit:cover;display:block}
 .fotoerbij{position:relative;display:grid!important;place-content:center;justify-items:center;gap:4px;background:#fff!important;border:2px dashed #c9c4bd;color:var(--blauw);font-size:2rem;cursor:pointer}
-.fotoerbij span{font-size:1rem;font-weight:600}
-.strook>button~.fotoerbij{width:120px}
+.fotoerbij span{font-size:1rem;font-weight:600;text-align:center;line-height:1.2}
+.strook>button~.fotoerbij,.held~.fotoerbij{width:110px;aspect-ratio:auto}
+.held{flex:1 1 auto;min-width:0;height:170px;border-radius:14px;display:grid;place-items:center;font-size:4.5rem;
+  background:radial-gradient(circle at 30% 20%,color-mix(in srgb,var(--k) 25%,#fff),color-mix(in srgb,var(--k) 55%,#fff))}
+.held~.fotoerbij{height:170px;font-size:1.6rem}
 .voortgang{background:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 1px 6px #0001}
 .infokaart{background:#fff;border-radius:16px;padding:16px;box-shadow:0 1px 6px #0001;border-top:5px solid var(--k)}
 .infokaart h2{font-size:1.4rem;margin:6px 0 2px}
 .infokaart p{margin:6px 0}
 .soortlabel{display:inline-block;background:var(--k);color:#fff;border-radius:999px;padding:3px 10px;font-size:.85rem;font-weight:600}
 .omschrijving{white-space:pre-line}
-.acties{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px}
+.acties{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 8px}
+.acties>*{flex:1 1 0;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;justify-content:center;min-height:48px;font-weight:600}
+.acties a.knop:not(.licht){order:-1;flex-basis:100%;font-size:1.05rem}
 .duim{background:#fff;color:var(--tekst);border:2px solid var(--blauw);min-height:44px}
 .duim.aan{background:var(--blauw);color:#fff}
 .subkop{margin:22px 0 8px}
@@ -97,9 +126,10 @@ textarea,select{font:inherit;padding:10px 12px;border:1px solid #d6d3cf;border-r
 html,body{overflow-x:hidden;overscroll-behavior-x:none}
 main{overflow-x:clip}
 .versie{text-align:center;font-size:.8rem;margin:1.2rem 0 .5rem}
-.zoekbalk{display:flex;gap:8px;margin-bottom:10px}
-.zoekbalk input{flex:1 1 auto;min-width:0;min-height:44px}
-.zoekbalk button{min-height:44px;flex:none}
+.zoekbalk{display:flex;gap:8px;margin-bottom:12px}
+.zoekveld{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:6px;background:#fff;border-radius:14px;padding:0 4px 0 12px;box-shadow:0 1px 6px #0001}
+.zoekveld input{flex:1;min-width:0;min-height:48px;border:0;background:none;padding:0 6px;outline:none;font-size:1rem}
+.zoekbalk button{min-height:48px;flex:none;border-radius:14px;font-weight:600}
 #zoekTekst{margin:-4px 0 10px}
 .buurt{margin-top:14px;display:grid;gap:8px}
 .buurt .subkop{display:flex;justify-content:space-between;align-items:center;margin:0}
@@ -117,3 +147,12 @@ main{overflow-x:clip}
 .half{flex:1 1 120px}
 .plakblok{background:light-dark(#eef3fa,#1c2633);border:1px solid light-dark(#c9d8ec,#2c3e55);border-radius:12px;padding:10px 12px;display:grid;gap:6px}
 .plakblok p{margin:0}
+
+/* Telefoon: kaart van rand tot rand en lekker hoog */
+@media (max-width:600px){
+  main.breed{padding:12px 12px 90px}
+  .kaart-groot{height:calc(100svh - 300px);min-height:340px;border-radius:0;margin:0 -12px;box-shadow:none}
+  .zoekbalk button span{display:none}
+  .zoekbalk button{width:48px;padding:0}
+  .lijst{grid-template-columns:1fr}
+}

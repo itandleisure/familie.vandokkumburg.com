@@ -22,24 +22,22 @@
 <main class="breed">
   <!-- Overzicht: kaart of lijst, met de legenda als filter -->
   <section id="overzicht">
+    <form id="zoekForm" class="zoekbalk" role="search">
+      <span class="zoekveld"><span aria-hidden="true">🔎</span><input id="zoekPlaats" type="search" enterkeyhint="search" autocomplete="off" placeholder="Zoek een plaats, bijv. Nerja" aria-label="Plaats of regio zoeken"></span>
+      <button type="button" id="inDeBuurt" class="licht" aria-label="In de buurt">📍<span> In de buurt</span></button>
+    </form>
+    <p id="zoekTekst" class="zacht klein" hidden></p>
+    <div id="legenda" class="legenda" aria-label="Soorten: tik om te kiezen wat je wilt zien"></div>
     <div class="balk">
       <div class="wissel" role="tablist">
         <button type="button" role="tab" data-weergave="kaart" aria-selected="true">🗺️ Kaart</button>
         <button type="button" role="tab" data-weergave="lijst" aria-selected="false">📋 Lijst</button>
       </div>
-      <button type="button" id="nieuw">＋ Plek toevoegen</button>
     </div>
-    <form id="zoekForm" class="zoekbalk" role="search">
-      <input id="zoekPlaats" type="search" enterkeyhint="search" autocomplete="off" placeholder="Plaats of regio, bijv. Nerja of Axarquía" aria-label="Plaats of regio zoeken">
-      <button type="submit" class="licht" aria-label="Zoeken">🔎</button>
-      <button type="button" id="inDeBuurt" class="licht">📍 In de buurt</button>
-    </form>
-    <p id="zoekTekst" class="zacht klein" hidden></p>
-    <div id="legenda" class="legenda" aria-label="Legenda: tik om een soort aan of uit te zetten"></div>
     <div id="zonderPlek" class="zonderplek" hidden></div>
     <div id="kaartVak" class="kaartvak">
       <div id="kaart" class="kaart-groot"></div>
-      <button type="button" id="hierBen" class="rond kaartknop" title="Waar ben ik?" aria-label="Waar ben ik?">📍</button>
+      <div id="kaartje" class="kaartje" hidden></div>
     </div>
     <div id="buurt" class="buurt" hidden></div>
     <div id="lijst" class="lijst" hidden></div>
@@ -49,6 +47,7 @@
   <!-- Eén plek: de mini-infohub -->
   <section id="plek" hidden></section>
 </main>
+<button type="button" id="nieuw" class="fab" aria-label="Plek toevoegen">＋<span>Plek</span></button>
 
 <!-- Toevoegen of aanpassen -->
 <dialog id="venster" class="venster">
@@ -105,7 +104,7 @@
   <button type="button" id="volgende" class="pijl rechts" aria-label="Volgende">›</button>
 </div>
 
-<p class="versie zacht">Uitjeskaart · <span id="versieNr">versie 8</span> · <button type="button" id="updates" class="link">Zoek naar updates</button></p>
+<p class="versie zacht">Uitjeskaart · <span id="versieNr">versie 9</span> · <button type="button" id="updates" class="link">Zoek naar updates</button></p>
 <script type="module" src="uitjeskaart.js"></script>
 </body>
 </html>
