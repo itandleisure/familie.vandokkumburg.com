@@ -156,3 +156,10 @@ button.licht{background:var(--zand);color:var(--tekst)}
 .begin #terugKnop{text-decoration:none}
 .begin .versie{color:var(--grijs)}
 .begin #versiesOnderdelen{font-size:.72rem;opacity:.85}
+.kindtijd table.rooster{border-collapse:collapse;font-size:.95rem;width:100%;max-width:520px}
+.kindtijd table.rooster th,.kindtijd table.rooster td{padding:5px 6px;text-align:left;white-space:nowrap}
+.kindtijd table.rooster thead th{color:var(--zacht);font-weight:600}
+.kindtijd table.rooster tbody th{font-weight:400}
+.kindtijd input[type=date]{font:inherit;padding:7px 8px;border-radius:10px;border:1px solid #d6d3cf}
+.vrijlijst{margin:0;padding-left:1.1rem;display:grid;gap:6px}
+@media (max-width:520px){.kindtijd table.rooster th,.kindtijd table.rooster td{white-space:normal}}

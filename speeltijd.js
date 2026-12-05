@@ -4,10 +4,12 @@
 //
 //   import { speeltijd } from 'https://familie.vandokkumburg.com/speeltijd.js';
 //   const st = await speeltijd();          // null voor ouders of als niemand is ingelogd
-//   st.stand()   -> { beperkt, tegoedSec, verdiendMin, extraMin, meeMin, dagMin, goed, nogGoed, minPerBeloning, maxBereikt }
+//   st.stand()   -> { beperkt, tegoedSec, verdiendMin, extraMin, meeMin, dagMin, goed, nogGoed, minPerBeloning, maxBereikt,
+//                     dagsoort ('school'|'vrij'), leerMin, geleerdSec, leerNogSec }
 //   st.gebruik(sec)   // Games: seconden gespeeld
 //   st.goed()         // Leren: één goed antwoord; geeft { beloondMin, wasOp } terug
 //   st.bonus(min)     // Leren: bonusminuten, bijv. voor een vol stickerboek
+//   st.leer(sec)      // Leren: seconden actief geleerd (voor de leertijd)
 //   st.op(fn)         // fn(stand) bij elke verandering, ook vanuit een ander tabblad
 import { sb } from './sessie.js';
 
@@ -20,7 +22,22 @@ const morgen = (d) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.get
 export const vandaag = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(new Date());
 
 // Pure rekenregel, ook gebruikt door Beheer
-export function reken(s, extraSec = 0, extraGoed = 0, extraBonus = 0) {
+// Rooster (schooldag / vrije dag): welke soort dag is het, en wat geldt er dan?
+const ROOSTER_STANDAARD = { schooldagen: [1, 2, 3, 4, 5], school: { dag_min: 30, leer_min: 0, max_extra_min: 45 }, uitzonderingen: {} };
+export function dagsoort(rooster, datum) {
+  const r = rooster || ROOSTER_STANDAARD;
+  if (r.uitzonderingen && r.uitzonderingen[datum]) return r.uitzonderingen[datum];
+  const dow = new Date(datum + 'T12:00:00Z').getUTCDay() || 7; // 1 = maandag … 7 = zondag
+  return (r.schooldagen || ROOSTER_STANDAARD.schooldagen).includes(dow) ? 'school' : 'vrij';
+}
+export function voorDag(server, datum) {
+  const r = server && server.rooster;
+  if (!r) return { dagsoort: null, dag_min: server?.dag_min_standaard ?? server?.dag_min ?? 30, leer_min: server?.leer_min ?? 0, max_extra_min: server?.max_extra_min ?? 45 };
+  const soort = dagsoort(r, datum);
+  return { dagsoort: soort, ...(r[soort] || r.school) };
+}
+
+export function reken(s, extraSec = 0, extraGoed = 0, extraBonus = 0, extraLeer = 0) {
   const goed = (s.goed || 0) + extraGoed;
   const per = Math.max(1, s.goed_per_beloning || 10);
   const verdiendMin = Math.min(s.max_extra_min ?? 45, Math.floor(goed / per) * (s.min_per_beloning ?? 0));
@@ -31,9 +48,16 @@ export function reken(s, extraSec = 0, extraGoed = 0, extraBonus = 0) {
   const dagMin = s.dag_min ?? 30;
   // Gespaarde tijd: verdiende minuten die eerder niet zijn opgespeeld, blijven staan tot ze op zijn (server: mee_min).
   const meeMin = s.mee_min || 0;
-  const tegoedSec = Math.max(0, (dagMin + verdiendTotaal + (s.extra_min || 0) + meeMin) * 60 - (s.gebruikt_sec || 0) - extraSec);
+  // Leertijd: eerst zoveel minuten leren, dan komt de gewone dagspeeltijd vrij. Verdiende, gespaarde en
+  // gegeven minuten tellen altijd.
+  const leerMin = s.leer_min || 0;
+  const geleerdSec = (s.geleerd_sec || 0) + extraLeer;
+  const leerNogSec = Math.max(0, leerMin * 60 - geleerdSec);
+  const vrijDagMin = leerNogSec > 0 ? 0 : dagMin;
+  const tegoedSec = Math.max(0, (vrijDagMin + verdiendTotaal + (s.extra_min || 0) + meeMin) * 60 - (s.gebruikt_sec || 0) - extraSec);
   const maxBereikt = verdiendTotaal >= (s.max_extra_min ?? 45);
-  return { beperkt: !!s.beperkt, tegoedSec, verdiendMin, extraMin, meeMin, bonusMin, verdiendTotaal, dagMin, goed, nogGoed: per - (goed % per), minPerBeloning: s.min_per_beloning ?? 0, boekMin: s.boek_min ?? 15, maxBereikt };
+  return { beperkt: !!s.beperkt, tegoedSec, verdiendMin, extraMin, meeMin, bonusMin, verdiendTotaal, dagMin, goed, nogGoed: per - (goed % per), minPerBeloning: s.min_per_beloning ?? 0, boekMin: s.boek_min ?? 15, maxBereikt,
+    dagsoort: s.dagsoort || null, leerMin, geleerdSec, leerNogSec };
 }
 
 function leesAlles() { try { return JSON.parse(localStorage.getItem(SLEUTEL) || '{}'); } catch { return {}; } }
@@ -63,37 +87,41 @@ async function maak() {
 
   // nog niet verwerkte verschillen voor een datum (wachtrij + pakket dat onderweg is)
   function wachtOp(mijn, d) {
-    let sec = 0, goed = 0, bonus = 0;
+    let sec = 0, goed = 0, bonus = 0, leer = 0;
     for (const bron of [mijn.wacht, ...(mijn.onderweg ? [Object.fromEntries(mijn.onderweg.items.map(i => [i.datum, i]))] : [])]) {
-      const v = bron && bron[d]; if (v) { sec += v.sec || 0; goed += v.goed || 0; bonus += v.bonus || 0; }
+      const v = bron && bron[d]; if (v) { sec += v.sec || 0; goed += v.goed || 0; bonus += v.bonus || 0; leer += v.leer || 0; }
     }
-    return [sec, goed, bonus];
+    return [sec, goed, bonus, leer];
+  }
+
+  // Nieuwe dag zonder verse stand van de server: waarden uit het rooster (schooldag of vrije dag)
+  function nieuweDag(server, datum) {
+    if (!server) return {};
+    const w = voorDag(server, datum);
+    return { dagsoort: w.dagsoort, dag_min: w.dag_min, leer_min: w.leer_min, max_extra_min: w.max_extra_min };
   }
 
   function basis(mijn) {
     const d = vandaag();
     const s = mijn.server && mijn.server.datum === d ? mijn.server
-      : { ...STANDAARD, ...(mijn.server || {}), datum: d, gebruikt_sec: 0, goed: 0, extra_min: 0, bonus_min: 0, dag_min_vandaag: null, mee_min: 0 };
+      : { ...STANDAARD, ...(mijn.server || {}), datum: d, gebruikt_sec: 0, goed: 0, extra_min: 0, bonus_min: 0, geleerd_sec: 0, dag_min_vandaag: null, mee_min: 0, ...nieuweDag(mijn.server, d) };
     // nieuwe dag (nog zonder internet): gespaarde tijd zelf doorrekenen vanaf de laatste stand van de server
     if (s !== mijn.server && mijn.server?.datum && mijn.server.datum < d) {
       let dag = mijn.server, n = 0;
       while (dag.datum < d && n++ < 60) {
         const [ys, yg, yb] = wachtOp(mijn, dag.datum);
-        const g = reken(dag, ys, yg, yb);
+        const g = reken({ ...dag, leer_min: 0 }, ys, yg, yb);
         const mee = Math.max(0, Math.min(g.verdiendTotaal + g.meeMin, Math.floor(g.tegoedSec / 60)));
         const volgende = morgen(dag.datum);
-        dag = { ...STANDAARD, ...mijn.server, datum: volgende, gebruikt_sec: 0, goed: 0, extra_min: 0, bonus_min: 0, dag_min_vandaag: null, mee_min: mee };
-        if (mijn.server.dag_min_standaard != null) dag.dag_min = mijn.server.dag_min_standaard;
+        dag = { ...STANDAARD, ...mijn.server, datum: volgende, gebruikt_sec: 0, goed: 0, extra_min: 0, bonus_min: 0, geleerd_sec: 0, dag_min_vandaag: null, mee_min: mee, ...nieuweDag(mijn.server, volgende) };
       }
       s.mee_min = dag.datum === d ? dag.mee_min : 0;
     }
-    // nieuwe dag (nog zonder internet): een uitzondering van gisteren geldt niet meer
-    if (s.datum !== mijn.server?.datum && mijn.server?.dag_min_standaard != null) s.dag_min = mijn.server.dag_min_standaard;
     if (!mijn.server && ik.rol === 'kind') s.beperkt = true;
     if (!mijn.server && !ik.rol) s.beperkt = false; // onbekend en nog nooit online: niet blokkeren
     // nog niet verwerkte verschillen van vandaag erbij
-    const [sec, goed, bonus] = wachtOp(mijn, d);
-    return reken(s, sec, goed, bonus);
+    const [sec, goed, bonus, leer] = wachtOp(mijn, d);
+    return reken(s, sec, goed, bonus, leer);
   }
 
   // Bonus uit de vorige versie (vol stickerboek, alleen op dit apparaat) eenmalig overnemen
@@ -113,7 +141,7 @@ async function maak() {
 
   function tel(veld, n) {
     const mijn = lees(); const d = vandaag();
-    const v = mijn.wacht[d] || (mijn.wacht[d] = { sec: 0, goed: 0, bonus: 0 });
+    const v = mijn.wacht[d] || (mijn.wacht[d] = { sec: 0, goed: 0, bonus: 0, leer: 0 });
     v[veld] = (v[veld] || 0) + n;
     schrijf(mijn);
   }
@@ -124,7 +152,7 @@ async function maak() {
     bezig = (async () => {
       const mijn = lees();
       if (!mijn.onderweg) {
-        const items = Object.entries(mijn.wacht).filter(([, v]) => v.sec || v.goed || v.bonus).map(([datum, v]) => ({ datum, sec: Math.round(v.sec || 0), goed: v.goed || 0, bonus: v.bonus || 0 })).slice(-14);
+        const items = Object.entries(mijn.wacht).filter(([, v]) => v.sec || v.goed || v.bonus || v.leer).map(([datum, v]) => ({ datum, sec: Math.round(v.sec || 0), goed: v.goed || 0, bonus: v.bonus || 0, leer: Math.round(v.leer || 0) })).slice(-14);
         if (items.length) { mijn.onderweg = { id: uuid(), items }; mijn.wacht = {}; schrijf(mijn); }
       }
       const nu = lees();
@@ -158,6 +186,16 @@ async function maak() {
       const voor = basis(lees());
       if (min > 0) { tel('bonus', Math.min(60, Math.round(min))); meld(); sync().catch(() => {}); }
       return { wasOp: voor.beperkt && voor.tegoedSec <= 0, stand: basis(lees()) };
+    },
+    // Leren: seconden actief geleerd. Is de leertijd net af, dan meteen gelijkzetten.
+    leer(sec) {
+      const voor = basis(lees());
+      if (!(sec > 0) || !voor.beperkt) return voor;
+      tel('leer', sec);
+      const na = basis(lees());
+      if (voor.leerNogSec > 0) meld();
+      if (voor.leerNogSec > 0 && na.leerNogSec <= 0) sync().catch(() => {});
+      return na;
     },
     sync: () => sync().catch(() => basis(lees())),
     op(fn) { luisteraars.add(fn); return () => luisteraars.delete(fn); },

@@ -209,11 +209,16 @@ async function toonMijnSpeeltijd(ik) {
   const teken = s => {
     if (!s.beperkt) { el.hidden = true; el.textContent = ''; return; }
     el.hidden = location.hash === '#beheer';
+    if (s.leerNogSec > 0) {
+      el.innerHTML = `<span class="speelrij"><span>📚 Eerst nog leren</span><b>${mmss(s.leerNogSec)}</b></span>`
+        + `<span class="speeltip">Daarna krijg je ${s.dagMin} minuten speeltijd.` + (s.tegoedSec > 0 ? ` Je hebt nu al ${mmss(s.tegoedSec)} verdiend.` : '') + `</span>`;
+      return;
+    }
     const totaalSec = (s.dagMin + s.verdiendTotaal + (s.extraMin - s.bonusMin) + s.meeMin) * 60;
     const deel = totaalSec > 0 ? Math.min(100, Math.round(s.tegoedSec / totaalSec * 100)) : 0;
     const tip = s.tegoedSec > 0
-      ? (s.meeMin ? `Waarvan ${s.meeMin} min gespaarde tijd. ` : '') + (s.maxBereikt ? '' : `Nog ${s.nogGoed} goed in Leren voor +${s.minPerBeloning} min.`)
-      : (!s.minPerBeloning ? 'Morgen weer, of maak je stickerboek vol in Leren (+15 min).' : s.maxBereikt ? 'Morgen weer!' : `Doe ${s.nogGoed} oefeningen goed in Leren voor +${s.minPerBeloning} minuten.`);
+      ? (s.meeMin ? `Waarvan ${s.meeMin} min gespaarde tijd. ` : '') + (s.maxBereikt || !s.minPerBeloning ? '' : `Nog ${s.nogGoed} goed in Leren voor +${s.minPerBeloning} min.`)
+      : (!s.minPerBeloning ? `Morgen weer, of maak je stickerboek vol in Leren (+${s.boekMin} min).` : s.maxBereikt ? 'Morgen weer!' : `Doe ${s.nogGoed} oefeningen goed in Leren voor +${s.minPerBeloning} minuten.`);
     el.innerHTML = `<span class="speelrij"><span>Speeltijd vandaag</span><b>${s.tegoedSec > 0 ? mmss(s.tegoedSec) + ' over' : 'op'}</b></span>`
       + `<span class="balk"><i style="width:${deel}%"></i></span>`
       + (tip.trim() ? `<span class="speeltip">${tip.trim()}</span>` : '');
@@ -225,58 +230,91 @@ async function toonMijnSpeeltijd(ik) {
 }
 
 // Ouder in Beheer: per kind instellen en bijsturen
+const DAGNAMEN = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'];
+const SOORT = { school: '🏫 Schooldag', vrij: '🏖️ Vrije dag' };
+const datumTekst = d => new Date(d + 'T12:00:00Z').toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+let speeltijdKinderen = [];
+
 async function laadSpeeltijd() {
   const box = $('#speeltijd');
-  const { data, error } = await sb.rpc('speeltijd_overzicht');
+  const [{ data, error }, uitz] = await Promise.all([sb.rpc('speeltijd_overzicht'), sb.rpc('speeltijd_dagsoorten')]);
   if (error) { box.innerHTML = `<p class="melding">${esc(error.message)}</p>`; return; }
   if (!data.length) { box.innerHTML = '<p class="zacht">Nog geen kinderen. Zet bij iemand de rol op Kind.</p>'; return; }
-  box.innerHTML = data.map(k => {
+  speeltijdKinderen = data;
+  box.innerHTML = vrijeDagenBlok(uitz.data || [], uitz.error) + data.map(k => {
     const s = k.stand, r = reken(s);
+    const ro = s.rooster || { schooldagen: [1, 2, 3, 4, 5], school: { dag_min: s.dag_min_standaard ?? s.dag_min, leer_min: 0, max_extra_min: s.max_extra_min }, vrij: {} };
+    const vrij = { dag_min: ro.vrij?.dag_min ?? ro.school.dag_min, leer_min: ro.vrij?.leer_min ?? 0, max_extra_min: ro.vrij?.max_extra_min ?? ro.school.max_extra_min };
     const boekOpties = [0, 5, 10, 15, 20, 25, 30, 45, 60];
+    const veld = (naam, w, max) => `<input type="number" name="${naam}" min="0" max="${max}" value="${w ?? 0}">`;
     return `
     <form class="persoon kindtijd" data-id="${k.user_id}">
       <div class="rij"><b class="kindnaam">${esc(k.naam)}</b>
         <label class="vink"><input type="checkbox" name="aan" ${k.aan ? 'checked' : ''}> Speeltijd bijhouden</label></div>
 
       <div class="blok">
-        <h3>Vandaag</h3>
+        <h3>Vandaag${s.dagsoort ? ` · ${SOORT[s.dagsoort]}` : ''}${s.dagsoort_uitzondering ? ' <span class="zacht klein">(aangewezen)</span>' : ''}</h3>
         <div class="cijfers">
           <span>Nog over: <b>${r.beperkt ? mmss(r.tegoedSec) : 'onbeperkt'}</b></span>
           <span>Gespeeld: ${mmss(s.gebruikt_sec)}</span>
+          ${r.leerMin ? `<span>Geleerd: ${mmss(Math.min(r.geleerdSec, 86400))} van ${r.leerMin} min${r.leerNogSec ? '' : ' ✅'}</span>` : (s.geleerd_sec ? `<span>Geleerd: ${mmss(s.geleerd_sec)}</span>` : '')}
           ${s.mee_min ? `<span>Gespaarde tijd: +${s.mee_min} min</span>` : ''}
           ${s.bonus_min ? `<span>Stickerboek: +${s.bonus_min} min</span>` : ''}
           ${s.extra_min ? `<span>Van jullie: ${s.extra_min > 0 ? '+' : ''}${s.extra_min} min</span>` : ''}
         </div>
+        ${r.beperkt && r.leerNogSec > 0 ? `<p class="zacht klein">De gewone speeltijd (${r.dagMin} min) komt vrij na nog ${mmss(r.leerNogSec)} leren.</p>` : ''}
         <div class="rij">
           <span class="zacht">Snel bijgeven:</span>
           <button type="button" class="klein licht" data-extra="-5">−5 min</button>
           <button type="button" class="klein licht" data-extra="5">+5 min</button>
           <button type="button" class="klein licht" data-extra="15">+15 min</button>
         </div>
+        <div class="rij"><label class="getal">Alleen vandaag, totale speeltijd <input type="number" name="vandaag" min="0" max="900" value="${s.dag_min_vandaag ?? ''}" placeholder="${s.dag_min_standaard ?? s.dag_min}"> min</label>
+          ${s.dag_min_vandaag != null ? '<button type="button" class="klein licht" data-vandaag="terug">Terug naar rooster</button>' : '<span class="zacht klein">leeg = volgens rooster</span>'}</div>
       </div>
 
       <div class="blok">
-        <h3>Instellingen</h3>
-        <div class="rij"><label class="getal">Standaard per dag <input type="number" name="dag" min="0" max="600" value="${s.dag_min_standaard ?? s.dag_min}"> min</label></div>
-        <div class="rij"><label class="getal">Alleen vandaag, totale tijd <input type="number" name="vandaag" min="0" max="900" value="${s.dag_min_vandaag ?? ''}" placeholder="${s.dag_min_standaard ?? s.dag_min}"> min</label>
-          ${s.dag_min_vandaag != null ? '<button type="button" class="klein licht" data-vandaag="terug">Terug naar standaard</button>' : '<span class="zacht klein">leeg = standaard; morgen vanzelf weer standaard</span>'}</div>
-        <div class="rij"><label class="getal">Bonus: vol stickerboek in Leren = <select name="boek">${boekOpties.map(n => `<option value="${n}" ${n === (s.boek_min ?? 15) ? 'selected' : ''}>${n}</option>`).join('')}</select> min extra</label></div>
-        <div class="rij"><label class="getal">Max. <input type="number" name="max" min="0" max="600" value="${s.max_extra_min}"> min extra per dag door het stickerboek</label></div>
+        <h3>Rooster</h3>
+        <table class="rooster">
+          <thead><tr><th></th><th>🏫 Schooldag</th><th>🏖️ Vrije dag</th></tr></thead>
+          <tbody>
+            <tr><th>🎮 Speeltijd per dag</th><td>${veld('s_dag', ro.school.dag_min, 600)} min</td><td>${veld('v_dag', vrij.dag_min, 600)} min</td></tr>
+            <tr><th>📚 Eerst leren</th><td>${veld('s_leer', ro.school.leer_min, 240)} min</td><td>${veld('v_leer', vrij.leer_min, 240)} min</td></tr>
+            <tr><th>⭐ Max. extra te verdienen</th><td>${veld('s_max', ro.school.max_extra_min, 600)} min</td><td>${veld('v_max', vrij.max_extra_min, 600)} min</td></tr>
+          </tbody>
+        </table>
+        <p class="zacht klein">Eerst leren: zoveel minuten oefenen in Leren, daarna komt de speeltijd van die dag vrij (0 = meteen). Verdiende en gegeven minuten mogen altijd.</p>
+        <div class="rij"><span class="zacht">Schooldagen:</span>
+          ${DAGNAMEN.map((n, i) => `<label class="vink"><input type="checkbox" name="schooldag" value="${i + 1}" ${(ro.schooldagen || []).includes(i + 1) ? 'checked' : ''}> ${n}</label>`).join('')}</div>
+        <span class="zacht klein">De andere dagen zijn vrije dagen. Een losse vrije dag (studiedag, vakantie) wijs je bovenaan aan.</span>
+      </div>
+
+      <div class="blok">
+        <h3>Beloning</h3>
+        <div class="rij"><label class="getal">Vol stickerboek in Leren = <select name="boek">${boekOpties.map(n => `<option value="${n}" ${n === (s.boek_min ?? 15) ? 'selected' : ''}>${n}</option>`).join('')}</select> min extra</label></div>
         <input type="hidden" name="goed" value="${s.goed_per_beloning}"><input type="hidden" name="min" value="${s.min_per_beloning}">
         <div class="rij"><button type="submit">Opslaan</button><span class="opgeslagen"></span></div>
       </div>
     </form>`;
   }).join('');
-  for (const f of box.querySelectorAll('form')) {
+
+  koppelVrijeDagen(box);
+  for (const f of box.querySelectorAll('form.kindtijd[data-id]')) {
     const m = f.querySelector('.opgeslagen');
     f.addEventListener('submit', async e => {
       e.preventDefault(); m.textContent = 'Bezig…';
       const { error } = await sb.rpc('speeltijd_zet', {
-        p_user: f.dataset.id, p_aan: f.aan.checked, p_dag_min: +f.dag.value,
-        p_goed_per_beloning: +f.goed.value, p_min_per_beloning: +f.min.value, p_max_extra_min: +f.max.value, p_boek_min: +f.boek.value,
+        p_user: f.dataset.id, p_aan: f.aan.checked, p_dag_min: +f.s_dag.value,
+        p_goed_per_beloning: +f.goed.value, p_min_per_beloning: +f.min.value, p_max_extra_min: +f.s_max.value, p_boek_min: +f.boek.value,
       });
       if (error) { m.textContent = error.message; return; }
-      // Alleen vandaag: leeg = standaard
+      const { error: e1 } = await sb.rpc('speeltijd_rooster_zet', { p_user: f.dataset.id, p_rooster: {
+        schooldagen: [...f.querySelectorAll('[name=schooldag]:checked')].map(c => +c.value),
+        school: { dag_min: +f.s_dag.value, leer_min: +f.s_leer.value, max_extra_min: +f.s_max.value },
+        vrij: { dag_min: +f.v_dag.value, leer_min: +f.v_leer.value, max_extra_min: +f.v_max.value },
+      } });
+      if (e1) { m.textContent = e1.message; return; }
+      // Alleen vandaag: leeg = rooster
       const vandaag = f.vandaag.value === '' ? null : +f.vandaag.value;
       if (vandaag !== (f.vandaag.defaultValue === '' ? null : +f.vandaag.defaultValue)) {
         const { error: e2 } = await sb.rpc('speeltijd_vandaag', { p_user: f.dataset.id, p_min: vandaag });
@@ -297,6 +335,57 @@ async function laadSpeeltijd() {
       laadSpeeltijd();
     });
   }
+}
+
+// Losse dagen aanwijzen als vrije dag (schoolvrij, vakantie) of als schooldag, voor alle of enkele kinderen.
+function vrijeDagenBlok(lijst, fout) {
+  const morgen = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+  // per datum + soort samenvoegen: "ma 8 dec · Vrije dag · Sven, Zoë"
+  const groepen = {};
+  for (const r of lijst) (groepen[r.datum + '|' + r.soort] ||= { datum: r.datum, soort: r.soort, kids: [] }).kids.push(r);
+  const regels = Object.values(groepen).map(g => `
+    <li><b>${datumTekst(g.datum)}</b> · ${SOORT[g.soort]} · ${g.kids.length === speeltijdKinderen.length ? 'alle kinderen' : g.kids.map(k => esc(k.naam)).join(', ')}
+      <button type="button" class="klein licht" data-weg="${g.datum}" data-ids="${g.kids.map(k => k.user_id).join(',')}">Weghalen</button></li>`).join('');
+  return `
+  <form class="persoon kindtijd" id="vrijeDagen">
+    <h3>📅 Vrije dagen en uitzonderingen</h3>
+    <p class="zacht klein">Is er een dag geen school (studiedag, vakantie), wijs die dan aan als vrije dag: dan geldt het rooster voor vrije dagen. Andersom kan ook, bijv. een schooldag op zaterdag.</p>
+    <div class="rij">
+      <label class="getal">Van <input type="date" name="van" value="${morgen}" required></label>
+      <label class="getal">t/m <input type="date" name="tot" value="${morgen}"></label>
+      <select name="soort"><option value="vrij">🏖️ Vrije dag</option><option value="school">🏫 Schooldag</option></select>
+    </div>
+    <div class="rij"><span class="zacht">Voor:</span>
+      ${speeltijdKinderen.map(k => `<label class="vink"><input type="checkbox" name="kind" value="${k.user_id}" checked> ${esc(k.naam)}</label>`).join('')}
+      <button type="submit">Aanwijzen</button><span class="opgeslagen"></span></div>
+    ${fout ? `<p class="melding">${esc(fout.message)}</p>` : regels ? `<ul class="vrijlijst">${regels}</ul>` : '<p class="zacht klein">Nog geen dagen aangewezen.</p>'}
+  </form>`;
+}
+
+function koppelVrijeDagen(box) {
+  const f = box.querySelector('#vrijeDagen');
+  if (!f) return;
+  const m = f.querySelector('.opgeslagen');
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const ids = [...f.querySelectorAll('[name=kind]:checked')].map(c => c.value);
+    if (!ids.length) { m.textContent = 'Kies minstens één kind'; return; }
+    const van = f.van.value, tot = f.tot.value && f.tot.value >= van ? f.tot.value : van;
+    const dagen = [];
+    for (let d = new Date(van + 'T12:00:00Z'); d.toISOString().slice(0, 10) <= tot && dagen.length < 60; d.setUTCDate(d.getUTCDate() + 1)) dagen.push(d.toISOString().slice(0, 10));
+    m.textContent = 'Bezig…';
+    for (const d of dagen) {
+      const { error } = await sb.rpc('speeltijd_dagsoort_zet', { p_datum: d, p_soort: f.soort.value, p_users: ids });
+      if (error) { m.textContent = error.message; return; }
+    }
+    laadSpeeltijd();
+  });
+  for (const b of f.querySelectorAll('[data-weg]')) b.addEventListener('click', async () => {
+    m.textContent = 'Bezig…';
+    const { error } = await sb.rpc('speeltijd_dagsoort_zet', { p_datum: b.dataset.weg, p_soort: null, p_users: b.dataset.ids.split(',') });
+    if (error) { m.textContent = error.message; return; }
+    laadSpeeltijd();
+  });
 }
 
 // ---------- Filmpjes (goedgekeurde YouTube-kanalen en -video's) ----------
