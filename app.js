@@ -1,4 +1,4 @@
-import { sb, APPS, mijnToegang, SUPABASE_URL, SUPABASE_KEY } from './sessie.js';
+import { sb, APPS, mijnToegang, SUPABASE_URL, SUPABASE_KEY, uitloggen, kijkMeeAls, meekijkInfo } from './sessie.js';
 import { speeltijd, reken } from './speeltijd.js';
 import { laadKlusjes } from './klusjes/beheer.js';
 import { icoon } from './iconen.js';
@@ -135,9 +135,16 @@ async function laadBeheer(mijnId) {
       <div class="rij">
         ${APPS.map(a => `<label class="vink"><input type="checkbox" name="app" value="${a.id}" ${p.apps.includes(a.id) ? 'checked' : ''}> ${a.icoon} ${a.naam}</label>`).join('')}
         <button type="submit">Opslaan</button><span class="opgeslagen"></span>
+        ${p.rol === 'kind' && p.user_id !== mijnId ? `<button type="button" class="meekijk" title="Zie de beginpagina en apps precies zoals ${esc(p.naam || 'dit kind')} ze ziet">👀 Meekijken als ${esc(p.naam || 'dit kind')}</button>` : ''}
       </div>
     </form>`).join('');
   for (const f of document.querySelectorAll('#mensen .persoon')) {
+    f.querySelector('.meekijk')?.addEventListener('click', async e => {
+      const m = f.querySelector('.opgeslagen');
+      e.target.disabled = true; m.textContent = 'Bezig…';
+      try { await kijkMeeAls(f.dataset.id); }
+      catch (err) { m.textContent = err.message; e.target.disabled = false; }
+    });
     f.addEventListener('submit', async e => {
       e.preventDefault();
       const m = f.querySelector('.opgeslagen'); m.textContent = 'Bezig…';
@@ -173,7 +180,10 @@ $('#nieuwForm').addEventListener('submit', async e => {
   herstel = false; $('#nieuwForm').hidden = true; $('#inlogForm').hidden = false; $('#inlogMelding').textContent = '';
   laad();
 });
-$('#uit').addEventListener('click', async () => { await sb.auth.signOut(); location.replace(location.pathname); });
+$('#uit').addEventListener('click', async () => {
+  if (meekijkInfo()) return uitloggen(); // tijdens meekijken: terug naar je eigen account
+  await sb.auth.signOut(); location.replace(location.pathname);
+});
 
 sb.auth.onAuthStateChange(event => {
   if (event === 'PASSWORD_RECOVERY') {

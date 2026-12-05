@@ -47,6 +47,12 @@ De pagina blijft onzichtbaar tot de inlog en het recht gecontroleerd zijn. Zonde
 - Ouders stellen per kind in Beheer in: standaard minuten per dag, alleen vandaag een andere speeltijd (morgen weer standaard), elke X goed = Y minuten, maximum extra per dag, en +/- minuten voor vandaag. Ouders zelf hebben geen limiet.
 - `speeltijd.js` doet het rekenwerk op de tablet en werkt ook offline; de verschillen gaan later in één pakketje naar Supabase (`speeltijd_sync`). Database: `supabase/speeltijd.sql`, plus `supabase/boek_min.sql` (minuten voor een vol stickerboek per kind, in Beheer in stapjes van 5).
 
+## Meekijken als een kind (troubleshooting)
+- In Beheer onder "Wie mag waarbij?" staat bij elk kind **👀 Meekijken als …**. Je ziet dan de beginpagina, Games, Leren, Klusjes enz. precies zoals dat kind ze ziet.
+- Hoe: de Edge Function `meekijken` (verify_jwt uit, controleert zelf dat je ouder bent en dat het doel een kind is) maakt een eenmalige inlogsleutel voor het kind; `sessie.js` (`kijkMeeAls`) wisselt die in voor een sessie van het kind en zet je eigen sessie apart in cookie `vdk-meekijk`. Er gaat geen mail uit en het wachtwoord van het kind blijft onbekend. Elke keer meekijken staat in de logs van de functie.
+- Zolang je meekijkt staat onderin elke pagina die `sessie.js` laadt een balk "Je kijkt mee als Sven · Terug naar Frans" (`stopMeekijken`). Uitloggen tijdens meekijken brengt je ook terug, en logt het kind nooit uit op zijn eigen tablet.
+- Wat je doet tijdens meekijken telt echt voor het kind (speeltijd, klusjes, highscores).
+
 ## Account aanmaken
 In Beheer onder de knop "Wie mag waarbij?", bij "Nieuw account". Dat loopt via de Edge Function `account-aanmaken` (`supabase/functions/`), die controleert of je ouder bent.
 
