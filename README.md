@@ -14,7 +14,7 @@ Centrale inlog voor het gezin en de keuze naar **Gezin**, **Games** en **Leren**
 ## Versienummer
 Naast het nummer staat de knop **Zoek naar updates**; `updates.js` herlaadt ook vanzelf één keer als de server een hoger nummer heeft (bij openen en bij terugkomen in het tabblad). Gezin, Games, Filmpjes en Uitjeskaart gebruiken hetzelfde bestand via `../updates.js`.
 Onderaan staat "Familie · versie N" (`index.html`). Hoog N met 1 op bij elke push. `sw.js` (zonder cache) zorgt dat een nieuwe versie meteen doorkomt; de paden /gezin/, /games/ en /leren/ slaat hij over, die hebben een eigen service worker. Gezin, Games, Leren en Filmpjes tonen hun eigen nummer op hun beginscherm (Filmpjes: `filmpjes/index.html`, ophogen bij elke wijziging aan Filmpjes).
-Op de tegels van de beginpagina staat per onderdeel het nummer dat live staat ("Gezin · versie 96"). Dat komt uit `versies.json`, die de workflow *Site samenstellen* bij elke publicatie maakt uit de vier repo's; een nieuw onderdeel = daar een regel bij en een `id` in `APPS`.
+Onderaan de beginpagina staat per onderdeel het nummer dat live staat ("Versies: Gezin 96 · Games 40 …"). Dat komt uit `versies.json`, die de workflow *Site samenstellen* bij elke publicatie maakt uit de vier repo's; een nieuw onderdeel = daar een regel bij en een `id` in `APPS`, plus een kleur in `stijl.css` (`.tegel[data-app=…]`) en een lijnicoontje in `iconen.js` (anders valt de tegel terug op de emoji).
 Herladen voor een update gaat via een adres met `?v=<nummer>` (wordt daarna weer uit de adresbalk gehaald), zodat de iPhone niet de oude pagina uit zijn eigen geheugen pakt. Lukt het dan nog niet, dan zegt de knop: sluit de app helemaal en open hem opnieuw.
 
 ## Een app laten meedoen
