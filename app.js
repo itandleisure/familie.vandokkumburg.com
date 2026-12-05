@@ -100,10 +100,24 @@ try { kiesTab(localStorage.getItem('beheer.tab') || 'speeltijd'); } catch { kies
 
 window.addEventListener('popstate', () => { if (!$('#beheerKnop').hidden) toonBeheer(location.hash === '#beheer'); });
 
+// Leerstof per kind: het scherm komt uit Leren zelf (/leren/js/leerstof-beheer.js), zodat de lijst
+// met spellen en niveaus maar op één plek staat.
+async function laadLeerstof() {
+  const el = $('#leerstof');
+  try {
+    const { toonLeerstof } = await import('/leren/js/leerstof-beheer.js');
+    await toonLeerstof(el, { client: sb });
+  } catch (e) {
+    console.warn(e);
+    el.innerHTML = '<p class="melding">Kon Leerstof niet laden. Open het anders in Leren via 👪 Leerstof per kind.</p>';
+  }
+}
+
 async function laadBeheer(mijnId) {
   laadSpeeltijd();
   laadFilmpjes();
   laadKlusjes();
+  laadLeerstof();
   zetNieuwAccount();
   const { data, error } = await sb.rpc('toegang_overzicht');
   if (error) { $('#mensen').innerHTML = `<p class="melding">${esc(error.message)}</p>`; return; }

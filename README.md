@@ -2,7 +2,7 @@
 
 Live op https://familie.vandokkumburg.com (GitHub Pages, branch `main`, root).
 
-Centrale inlog voor het gezin en de keuze naar **Gezin**, **Games** en **Leren**. Je ziet alleen de onderdelen waar je toegang toe hebt. Een ouder opent **Beheer** en kiest bovenaan een knop: 🎮 Speeltijd, 📺 Filmpjes, 🧹 Klusjes (met het aantal dat op goedkeuring wacht) of 👥 Wie mag waarbij? (naam, rol en apps per persoon, plus Nieuw account). De laatst gekozen knop wordt onthouden.
+Centrale inlog voor het gezin en de keuze naar **Gezin**, **Games** en **Leren**. Je ziet alleen de onderdelen waar je toegang toe hebt. Een ouder opent **Beheer** en kiest bovenaan een knop: 🎮 Speeltijd, 📺 Filmpjes, 🧹 Klusjes (met het aantal dat op goedkeuring wacht), 📚 Leerstof (per kind en per vak Beginner of Gevorderd in Leren, welke spellen en vanaf welk niveau; het scherm zelf komt uit Leren: `/leren/js/leerstof-beheer.js`) of 👥 Wie mag waarbij? (naam, rol en apps per persoon, plus Nieuw account). De laatst gekozen knop wordt onthouden.
 
 ## Hoe het werkt
 - Supabase-project `gezinfamilievandokkumburg` (dezelfde gebruikers als de gezinsapp).
