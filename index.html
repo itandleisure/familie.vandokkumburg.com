@@ -47,6 +47,7 @@
         <button type="button" role="tab" data-tab="speeltijd">🎮 Speeltijd</button>
         <button type="button" role="tab" data-tab="filmpjes">📺 Filmpjes</button>
         <button type="button" role="tab" data-tab="klusjes">🧹 Klusjes <span id="klusjesTeller" class="teller" hidden></span></button>
+        <button type="button" role="tab" data-tab="leerstof">📚 Leerstof</button>
         <button type="button" role="tab" data-tab="mensen">👥 Wie mag waarbij?</button>
       </nav>
 
@@ -78,6 +79,12 @@
       <button type="button" id="klusErbij" class="klein">➕ Nieuwe klus</button>
       </div>
 
+      <div class="tabblad" data-tab="leerstof" role="tabpanel" hidden>
+      <h2>📚 Leerstof per kind</h2>
+      <p class="zacht">Wat elk kind in Leren te zien krijgt: per vak Beginner of Gevorderd, welke spellen, en vanaf welk niveau.</p>
+      <div id="leerstof"></div>
+      </div>
+
       <div class="tabblad" data-tab="mensen" role="tabpanel" hidden>
       <h2>👥 Wie mag waarbij?</h2>
       <p class="zacht">Roepnaam is de naam die Games en Leren gebruiken (de voornaam). Vink per persoon aan welke onderdelen die mag openen. Een onderdeel zonder vinkje ziet die persoon ook niet op de beginpagina.</p>
@@ -100,7 +107,7 @@
     </div>
   </section>
 </main>
-<p class="versie zacht">Familie · <span id="versieNr">versie 33</span> · <button type="button" id="updates" class="link">Zoek naar updates</button></p>
+<p class="versie zacht">Familie · <span id="versieNr">versie 34</span> · <button type="button" id="updates" class="link">Zoek naar updates</button></p>
 <script type="module" src="app.js"></script>
 </body>
 </html>
