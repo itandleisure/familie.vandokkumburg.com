@@ -949,3 +949,12 @@ dialog{overflow-x:hidden;overscroll-behavior:contain}
 .versie{text-align:center;font-size:.8rem;opacity:.55;margin:1.2rem 0 .5rem}
 
 .versie button{background:none;border:0;color:inherit;text-decoration:underline;font:inherit;padding:0;min-height:0;cursor:pointer}
+
+/* Vaste opbouw: kop, (seintje), scrollvak en tabbalk onder elkaar, zonder position:fixed.
+   iOS 26 zet vaste balken na een keuzelijst of het toetsenbord soms halverwege het scherm;
+   nu scrolt alleen het middenstuk (#scroll) en zit de tabbalk altijd tegen de onderkant. */
+html,body{height:100%;overflow:hidden}
+#app:not([hidden]){display:flex;flex-direction:column;height:100%;height:100dvh}
+#app>.top,#app>.nudge,#app>.tabs{flex:none;position:relative;top:auto}
+.scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
+.scroll>main{padding-bottom:24px}

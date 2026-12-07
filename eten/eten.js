@@ -8,6 +8,8 @@ import { mountMenu, cleanPlan, freshPlan, menuShopping, cleanDishes } from './me
 import { mountRecepten, byId as recipeById, recipeShopping } from './recepten.js';
 import { mountKettlebell } from './kettlebell.js';
 import { mountGezond, nudge, iso } from './gezond.js';
+// Naar boven: alleen het middenstuk (#scroll) scrolt, zie styles.css onderaan.
+const toTop = () => (document.getElementById('scroll') || window).scrollTo(0, 0);
 
 // ---------- Helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -69,7 +71,7 @@ function route() {
   for (const k in VIEWS) $('#view-' + k).hidden = k !== v;
   document.querySelectorAll('.tabs a').forEach(a => { if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   $('#viewTitle').textContent = VIEWS[v];
-  render(v); showNudge(); window.scrollTo(0, 0);
+  render(v); showNudge(); toTop();
 }
 window.addEventListener('hashchange', route);
 
@@ -354,3 +356,6 @@ import('../updates.js').then(m => m.updates({
   bron: 'index.html', patroon: /id="versieNr">versie (\d+)/, knop: document.getElementById('updates'), sleutel: 'eten',
 })).catch(() => {});
 
+
+// iOS: na een keuzelijst of het toetsenbord blijft de pagina soms een stukje verschoven. Zet hem terug.
+document.addEventListener('focusout', () => setTimeout(() => { if (window.scrollY) window.scrollTo(0, 0); }, 60));

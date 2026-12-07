@@ -20,6 +20,7 @@ Wegen, padel, bewegen en het weekoverzicht verstuurt de edge function `gezond-pu
 
 ## Werkafspraken
 - Alleen relatieve paden. Geen build-stap, gewone ES-modules.
+- **Opbouw scherm** (versie 3): kop, seintje, scrollvak `#scroll` (met `main`) en tabbalk staan onder elkaar in een flex-kolom van 100dvh; alleen `#scroll` scrolt. Geen `position:fixed` voor de tabbalk, want iOS 26 zette die na een keuzelijst halverwege het scherm. Naar boven scrollen dus met `toTop()`, niet `window.scrollTo`.
 - **Versienummer**: onderaan staat "Eten · versie N" (`index.html`, `#versieNr`). Hoog N op bij elke wijziging aan Eten; het nummer komt via `versies.json` op de tegel.
 - Opties in `menu.js` alleen achteraan toevoegen (opgeslagen plannen verwijzen naar de positie).
 - Nieuwe recepten: vega-variant (`VEGA`), regel voor de kinderen (`KIDS`) en Spaanse namen (`ES`).
