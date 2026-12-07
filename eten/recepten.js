@@ -4,6 +4,8 @@
 // zodat "Zet op het menu" de calorieën van Frans meteen goed telt.
 // Foto's: Pexels (gratis te gebruiken, ook zonder naamsvermelding: https://www.pexels.com/license/). foto = het Pexels-fotonummer.
 import { SLOTS, DAYS, REC } from './menu.js';
+// Naar boven: alleen het middenstuk (#scroll) scrolt, zie styles.css onderaan.
+const toTop = () => (document.getElementById('scroll') || window).scrollTo(0, 0);
 
 const G = 'Groente', V = 'Vlees, vis & eieren', Z = 'Zuivel', B = 'Brood, granen & aardappelen', BA = 'Basis', O = 'Overig';
 // Ingrediënt: [naam, hoeveelheid, afdeling, heb-je-meestal-al?]
@@ -935,8 +937,8 @@ export function mountRecepten(root, { getPlan, setPlan, getDishes, setDishes, ad
     const pd = e.target.closest('[data-pickday]');
     if (pd) { const y = byId(pick); if (y) { putOnDay(y, todayIdx()); render(); } return; }
     const op = e.target.closest('[data-open]');
-    if (op) { open = op.dataset.open; render(); window.scrollTo(0, 0); return; }
-    if (e.target.closest('[data-back]')) { open = null; render(); window.scrollTo(0, 0); return; }
+    if (op) { open = op.dataset.open; render(); toTop(); return; }
+    if (e.target.closest('[data-back]')) { open = null; render(); toTop(); return; }
     const x = open && byId(open); if (!x) return;
     const pb = e.target.closest('[data-pers]');
     if (pb) { setPers(pb.dataset.pers, false); return; }

@@ -6,6 +6,8 @@
 
 import { SPORT, MIN_KINDS, streakHtml } from './gezond.js';
 import { padelPauze } from './padel.js';
+// Naar boven: alleen het middenstuk (#scroll) scrolt, zie styles.css onderaan.
+const toTop = () => (document.getElementById('scroll') || window).scrollTo(0, 0);
 
 // ---------- Poppetje ----------
 // Zijaanzicht, kijkt naar rechts. Hoeken in graden.
@@ -424,14 +426,14 @@ export function mountKettlebell(ctx) {
     if (t.dataset.light != null) { st.light = Number(t.dataset.light); saveLS(st); render(); ctx.toast(st.light ? `Halo en press met ${st.light} kg` : 'Alles met 20 kg'); return; }
     if (t.dataset.stage) { st.stage = Number(t.dataset.stage); st.since = ctx.today(); saveLS(st); render(); ctx.toast(`Opbouw: ${STAGES[st.stage].n}`); return; }
     const a = t.dataset.act, r = runState;
-    if (a === 'start') { start(); window.scrollTo(0, 0); }
-    else if (a === 'back') { finished = null; render(); window.scrollTo(0, 0); }
-    else if (a === 'stop') { stop(); window.scrollTo(0, 0); }
+    if (a === 'start') { start(); toTop(); }
+    else if (a === 'back') { finished = null; render(); toTop(); }
+    else if (a === 'stop') { stop(); toTop(); }
     else if (!r) return;
-    else if (a === 'setdone') { unlockAudio(); rest(r.list[r.i].rest); window.scrollTo(0, 0); }
+    else if (a === 'setdone') { unlockAudio(); rest(r.list[r.i].rest); toTop(); }
     else if (a === 'hold') { unlockAudio(); r.phase = 'hold'; r.end = Date.now() + r.list[r.i].secs * 1000; r.pausedLeft = null; renderRun(); loop(); }
-    else if (a === 'holddone') { rest(r.list[r.i].rest); window.scrollTo(0, 0); }
-    else if (a === 'skip') { begin(r.i + 1); window.scrollTo(0, 0); }
+    else if (a === 'holddone') { rest(r.list[r.i].rest); toTop(); }
+    else if (a === 'skip') { begin(r.i + 1); toTop(); }
     else if (a === 'pause') {
       if (r.pausedLeft != null) { r.end = Date.now() + r.pausedLeft * 1000; r.pausedLeft = null; } else r.pausedLeft = Math.max(0, Math.ceil((r.end - Date.now()) / 1000));
       renderRun();
