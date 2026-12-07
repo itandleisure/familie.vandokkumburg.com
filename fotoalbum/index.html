@@ -37,6 +37,7 @@
     <span id="teller"></span>
     <span class="rechts">
       <button id="delen" class="rond" aria-label="Delen" title="Delen">📤</button>
+      <button id="fotoInfo" class="rond" aria-label="Naam en datum" title="Naam en datum" hidden>✏️</button>
       <button id="omslag" class="rond" aria-label="Als omslagfoto" title="Als omslagfoto van het album" hidden>☆</button>
       <button id="fotoWeg" class="rond" aria-label="Verwijderen" title="Verwijderen" hidden>🗑</button>
     </span>
@@ -46,6 +47,12 @@
   <button id="volgende" class="pijl rechts" aria-label="Volgende">›</button>
   <p id="datum" class="datum"></p>
   <p id="kijkMelding" class="kijkmelding" hidden></p>
+  <form id="infoVak" class="infovak" hidden>
+    <label>Naam van de foto <input id="infoNaam" maxlength="120" placeholder="Bijv. Eerste schooldag" autocomplete="off"></label>
+    <label>Maand <input id="infoMaand" type="month" required></label>
+    <small>De precieze dag maakt niet uit: de foto komt bij die maand te staan.</small>
+    <div class="knoppen"><button type="button" id="infoTerug" class="licht">Annuleer</button><button id="infoOpslaan">Opslaan</button></div>
+  </form>
 </div>
 <script type="module" src="fotoalbum.js"></script>
 </body>

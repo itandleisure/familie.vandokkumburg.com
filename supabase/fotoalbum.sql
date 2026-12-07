@@ -43,6 +43,8 @@ create table if not exists fotoalbum.fotos (
 create index if not exists fotos_album_idx on fotoalbum.fotos(album_id, genomen);
 -- Omslagfoto die een ouder zelf kiest (leeg = de nieuwste foto)
 alter table fotoalbum.albums add column if not exists omslag uuid references fotoalbum.fotos(id) on delete set null;
+-- Naam of onderschrift per foto (optioneel), bijv. "Eerste schooldag"
+alter table fotoalbum.fotos add column if not exists naam text check (char_length(naam) <= 120);
 
 alter table fotoalbum.albums enable row level security;
 alter table fotoalbum.fotos enable row level security;
@@ -80,6 +82,8 @@ begin
       'aantal', (select count(*) from fotoalbum.fotos f where f.album_id = a.id),
       'omslag', coalesce(a.omslag, (select f.id from fotoalbum.fotos f where f.album_id = a.id order by f.genomen desc nulls last, f.gemaakt desc limit 1)),
       'omslag_gekozen', a.omslag is not null,
+      'van', (select min(coalesce(f.genomen, f.gemaakt)) from fotoalbum.fotos f where f.album_id = a.id),
+      'tot', (select max(coalesce(f.genomen, f.gemaakt)) from fotoalbum.fotos f where f.album_id = a.id),
       'laatst', greatest(a.gemaakt, (select max(f.gemaakt) from fotoalbum.fotos f where f.album_id = a.id))
     ) order by greatest(a.gemaakt, (select max(f.gemaakt) from fotoalbum.fotos f where f.album_id = a.id)) desc)
     from fotoalbum.albums a), '[]'::jsonb);
@@ -90,7 +94,7 @@ create or replace function public.fotoalbum_fotos(p_album uuid) returns jsonb
 language plpgsql stable security definer set search_path='' as $$
 begin
   if not public.mag_app('fotoalbum') then raise exception 'Je hebt geen toegang tot het fotoalbum' using errcode = '42501'; end if;
-  return coalesce((select jsonb_agg(jsonb_build_object('id', f.id, 'breed', f.breed, 'hoog', f.hoog, 'genomen', coalesce(f.genomen, f.gemaakt))
+  return coalesce((select jsonb_agg(jsonb_build_object('id', f.id, 'breed', f.breed, 'hoog', f.hoog, 'genomen', coalesce(f.genomen, f.gemaakt), 'naam', f.naam)
     order by coalesce(f.genomen, f.gemaakt), f.gemaakt) from fotoalbum.fotos f where f.album_id = p_album), '[]'::jsonb);
 end $$;
 
@@ -132,6 +136,16 @@ begin
     values (p_id, p_album, p_breed, p_hoog, case when p_genomen between '1990-01-01' and now() + interval '1 day' then p_genomen end, (select auth.uid()));
 end $$;
 
+-- Naam en datum van een foto aanpassen (datum hoeft niet precies: de app zet hem op de gekozen maand)
+create or replace function public.fotoalbum_foto_info(p_id uuid, p_naam text, p_genomen timestamptz) returns void
+language plpgsql security definer set search_path='' as $$
+begin
+  if not public.fotoalbum_beheer() then raise exception 'Alleen een ouder mag foto''s aanpassen' using errcode = '42501'; end if;
+  update fotoalbum.fotos set naam = nullif(left(trim(coalesce(p_naam, '')), 120), ''),
+    genomen = case when p_genomen between '1900-01-01' and now() + interval '1 day' then p_genomen else genomen end
+  where id = p_id;
+end $$;
+
 -- Verwijderen: de app haalt daarna zelf de bestanden uit de opslag
 create or replace function public.fotoalbum_foto_weg(p_id uuid) returns void
 language plpgsql security definer set search_path='' as $$
@@ -153,7 +167,7 @@ end $$;
 
 revoke all on function public.fotoalbum_beheer(), public.fotoalbum_albums(), public.fotoalbum_fotos(uuid), public.fotoalbum_album_maak(text),
   public.fotoalbum_album_naam(uuid, text), public.fotoalbum_omslag(uuid, uuid), public.fotoalbum_foto_erbij(uuid, uuid, int, int, timestamptz),
-  public.fotoalbum_foto_weg(uuid), public.fotoalbum_album_weg(uuid) from public, anon;
+  public.fotoalbum_foto_weg(uuid), public.fotoalbum_album_weg(uuid), public.fotoalbum_foto_info(uuid, text, timestamptz) from public, anon;
 grant execute on function public.fotoalbum_beheer(), public.fotoalbum_albums(), public.fotoalbum_fotos(uuid), public.fotoalbum_album_maak(text),
   public.fotoalbum_album_naam(uuid, text), public.fotoalbum_omslag(uuid, uuid), public.fotoalbum_foto_erbij(uuid, uuid, int, int, timestamptz),
-  public.fotoalbum_foto_weg(uuid), public.fotoalbum_album_weg(uuid) to authenticated;
+  public.fotoalbum_foto_weg(uuid), public.fotoalbum_album_weg(uuid), public.fotoalbum_foto_info(uuid, text, timestamptz) to authenticated;
