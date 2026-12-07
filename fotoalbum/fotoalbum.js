@@ -8,6 +8,16 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const BUCKET = 'fotoalbum';
 const GROOT = 2048, KLEIN = 400;
 const datumFmt = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
+const maandFmt = new Intl.DateTimeFormat('nl-NL', { month: 'long', year: 'numeric' });
+const kortFmt = new Intl.DateTimeFormat('nl-NL', { month: 'short', year: 'numeric' });
+const hoofd = t => t.charAt(0).toUpperCase() + t.slice(1);
+const maandSleutel = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+// Periode van een album: "dec 2026" of "nov 2026 – jan 2027"
+function periode(a) {
+  if (!a.van) return '';
+  const v = new Date(a.van), t = new Date(a.tot || a.van);
+  return maandSleutel(v) === maandSleutel(t) ? kortFmt.format(v) : `${kortFmt.format(v)} – ${kortFmt.format(t)}`;
+}
 
 await (window.vdkIk || new Promise(r => addEventListener('vdk-ingelogd', e => r(e.detail), { once: true })));
 const { data: beheer } = await sb.rpc('fotoalbum_beheer');
@@ -53,7 +63,7 @@ async function tekenAlbums() {
     const url = a.omslag ? omslagen[i++] : '';
     return `<button class="album" data-id="${a.id}">
       <span class="omslag" ${url ? `style="background-image:url('${esc(url)}')"` : ''}>${url ? '' : '🖼️'}</span>
-      <b>${esc(a.naam)}</b><small>${a.aantal} foto${a.aantal === 1 ? '' : "'s"}</small></button>`;
+      <b>${esc(a.naam)}</b><small>${a.aantal} foto${a.aantal === 1 ? '' : "'s"}${periode(a) ? ' · ' + esc(periode(a)) : ''}</small></button>`;
   }).join('');
   for (const b of $('#albums').querySelectorAll('.album')) b.addEventListener('click', () => kies(b.dataset.id));
 }
@@ -71,8 +81,26 @@ async function tekenAlbum() {
   fotos = data;
   $('#melding').hidden = fotos.length > 0;
   $('#melding').textContent = beheer ? 'Nog leeg. Tik op "Foto\'s toevoegen" en kies foto\'s van je telefoon.' : 'Dit album is nog leeg.';
+  await tekenRooster();
+}
+
+// Het rooster: per maand een kopje ("December 2026"), met de naam van de foto eronder als die er is
+async function tekenRooster() {
   const urls = await haalLinks(fotos.map(f => pad(album.id, f.id, true)));
-  $('#fotos').innerHTML = fotos.map((f, i) => `<button data-i="${i}"><img src="${esc(urls[i])}" alt="" loading="lazy">${album.omslag_gekozen && album.omslag === f.id ? '<span class="ster">⭐</span>' : ''}</button>`).join('');
+  let html = '', huidig = null, blok = false;
+  fotos.forEach((f, i) => {
+    const d = f.genomen ? new Date(f.genomen) : null;
+    const sleutel = d ? maandSleutel(d) : 'onbekend';
+    if (sleutel !== huidig) {
+      if (blok) html += '</div>';
+      const n = fotos.filter(g => (g.genomen ? maandSleutel(new Date(g.genomen)) : 'onbekend') === sleutel).length;
+      html += `<h2 class="maand">${d ? esc(hoofd(maandFmt.format(d))) : 'Zonder datum'} <small>${n} foto${n === 1 ? '' : "'s"}</small></h2><div class="rooster">`;
+      huidig = sleutel; blok = true;
+    }
+    html += `<button data-i="${i}"><img src="${esc(urls[i])}" alt="${esc(f.naam || '')}" loading="lazy">${album.omslag_gekozen && album.omslag === f.id ? '<span class="ster">⭐</span>' : ''}${f.naam ? `<span class="onderschrift">${esc(f.naam)}</span>` : ''}</button>`;
+  });
+  if (blok) html += '</div>';
+  $('#fotos').innerHTML = html;
   for (const b of $('#fotos').querySelectorAll('button')) b.addEventListener('click', () => open(+b.dataset.i));
 }
 
@@ -219,7 +247,7 @@ async function toon(i) {
   nu = (i + fotos.length) % fotos.length;
   const f = fotos[nu];
   $('#teller').textContent = `${nu + 1} / ${fotos.length}`;
-  $('#datum').textContent = f.genomen ? datumFmt.format(new Date(f.genomen)) : '';
+  $('#datum').innerHTML = (f.naam ? `<b>${esc(f.naam)}</b>` : '') + (f.genomen ? `<span>${esc(datumFmt.format(new Date(f.genomen)))}</span>` : '');
   const isOmslag = album.omslag_gekozen && album.omslag === f.id;
   $('#omslag').textContent = isOmslag ? '★' : '☆';
   $('#omslag').classList.toggle('aan', isOmslag);
@@ -238,6 +266,7 @@ function open(i) {
   $('#kijker').hidden = false;
   $('#fotoWeg').hidden = !beheer;
   $('#omslag').hidden = !beheer;
+  $('#fotoInfo').hidden = !beheer;
   document.body.style.overflow = 'hidden';
   history.pushState(null, '', location.hash + '&f');
   toon(i);
@@ -245,6 +274,7 @@ function open(i) {
 function sluitKijker(stil) {
   if ($('#kijker').hidden) return;
   $('#kijker').hidden = true;
+  $('#infoVak').hidden = true;
   $('#groot').removeAttribute('src');
   document.body.style.overflow = '';
   if (!stil && location.hash.endsWith('&f')) history.back();
@@ -253,7 +283,7 @@ $('#dicht').addEventListener('click', () => sluitKijker());
 $('#vorige').addEventListener('click', () => toon(nu - 1));
 $('#volgende').addEventListener('click', () => toon(nu + 1));
 addEventListener('keydown', e => {
-  if ($('#kijker').hidden) return;
+  if ($('#kijker').hidden || !$('#infoVak').hidden) return;
   if (e.key === 'ArrowLeft') toon(nu - 1);
   else if (e.key === 'ArrowRight') toon(nu + 1);
   else if (e.key === 'Escape') sluitKijker();
@@ -278,6 +308,43 @@ $('#fotoWeg').addEventListener('click', async () => {
   toon(nu);
   laadAlbums().then(() => { album = albums.find(a => a.id === album.id) || album; tekenAlbumStil(); });
 });
+// ---------- Naam en maand van een foto ----------
+$('#fotoInfo').addEventListener('click', () => {
+  const f = fotos[nu];
+  const d = f.genomen ? new Date(f.genomen) : new Date();
+  $('#infoNaam').value = f.naam || '';
+  $('#infoMaand').value = maandSleutel(d);
+  $('#infoVak').hidden = false;
+});
+$('#infoTerug').addEventListener('click', () => { $('#infoVak').hidden = true; });
+$('#infoVak').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = fotos[nu];
+  const naam = $('#infoNaam').value.trim();
+  const oud = f.genomen ? new Date(f.genomen) : null;
+  let genomen = oud;
+  const m = $('#infoMaand').value.match(/^(\d{4})-(\d\d)$/);
+  if (m && (!oud || maandSleutel(oud) !== m[0])) {
+    // andere maand gekozen: de dag doet er niet toe, we houden de dag als die bestaat (anders de laatste van de maand)
+    const laatste = new Date(+m[1], +m[2], 0).getDate();
+    genomen = new Date(+m[1], m[2] - 1, Math.min(oud ? oud.getDate() : 15, laatste), 12);
+    if (genomen > new Date()) genomen = new Date();
+  }
+  const knop = $('#infoOpslaan');
+  knop.disabled = true;
+  const { error } = await sb.rpc('fotoalbum_foto_info', { p_id: f.id, p_naam: naam, p_genomen: genomen ? genomen.toISOString() : null });
+  knop.disabled = false;
+  if (error) { meld(error.message); return; }
+  f.naam = naam || null;
+  if (genomen) f.genomen = genomen.toISOString();
+  fotos.sort((a, b) => new Date(a.genomen || 0) - new Date(b.genomen || 0));
+  $('#infoVak').hidden = true;
+  toon(fotos.indexOf(f));
+  tekenRooster();
+  laadAlbums().then(() => { album = albums.find(a => a.id === album.id) || album; }).catch(() => {});
+  meld('Opgeslagen ✓');
+});
+
 // ---------- Omslagfoto kiezen ----------
 $('#omslag').addEventListener('click', async () => {
   const f = fotos[nu];
@@ -336,9 +403,7 @@ $('#delen').addEventListener('click', async () => {
 
 // Het rooster achter de kijker bijwerken zonder te knipperen
 async function tekenAlbumStil() {
-  const urls = await haalLinks(fotos.map(f => pad(album.id, f.id, true)));
-  $('#fotos').innerHTML = fotos.map((f, i) => `<button data-i="${i}"><img src="${esc(urls[i])}" alt="" loading="lazy">${album.omslag_gekozen && album.omslag === f.id ? '<span class="ster">⭐</span>' : ''}</button>`).join('');
-  for (const b of $('#fotos').querySelectorAll('button')) b.addEventListener('click', () => open(+b.dataset.i));
+  await tekenRooster();
 }
 
 try { await laadAlbums(); } catch (e) {
