@@ -163,3 +163,4 @@ button.licht{background:var(--zand);color:var(--tekst)}
 .kindtijd input[type=date]{font:inherit;padding:7px 8px;border-radius:10px;border:1px solid #d6d3cf}
 .vrijlijst{margin:0;padding-left:1.1rem;display:grid;gap:6px}
 @media (max-width:520px){.kindtijd table.rooster th,.kindtijd table.rooster td{white-space:normal}}
+a.knopgroot{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 20px;border-radius:12px;background:var(--blauw);color:#fff;font-weight:700;text-decoration:none}
