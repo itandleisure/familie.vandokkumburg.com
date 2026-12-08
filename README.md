@@ -69,8 +69,9 @@ In Beheer onder de knop "Wie mag waarbij?", bij "Nieuw account". Dat loopt via d
 ## Fotoalbum (privé foto's)
 - Tegel **Fotoalbum** (`/fotoalbum/`). Je ziet hem pas als een ouder bij "Wie mag waarbij?" het vinkje Fotoalbum aanzet (standaard uit, ook bij nieuwe accounts).
 - Iedereen met het vinkje kan kijken. Ouders (met het vinkje) maken albums, geven ze een andere naam, uploaden en verwijderen.
-- Uploaden: in een album op **Foto's toevoegen** tikken; de iPhone opent de fotobibliotheek en je kiest er meerdere tegelijk. Op het toestel wordt elke foto verkleind (lange kant 2048 px, JPEG) met een voorbeeld van 400 px; de datum komt uit de foto zelf.
-- Opslag: privé bucket `fotoalbum` in Supabase (`<album>/<foto>.jpg` en `<foto>_klein.jpg`), bekijken via tijdelijke links van een uur. Een foto is ongeveer 0,5 MB.
+- Uploaden: in een album op **Media toevoegen** tikken; de iPhone opent de fotobibliotheek en je kiest foto's en video's, meerdere tegelijk. Op het toestel wordt elke foto verkleind (lange kant 2048 px, JPEG) met een voorbeeld van 400 px; de datum komt uit de foto zelf.
+- Video's: gaan ongewijzigd mee, max 50 MB per video (grens van het gratis Supabase-abonnement; bij een te grote video zegt de app dat je hem eerst inkort). Het eerste beeld wordt op het toestel het voorbeeld (`<video>.jpg` en `_klein.jpg`), in het rooster met ▶ en de duur. In de grote weergave speelt de video met de gewone knoppen. Kolommen `video` (mp4/mov/webm, leeg = foto) en `duur` in `fotoalbum.fotos`. Let op: het gratis abonnement heeft 1 GB opslag in totaal.
+- Opslag: privé bucket `fotoalbum` in Supabase (`<album>/<foto>.jpg` en `<foto>_klein.jpg`, bij een video ook `<foto>.mp4|mov|webm`), bekijken via tijdelijke links van een uur. Een foto is ongeveer 0,5 MB.
 - Omslagfoto: een ouder tikt in de grote foto op ☆ om die foto de omslag van het album te maken (nog eens tikken = weer automatisch de nieuwste).
 - Delen: 📤 in de grote foto opent het deelvenster van de telefoon (WhatsApp, Berichten, Mail, Bewaar afbeelding). Op een computer zonder deelvenster wordt de foto gedownload.
 - Database: `supabase/fotoalbum.sql` (schema `fotoalbum`, functies `fotoalbum_*`).
