@@ -258,7 +258,7 @@ export function mountKettlebell(ctx) {
     return `<div class="card kb-move">
       <h2 class="kb-title kb-movet">Vandaag bewogen</h2>
       <p class="mut kb-x">Tik aan wat je gedaan hebt. Dit is dezelfde lijst als op Gezond.</p>
-      <div class="gz-sport">${SPORT.map(s => `<button class="gz-sp${mine.includes(s.k) ? ' on' : ''}" data-sp="${s.k}" aria-pressed="${mine.includes(s.k)}">
+      <div class="gz-sport">${SPORT.map(s => `<button class="gz-sp${s.k === 'niets' ? ' gz-niets' : ''}${mine.includes(s.k) ? ' on' : ''}" data-sp="${s.k}" aria-pressed="${mine.includes(s.k)}">
         <svg viewBox="0 0 24 24">${s.i}</svg><b>${esc(s.n)}</b><small>${esc(s.x)}</small><span class="gz-ok">✓</span></button>`).join('')}</div>
       ${minRows}
       ${streakHtml(sport, today)}

@@ -291,6 +291,11 @@ dialog h2{margin:0 0 14px;font-size:22px}
 .gz-sp.on{border-color:var(--ok);background:var(--okbg)}
 .gz-sp.on svg{color:var(--ok)}
 .gz-sp.on .gz-ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.gz-sp.gz-niets{grid-column:1/-1;min-height:64px;border-style:dashed}
+.gz-sp.gz-niets svg{color:var(--mut)}
+.gz-sp.gz-niets.on{border-style:solid;border-color:var(--mut);background:var(--bg)}
+.gz-sp.gz-niets.on svg{color:var(--mut)}
+.gz-sp.gz-niets.on .gz-ok{background:var(--mut);border-color:var(--mut)}
 .gz-weeksum{margin:12px 0 0;font-size:14px;color:var(--mut)}
 .gz-sum small{font-size:14px}
 .gz-sum .big{margin-top:4px}

@@ -16,6 +16,8 @@ De uitgebreide uitleg per onderdeel (porties, `DEFQ`, `DISHES`, `VEGA`, `KIDS`, 
 - Tabellen (dezelfde als voorheen in Gezin, de data is niet verhuisd): gedeeld `menu_plan`, `shopping_items`, `catalog_items`; alleen eigen gegevens `weight_log`, `sport_log`, `health_day`, `health_settings`. RLS: recht `gezin` óf `eten` (`supabase/eten.sql` in de root van deze repo).
 
 ## Pushmeldingen
+**Bewogen-knoppen** (`SPORT` in `gezond.js`, ook op Sporten): Padel, Kracht, Wandelen, Hardlopen en een brede knop **Niets extra** (alleen huis, tuin en keuken; `kind = 'niets'` in `sport_log`). Niets extra telt niet als bewogen (`bewogen()` filtert hem uit streak, dagstrip en weektelling), maar houdt het beweeg-duwtje en de pushmelding stil; hij sluit de andere knoppen uit (`toggleSport()` in `eten.js`). Fietsen is in december 2026 weggehaald, oude regels tellen nog mee.
+
 Wegen, padel, bewegen en het weekoverzicht verstuurt de edge function `gezond-push` (staat in de gezin-repo). Eten heeft **geen eigen service worker en geen eigen meldingenknop**: één abonnement per telefoon, anders komt alles dubbel. De knop staat in Gezin onderaan Overzicht; Gezond verwijst daarheen (`pushLink`). Een melding met url `/#gezond` opent Gezin, die oude links `#menu #gezond #boodschappen #recepten #sporten` doorstuurt naar `../eten/#…`.
 
 ## Werkafspraken

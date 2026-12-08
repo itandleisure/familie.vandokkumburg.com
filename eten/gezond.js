@@ -25,10 +25,16 @@ export const SPORT = [
   { k: 'kracht', n: 'Kracht', x: 'BODYPUMP of kettlebell', i: '<path d="M9 7a3 3 0 0 1 6 0"/><path d="M8 7h8l1.5 3A6 6 0 1 1 6.5 10z"/>' },
   { k: 'wandelen', n: 'Wandelen', x: 'in de bergen', i: '<path d="M3 20l6-10 4 6 2-3 6 7z"/><circle cx="16" cy="5" r="2"/>' },
   { k: 'hardlopen', n: 'Hardlopen', x: 'of strandwandeling', i: '<circle cx="14" cy="4.5" r="2"/><path d="M6 21l3.5-6 3 2.5V22M9.5 15l1.5-6 4 3h3M11 9l-4 1-1.5 3"/>' },
-  { k: 'fietsen', n: 'Fietsen', x: 'buiten of binnen', i: '<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-7h5l3 7M10 9l3 7h-7M14 6h2.5"/>' }
+  // Geen sport maar "niets extra": alleen huis, tuin en keuken. Telt niet als bewogen (geen streak, geen dag),
+  // maar het seintje "Heb je vandaag al bewogen?" blijft dan weg. Sluit de andere knoppen uit (eten.js toggleSport).
+  { k: 'niets', n: 'Niets extra', x: 'alleen huis, tuin en keuken', i: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>' }
 ];
+// Fietsen is van de knoppen af (december 2026); oude regels met kind 'fietsen' tellen gewoon nog mee.
+export const NIETS = 'niets';
+// Alleen echte beweging (zonder "niets extra")
+export const bewogen = sport => sport.filter(r => r.kind !== NIETS);
 // Bij deze sporten kun je optioneel de minuten kiezen
-export const MIN_KINDS = { wandelen: 'Hoe lang gewandeld?', hardlopen: 'Hoe lang gelopen?', fietsen: 'Hoe lang gefietst?' };
+export const MIN_KINDS = { wandelen: 'Hoe lang gewandeld?', hardlopen: 'Hoe lang gelopen?' };
 const SPORTN = Object.fromEntries(SPORT.map(s => [s.k, s.n]));
 
 // ---------- Berekeningen ----------
@@ -65,6 +71,7 @@ export function trend(rows, goal, days = 28) {
 // De lopende week telt mee zodra hij gehaald is; anders breekt hij de reeks (nog) niet.
 export const STREAK_DAGEN = 3;
 export function streak(sport, today) {
+  sport = bewogen(sport);
   const dagen = w => new Set(sport.filter(r => r.day >= w && r.day <= addDays(w, 6)).map(r => r.day)).size;
   const thisW = monday(today), nu = dagen(thisW);
   let n = nu >= STREAK_DAGEN ? 1 : 0, w = addDays(thisW, -7);
@@ -99,6 +106,7 @@ export function nudge({ weights, sport, settings }, now = new Date()) {
   const wogen = weights.some(r => r.day === today), mine = sport.filter(r => r.day === today).map(r => r.kind);
   if (!wogen && h >= 7 && h < 12) return { id: 'wegen', text: 'Goedemorgen! Even op de weegschaal? Het liefst nu, vóór het ontbijt.' };
   const pauze = padelPauze(today);
+  if (mine.includes(NIETS)) return null;
   if ((dow === 0 || dow === 2) && pauze && h >= 12 && !mine.includes('wandelen') && !mine.includes('padel')) return { id: 'wandel-padel', text: 'Vandaag geen padel maar wandelen. Al gelopen? Vink het even af.' };
   if ((dow === 0 || dow === 2) && !pauze && h >= 12 && !mine.includes('padel')) return { id: 'padel', text: '¿Qué tal el pádel? Gespeeld vandaag? Vink het even af.' };
   if (!mine.length && h >= 17) return { id: 'bewegen', text: 'Heb je vandaag al bewogen? Een wandeling in de bergen telt ook.' };
@@ -191,13 +199,13 @@ export function mountGezond(root, api) {
     const saved = byDay[day];
     const mon = monday(day);
     const strip = DAGEN.map((n, i) => {
-      const d = addDays(mon, i), cnt = sport.filter(r => r.day === d).length;
+      const d = addDays(mon, i), cnt = bewogen(sport).filter(r => r.day === d).length;
       return `<button class="gz-day${d === day ? ' sel' : ''}${d === today ? ' today' : ''}" data-day="${d}"${d > today ? ' disabled' : ''} aria-label="${dt(d).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' })}">
         <small>${n}</small><b>${dt(d).getDate()}</b><span>${byDay[d] != null ? '<i class="w"></i>' : ''}${'<i class="s"></i>'.repeat(Math.min(cnt, 3))}</span></button>`;
     }).join('');
     const mine = sport.filter(r => r.day === day).map(r => r.kind);
     const minsOf = k => { const r = sport.find(x => x.day === day && x.kind === k); return r && r.minutes ? Number(r.minutes) : null; };
-    // Wandelen, hardlopen en fietsen: optioneel hoe lang (snelle knoppen)
+    // Wandelen en hardlopen: optioneel hoe lang (snelle knoppen)
     const minRows = Object.entries(MIN_KINDS).filter(([k]) => mine.includes(k)).map(([k, q]) => {
       const cur = minsOf(k);
       return `<div class="gz-mins"><span>${q}</span><div class="sp-row">${[20, 30, 45, 60, 90].map(m => `<button class="chip" data-mins="${m}" data-kind="${k}" aria-pressed="${cur === m}">${m} min</button>`).join('')}<button class="chip" data-mins="?" data-kind="${k}" aria-pressed="${cur != null && ![20, 30, 45, 60, 90].includes(cur)}">${cur != null && ![20, 30, 45, 60, 90].includes(cur) ? cur + ' min' : 'Anders'}</button></div></div>`;
@@ -235,7 +243,7 @@ export function mountGezond(root, api) {
     }).join('')}</details>` : '';
 
     // Sport deze week
-    const weekSport = sport.filter(r => r.day >= mon && r.day <= addDays(mon, 6));
+    const weekSport = bewogen(sport).filter(r => r.day >= mon && r.day <= addDays(mon, 6));
     const actDays = new Set(weekSport.map(r => r.day)).size;
     const perKind = SPORT.map(s => [s.n, weekSport.filter(r => r.kind === s.k).length]).filter(x => x[1]);
     const weekMin = weekSport.reduce((t, r) => t + (Number(r.minutes) || 0), 0);
@@ -258,10 +266,10 @@ export function mountGezond(root, api) {
         </form>
         ${saved != null ? `<button class="btn link gz-del" type="button" id="gzDel">Gewicht van deze dag wissen</button>` : `<p class="gz-tip mut">Weeg je 's ochtends, na het plassen en vóór het ontbijt. Losse dagen schommelen, het weekgemiddelde telt.</p>`}
         <h3 class="gz-h3">Bewogen</h3>
-        <div class="gz-sport">${SPORT.map(s => `<button class="gz-sp${mine.includes(s.k) ? ' on' : ''}" data-sport="${s.k}" aria-pressed="${mine.includes(s.k)}">
+        <div class="gz-sport">${SPORT.map(s => `<button class="gz-sp${s.k === NIETS ? ' gz-niets' : ''}${mine.includes(s.k) ? ' on' : ''}" data-sport="${s.k}" aria-pressed="${mine.includes(s.k)}">
           <svg viewBox="0 0 24 24">${s.i}</svg><b>${s.n}</b><small>${s.x}</small><span class="gz-ok">✓</span></button>`).join('')}</div>
         ${minRows}
-        <p class="gz-weeksum">${actDays ? `Deze week ${actDays} ${actDays === 1 ? 'dag' : 'dagen'} bewogen${perKind.length ? ': ' + perKind.map(([n, c]) => `${n.toLowerCase()} ${c}×`).join(', ') : ''}.${weekMin ? ` Samen ${weekMin >= 60 ? Math.floor(weekMin / 60) + ' uur' + (weekMin % 60 ? ' en ' + (weekMin % 60) + ' min' : '') : weekMin + ' min'} wandelen, lopen en fietsen.` : ''}` : 'Deze week nog niets afgevinkt.'}</p>
+        <p class="gz-weeksum">${actDays ? `Deze week ${actDays} ${actDays === 1 ? 'dag' : 'dagen'} bewogen${perKind.length ? ': ' + perKind.map(([n, c]) => `${n.toLowerCase()} ${c}×`).join(', ') : ''}.${weekMin ? ` Samen ${weekMin >= 60 ? Math.floor(weekMin / 60) + ' uur' + (weekMin % 60 ? ' en ' + (weekMin % 60) + ' min' : '') : weekMin + ' min'} wandelen en lopen.` : ''}` : (weekSport.length < sport.filter(r => r.day >= mon && r.day <= addDays(mon, 6)).length ? 'Deze week alleen huis, tuin en keuken.' : 'Deze week nog niets afgevinkt.')}</p>
         ${streakHtml(sport, today)}
       </div>
       ${daysMissing ? '' : extrasHtml({ day, today, dow: (dt(day).getDay() + 6) % 7, info: (days || []).find(r => r.day === day), days, sport: mine, settings, minKg, startKg, goal, openTrain })}
