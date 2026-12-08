@@ -45,6 +45,10 @@ create index if not exists fotos_album_idx on fotoalbum.fotos(album_id, genomen)
 alter table fotoalbum.albums add column if not exists omslag uuid references fotoalbum.fotos(id) on delete set null;
 -- Naam of onderschrift per foto (optioneel), bijv. "Eerste schooldag"
 alter table fotoalbum.fotos add column if not exists naam text check (char_length(naam) <= 120);
+-- Video's: extensie van het videobestand (mp4, mov of webm; leeg = foto) en de duur in seconden.
+-- Bij een video staat naast <id>.mp4 ook <id>.jpg (eerste beeld) en <id>_klein.jpg in de bucket.
+alter table fotoalbum.fotos add column if not exists video text check (video in ('mp4', 'mov', 'webm'));
+alter table fotoalbum.fotos add column if not exists duur int check (duur between 0 and 86400);
 
 alter table fotoalbum.albums enable row level security;
 alter table fotoalbum.fotos enable row level security;
@@ -56,9 +60,9 @@ language sql stable security definer set search_path='' as $$
   select public.mag_app('fotoalbum') and toegang.is_ouder()
 $$;
 
--- 4. Privé opslag (niet openbaar), alleen JPEG, max 8 MB per bestand
+-- 4. Privé opslag (niet openbaar): JPEG en video, max 50 MB per bestand (het maximum van het gratis Supabase-abonnement)
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-  values ('fotoalbum', 'fotoalbum', false, 8388608, array['image/jpeg'])
+  values ('fotoalbum', 'fotoalbum', false, 52428800, array['image/jpeg', 'video/mp4', 'video/quicktime', 'video/webm'])
   on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists "fotoalbum: familie kijkt" on storage.objects;
@@ -80,6 +84,7 @@ begin
   return coalesce((select jsonb_agg(jsonb_build_object(
       'id', a.id, 'naam', a.naam, 'gemaakt', a.gemaakt,
       'aantal', (select count(*) from fotoalbum.fotos f where f.album_id = a.id),
+      'videos', (select count(*) from fotoalbum.fotos f where f.album_id = a.id and f.video is not null),
       'omslag', coalesce(a.omslag, (select f.id from fotoalbum.fotos f where f.album_id = a.id order by f.genomen desc nulls last, f.gemaakt desc limit 1)),
       'omslag_gekozen', a.omslag is not null,
       'van', (select min(coalesce(f.genomen, f.gemaakt)) from fotoalbum.fotos f where f.album_id = a.id),
@@ -94,7 +99,8 @@ create or replace function public.fotoalbum_fotos(p_album uuid) returns jsonb
 language plpgsql stable security definer set search_path='' as $$
 begin
   if not public.mag_app('fotoalbum') then raise exception 'Je hebt geen toegang tot het fotoalbum' using errcode = '42501'; end if;
-  return coalesce((select jsonb_agg(jsonb_build_object('id', f.id, 'breed', f.breed, 'hoog', f.hoog, 'genomen', coalesce(f.genomen, f.gemaakt), 'naam', f.naam)
+  return coalesce((select jsonb_agg(jsonb_build_object('id', f.id, 'breed', f.breed, 'hoog', f.hoog, 'genomen', coalesce(f.genomen, f.gemaakt), 'naam', f.naam,
+    'video', f.video, 'duur', f.duur)
     order by coalesce(f.genomen, f.gemaakt), f.gemaakt) from fotoalbum.fotos f where f.album_id = p_album), '[]'::jsonb);
 end $$;
 
@@ -127,13 +133,16 @@ begin
   update fotoalbum.albums set omslag = p_foto where id = p_album;
 end $$;
 
--- Na het uploaden van de bestanden: foto vastleggen in het album
-create or replace function public.fotoalbum_foto_erbij(p_album uuid, p_id uuid, p_breed int, p_hoog int, p_genomen timestamptz) returns void
+-- Na het uploaden van de bestanden: foto of video vastleggen in het album (p_video = extensie, leeg = foto)
+drop function if exists public.fotoalbum_foto_erbij(uuid, uuid, int, int, timestamptz);
+create or replace function public.fotoalbum_foto_erbij(p_album uuid, p_id uuid, p_breed int, p_hoog int, p_genomen timestamptz,
+  p_video text default null, p_duur int default null) returns void
 language plpgsql security definer set search_path='' as $$
 begin
   if not public.fotoalbum_beheer() then raise exception 'Alleen een ouder mag foto''s toevoegen' using errcode = '42501'; end if;
-  insert into fotoalbum.fotos(id, album_id, breed, hoog, genomen, door)
-    values (p_id, p_album, p_breed, p_hoog, case when p_genomen between '1990-01-01' and now() + interval '1 day' then p_genomen end, (select auth.uid()));
+  insert into fotoalbum.fotos(id, album_id, breed, hoog, genomen, door, video, duur)
+    values (p_id, p_album, p_breed, p_hoog, case when p_genomen between '1990-01-01' and now() + interval '1 day' then p_genomen end, (select auth.uid()),
+      nullif(p_video, ''), p_duur);
 end $$;
 
 -- Naam en datum van een foto aanpassen (datum hoeft niet precies: de app zet hem op de gekozen maand)
@@ -166,8 +175,8 @@ begin
 end $$;
 
 revoke all on function public.fotoalbum_beheer(), public.fotoalbum_albums(), public.fotoalbum_fotos(uuid), public.fotoalbum_album_maak(text),
-  public.fotoalbum_album_naam(uuid, text), public.fotoalbum_omslag(uuid, uuid), public.fotoalbum_foto_erbij(uuid, uuid, int, int, timestamptz),
+  public.fotoalbum_album_naam(uuid, text), public.fotoalbum_omslag(uuid, uuid), public.fotoalbum_foto_erbij(uuid, uuid, int, int, timestamptz, text, int),
   public.fotoalbum_foto_weg(uuid), public.fotoalbum_album_weg(uuid), public.fotoalbum_foto_info(uuid, text, timestamptz) from public, anon;
 grant execute on function public.fotoalbum_beheer(), public.fotoalbum_albums(), public.fotoalbum_fotos(uuid), public.fotoalbum_album_maak(text),
-  public.fotoalbum_album_naam(uuid, text), public.fotoalbum_omslag(uuid, uuid), public.fotoalbum_foto_erbij(uuid, uuid, int, int, timestamptz),
+  public.fotoalbum_album_naam(uuid, text), public.fotoalbum_omslag(uuid, uuid), public.fotoalbum_foto_erbij(uuid, uuid, int, int, timestamptz, text, int),
   public.fotoalbum_foto_weg(uuid), public.fotoalbum_album_weg(uuid), public.fotoalbum_foto_info(uuid, text, timestamptz) to authenticated;

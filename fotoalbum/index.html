@@ -21,7 +21,7 @@
 <main class="breed">
   <div id="balk" class="balk" hidden>
     <button id="nieuwAlbum" type="button">＋ Nieuw album</button>
-    <label id="toevoegen" class="knop" hidden>📷 Foto's toevoegen<input id="kiezer" class="verstopt" type="file" accept="image/*" multiple></label>
+    <label id="toevoegen" class="knop" hidden>📷 Media toevoegen<input id="kiezer" class="verstopt" type="file" accept="image/*,video/*" multiple></label>
     <button id="hernoem" type="button" class="licht" hidden>✏️ Naam</button>
     <button id="albumWeg" type="button" class="licht" hidden>🗑 Album verwijderen</button>
   </div>
@@ -42,13 +42,13 @@
       <button id="fotoWeg" class="rond" aria-label="Verwijderen" title="Verwijderen" hidden>🗑</button>
     </span>
   </div>
-  <div id="beeld" class="beeld"><img id="groot" alt=""></div>
+  <div id="beeld" class="beeld"><img id="groot" alt=""><video id="film" controls playsinline preload="metadata" hidden></video></div>
   <button id="vorige" class="pijl links" aria-label="Vorige">‹</button>
   <button id="volgende" class="pijl rechts" aria-label="Volgende">›</button>
   <p id="datum" class="datum"></p>
   <p id="kijkMelding" class="kijkmelding" hidden></p>
   <form id="infoVak" class="infovak" hidden>
-    <label>Naam van de foto <input id="infoNaam" maxlength="120" placeholder="Bijv. Eerste schooldag" autocomplete="off"></label>
+    <label>Naam <input id="infoNaam" maxlength="120" placeholder="Bijv. Eerste schooldag" autocomplete="off"></label>
     <label>Maand <input id="infoMaand" type="month" required></label>
     <small>De precieze dag maakt niet uit: de foto komt bij die maand te staan.</small>
     <div class="knoppen"><button type="button" id="infoTerug" class="licht">Annuleer</button><button id="infoOpslaan">Opslaan</button></div>

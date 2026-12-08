@@ -1,16 +1,29 @@
-// Fotoalbum: privé foto's van het gezin. Alleen zichtbaar met het vinkje Fotoalbum; ouders uploaden en verwijderen.
+// Fotoalbum: privé foto's en video's van het gezin. Alleen zichtbaar met het vinkje Fotoalbum; ouders uploaden en verwijderen.
 // Foto's worden op het toestel verkleind (lange kant 2048 px) met een klein voorbeeld (400 px) voordat ze naar
-// de privé bucket 'fotoalbum' in Supabase gaan. Bekijken gaat via tijdelijke links (signed URLs).
+// de privé bucket 'fotoalbum' in Supabase gaan. Een video gaat ongewijzigd mee (max 50 MB), met het eerste beeld
+// als .jpg en als klein voorbeeld. Bekijken gaat via tijdelijke links (signed URLs).
 import { sb } from '../sessie.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const BUCKET = 'fotoalbum';
 const GROOT = 2048, KLEIN = 400;
+const MAX_VIDEO = 50 * 1024 * 1024; // maximum per bestand van het gratis Supabase-abonnement
+const VIDEO_EXT = ['mp4', 'mov', 'webm'];
+const VIDEO_TYPE = { mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm' };
 const datumFmt = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
 const maandFmt = new Intl.DateTimeFormat('nl-NL', { month: 'long', year: 'numeric' });
 const kortFmt = new Intl.DateTimeFormat('nl-NL', { month: 'short', year: 'numeric' });
 const hoofd = t => t.charAt(0).toUpperCase() + t.slice(1);
+// "3 foto's", "1 video", "3 foto's · 1 video"
+function telling(lijst) {
+  const v = lijst.filter(f => f.video).length, f = lijst.length - v;
+  const delen = [];
+  if (f || !v) delen.push(`${f} foto${f === 1 ? '' : "'s"}`);
+  if (v) delen.push(`${v} video${v === 1 ? '' : "'s"}`);
+  return delen.join(' · ');
+}
+const duurTekst = s => s == null ? '' : `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 const maandSleutel = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 // Periode van een album: "dec 2026" of "nov 2026 – jan 2027"
 function periode(a) {
@@ -30,6 +43,10 @@ let bezig = false;     // aan het uploaden
 // ---------- Tijdelijke links naar de privé bestanden ----------
 const links = new Map(); // pad -> { url, tot }
 const pad = (albumId, fotoId, klein) => `${albumId}/${fotoId}${klein ? '_klein' : ''}.jpg`;
+const videoPad = (albumId, f) => `${albumId}/${f.id}.${f.video}`;
+// Alle bestanden van een foto of video (bij onbekend soort: alle mogelijke video-extensies, weghalen van iets dat niet bestaat is geen probleem)
+const allePaden = (albumId, id, video) => [pad(albumId, id, false), pad(albumId, id, true),
+  ...(video === undefined ? VIDEO_EXT : video ? [video] : []).map(e => `${albumId}/${id}.${e}`)];
 async function haalLinks(paden) {
   const nodig = paden.filter(p => !(links.get(p)?.tot > Date.now()));
   for (let i = 0; i < nodig.length; i += 100) {
@@ -63,7 +80,7 @@ async function tekenAlbums() {
     const url = a.omslag ? omslagen[i++] : '';
     return `<button class="album" data-id="${a.id}">
       <span class="omslag" ${url ? `style="background-image:url('${esc(url)}')"` : ''}>${url ? '' : '🖼️'}</span>
-      <b>${esc(a.naam)}</b><small>${a.aantal} foto${a.aantal === 1 ? '' : "'s"}${periode(a) ? ' · ' + esc(periode(a)) : ''}</small></button>`;
+      <b>${esc(a.naam)}</b><small>${esc(telling(Array.from({ length: a.aantal }, (_, j) => ({ video: j < (a.videos || 0) }))))}${periode(a) ? ' · ' + esc(periode(a)) : ''}</small></button>`;
   }).join('');
   for (const b of $('#albums').querySelectorAll('.album')) b.addEventListener('click', () => kies(b.dataset.id));
 }
@@ -80,7 +97,7 @@ async function tekenAlbum() {
   if (error) { $('#melding').hidden = false; $('#melding').textContent = error.message; return; }
   fotos = data;
   $('#melding').hidden = fotos.length > 0;
-  $('#melding').textContent = beheer ? 'Nog leeg. Tik op "Foto\'s toevoegen" en kies foto\'s van je telefoon.' : 'Dit album is nog leeg.';
+  $('#melding').textContent = beheer ? 'Nog leeg. Tik op "Media toevoegen" en kies foto\'s en video\'s van je telefoon.' : 'Dit album is nog leeg.';
   await tekenRooster();
 }
 
@@ -93,11 +110,11 @@ async function tekenRooster() {
     const sleutel = d ? maandSleutel(d) : 'onbekend';
     if (sleutel !== huidig) {
       if (blok) html += '</div>';
-      const n = fotos.filter(g => (g.genomen ? maandSleutel(new Date(g.genomen)) : 'onbekend') === sleutel).length;
-      html += `<h2 class="maand">${d ? esc(hoofd(maandFmt.format(d))) : 'Zonder datum'} <small>${n} foto${n === 1 ? '' : "'s"}</small></h2><div class="rooster">`;
+      const n = fotos.filter(g => (g.genomen ? maandSleutel(new Date(g.genomen)) : 'onbekend') === sleutel);
+      html += `<h2 class="maand">${d ? esc(hoofd(maandFmt.format(d))) : 'Zonder datum'} <small>${esc(telling(n))}</small></h2><div class="rooster">`;
       huidig = sleutel; blok = true;
     }
-    html += `<button data-i="${i}"><img src="${esc(urls[i])}" alt="${esc(f.naam || '')}" loading="lazy">${album.omslag_gekozen && album.omslag === f.id ? '<span class="ster">⭐</span>' : ''}${f.naam ? `<span class="onderschrift">${esc(f.naam)}</span>` : ''}</button>`;
+    html += `<button data-i="${i}"><img src="${esc(urls[i])}" alt="${esc(f.naam || '')}" loading="lazy">${f.video ? `<span class="speel">▶${f.duur != null ? ' ' + esc(duurTekst(f.duur)) : ''}</span>` : ''}${album.omslag_gekozen && album.omslag === f.id ? '<span class="ster">⭐</span>' : ''}${f.naam ? `<span class="onderschrift">${esc(f.naam)}</span>` : ''}</button>`;
   });
   if (blok) html += '</div>';
   $('#fotos').innerHTML = html;
@@ -144,11 +161,11 @@ $('#hernoem').addEventListener('click', async () => {
   $('#titel').textContent = album.naam;
 });
 $('#albumWeg').addEventListener('click', async () => {
-  if (!confirm(`Album "${album.naam}" met ${fotos.length} foto's verwijderen? Dit kan niet ongedaan worden.`)) return;
+  if (!confirm(`Album "${album.naam}" met ${telling(fotos)} verwijderen? Dit kan niet ongedaan worden.`)) return;
   const id = album.id;
   const { data: ids, error } = await sb.rpc('fotoalbum_album_weg', { p_album: id });
   if (error) { alert(error.message); return; }
-  await verwijderBestanden(ids.flatMap(f => [pad(id, f, false), pad(id, f, true)]));
+  await verwijderBestanden(ids.flatMap(f => allePaden(id, f)));
   await laadAlbums();
   kies(null);
 });
@@ -167,8 +184,9 @@ function laadBeeld(file) {
   });
 }
 function verklein(img, max, kwaliteit) {
-  const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
-  const w = Math.round(img.naturalWidth * s), h = Math.round(img.naturalHeight * s);
+  const bw = img.naturalWidth || img.videoWidth || img.width, bh = img.naturalHeight || img.videoHeight || img.height;
+  const s = Math.min(1, max / Math.max(bw, bh));
+  const w = Math.round(bw * s), h = Math.round(bh * s);
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
   const g = c.getContext('2d');
@@ -203,7 +221,71 @@ async function fotoDatum(file) {
   return null;
 }
 
+// ---------- Video's: eerste beeld als voorbeeld, het bestand zelf gaat ongewijzigd mee ----------
+const isVideo = file => /^video\//.test(file.type) || /\.(mp4|mov|m4v|webm)$/i.test(file.name);
+function videoExt(file) {
+  if (file.type === 'video/quicktime' || /\.mov$/i.test(file.name)) return 'mov';
+  if (file.type === 'video/webm' || /\.webm$/i.test(file.name)) return 'webm';
+  return 'mp4';
+}
+// Geeft { beeld (canvas), w, h, duur } of null als deze browser de video niet kan openen
+function videoBeeld(file) {
+  return new Promise(ok => {
+    const v = document.createElement('video');
+    const url = URL.createObjectURL(file);
+    let klaar = false;
+    const einde = r => { if (klaar) return; klaar = true; clearTimeout(t); v.removeAttribute('src'); v.load(); URL.revokeObjectURL(url); ok(r); };
+    const t = setTimeout(() => einde(null), 15000);
+    v.muted = true; v.playsInline = true; v.preload = 'auto';
+    v.onerror = () => einde(null);
+    v.onloadedmetadata = () => { v.currentTime = Math.min(0.5, (v.duration || 1) / 4); };
+    v.onseeked = () => {
+      try {
+        if (!v.videoWidth) return einde(null);
+        const c = document.createElement('canvas');
+        c.width = v.videoWidth; c.height = v.videoHeight;
+        c.getContext('2d').drawImage(v, 0, 0);
+        einde({ beeld: c, w: v.videoWidth, h: v.videoHeight, duur: isFinite(v.duration) ? Math.round(v.duration) : null });
+      } catch { einde(null); }
+    };
+    v.src = url;
+  });
+}
+// Neutraal voorbeeldplaatje als het eerste beeld niet te maken is
+function leegBeeld() {
+  const c = document.createElement('canvas');
+  c.width = 640; c.height = 360;
+  const g = c.getContext('2d');
+  g.fillStyle = '#1f4e79'; g.fillRect(0, 0, 640, 360);
+  g.fillStyle = '#fff'; g.font = '120px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('▶', 320, 190);
+  return { beeld: c, w: 640, h: 360, duur: null };
+}
+
+async function uploadVideo(file, albumId) {
+  if (file.size > MAX_VIDEO) throw new Error(`te groot (${Math.round(file.size / 1048576)} MB, max 50 MB). Kort de video in met Wijzig in de Foto's-app`);
+  const ext = videoExt(file);
+  const b = await videoBeeld(file) || leegBeeld();
+  const groot = await verklein(b.beeld, GROOT, 0.82);
+  const klein = await verklein(b.beeld, KLEIN, 0.75);
+  const id = crypto.randomUUID();
+  const paden = allePaden(albumId, id, ext);
+  const opslag = sb.storage.from(BUCKET);
+  try {
+    const v = await opslag.upload(`${albumId}/${id}.${ext}`, file, { contentType: VIDEO_TYPE[ext], cacheControl: '31536000' });
+    if (v.error) throw v.error;
+    const a = await opslag.upload(pad(albumId, id, false), groot.blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
+    if (a.error) throw a.error;
+    const k = await opslag.upload(pad(albumId, id, true), klein.blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
+    if (k.error) throw k.error;
+    const datum = file.lastModified ? new Date(file.lastModified).toISOString() : null;
+    const { error } = await sb.rpc('fotoalbum_foto_erbij', { p_album: albumId, p_id: id, p_breed: b.w, p_hoog: b.h, p_genomen: datum, p_video: ext, p_duur: b.duur });
+    if (error) throw error;
+  } catch (e) { await verwijderBestanden(paden); throw e; }
+}
+
 async function uploadEen(file, albumId) {
+  if (isVideo(file)) return uploadVideo(file, albumId);
   const datum = await fotoDatum(file) || (file.lastModified ? new Date(file.lastModified).toISOString() : null);
   const { img, klaar } = await laadBeeld(file);
   try {
@@ -234,7 +316,7 @@ $('#kiezer').addEventListener('change', async e => {
     catch (err) { mis.push(`${files[i].name}: ${err.message}`); }
   }
   bezig = false;
-  v.textContent = `${goed} foto${goed === 1 ? '' : "'s"} toegevoegd ✓` + (mis.length ? ` · ${mis.length} mislukt (${mis.join('; ')})` : '');
+  v.textContent = `${goed} ${goed === 1 ? 'bestand' : 'bestanden'} toegevoegd ✓` + (mis.length ? ` · ${mis.length} mislukt (${mis.join('; ')})` : '');
   setTimeout(() => { if (!bezig) v.hidden = true; }, mis.length ? 15000 : 5000);
   await laadAlbums();
   if (album?.id === albumId) { album = albums.find(a => a.id === albumId); await tekenAlbum(); }
@@ -251,8 +333,19 @@ async function toon(i) {
   const isOmslag = album.omslag_gekozen && album.omslag === f.id;
   $('#omslag').textContent = isOmslag ? '★' : '☆';
   $('#omslag').classList.toggle('aan', isOmslag);
+  const film = $('#film'), el = $('#groot');
+  if (f.video) {
+    const [groot, bestand] = await haalLinks([pad(album.id, f.id, false), videoPad(album.id, f)]);
+    if (fotos[nu] !== f) return;
+    el.hidden = true; el.removeAttribute('src');
+    film.hidden = false;
+    film.poster = groot;
+    if (film.dataset.id !== f.id) { film.dataset.id = f.id; film.src = bestand; }
+    return;
+  }
+  film.pause(); film.hidden = true; film.removeAttribute('src'); film.dataset.id = ''; film.load();
+  el.hidden = false;
   const [klein, groot] = await haalLinks([pad(album.id, f.id, true), pad(album.id, f.id, false)]);
-  const el = $('#groot');
   el.src = klein; // eerst het kleine plaatje, dan het scherpe
   const scherp = new Image();
   scherp.onload = () => { if (fotos[nu] === f) el.src = groot; };
@@ -276,6 +369,8 @@ function sluitKijker(stil) {
   $('#kijker').hidden = true;
   $('#infoVak').hidden = true;
   $('#groot').removeAttribute('src');
+  const film = $('#film');
+  film.pause(); film.removeAttribute('src'); film.dataset.id = ''; film.load();
   document.body.style.overflow = '';
   if (!stil && location.hash.endsWith('&f')) history.back();
 }
@@ -299,10 +394,10 @@ $('#beeld').addEventListener('touchend', e => {
 });
 $('#fotoWeg').addEventListener('click', async () => {
   const f = fotos[nu];
-  if (!confirm('Deze foto verwijderen?')) return;
+  if (!confirm(f.video ? 'Deze video verwijderen?' : 'Deze foto verwijderen?')) return;
   const { error } = await sb.rpc('fotoalbum_foto_weg', { p_id: f.id });
   if (error) { alert(error.message); return; }
-  await verwijderBestanden([pad(album.id, f.id, false), pad(album.id, f.id, true)]);
+  await verwijderBestanden(allePaden(album.id, f.id, f.video || null));
   fotos.splice(nu, 1);
   if (!fotos.length) { sluitKijker(); await laadAlbums(); album = albums.find(a => a.id === album.id); await tekenAlbum(); return; }
   toon(nu);
@@ -363,14 +458,17 @@ $('#omslag').addEventListener('click', async () => {
 // direct na de tik opent, zonder wachten.
 let deel = null; // { id, file }
 async function klaarzettenVoorDelen(f, url) {
-  if (deel?.id === f.id) return;
-  deel = { id: f.id, file: null };
+  if (deel?.id === f.id && (deel.file || deel.bezig)) return;
+  deel = { id: f.id, file: null, bezig: true };
+  const mijn = deel;
   try {
     const blob = await (await fetch(url)).blob();
     const d = f.genomen ? new Date(f.genomen) : new Date();
-    const naam = `foto-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.jpg`;
-    if (deel.id === f.id) deel.file = new File([blob], naam, { type: 'image/jpeg' });
+    const ext = f.video || 'jpg';
+    const naam = `${f.video ? 'video' : 'foto'}-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.${ext}`;
+    if (deel === mijn) deel.file = new File([blob], naam, { type: f.video ? VIDEO_TYPE[ext] : 'image/jpeg' });
   } catch {}
+  mijn.bezig = false;
 }
 function meld(tekst) {
   const m = $('#kijkMelding');
@@ -380,8 +478,9 @@ function meld(tekst) {
 $('#delen').addEventListener('click', async () => {
   const f = fotos[nu];
   if (deel?.id !== f.id || !deel.file) {
-    meld('Even geduld, de foto wordt nog geladen…');
-    const [groot] = await haalLinks([pad(album.id, f.id, false)]);
+    meld(f.video ? 'Even geduld, de video wordt opgehaald…' : 'Even geduld, de foto wordt nog geladen…');
+    const [groot] = await haalLinks([f.video ? videoPad(album.id, f) : pad(album.id, f.id, false)]);
+    if (deel?.id === f.id) deel.bezig = false;
     await klaarzettenVoorDelen(f, groot);
     if (!deel?.file) { meld('Delen lukt nu niet, probeer het nog eens'); return; }
     meld('Klaar, tik nog een keer op 📤');
@@ -398,7 +497,7 @@ $('#delen').addEventListener('click', async () => {
   a.href = URL.createObjectURL(file); a.download = file.name;
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-  meld('Foto gedownload');
+  meld(f.video ? 'Video gedownload' : 'Foto gedownload');
 });
 
 // Het rooster achter de kijker bijwerken zonder te knipperen
