@@ -1,4 +1,4 @@
-import { sb, APPS, mijnToegang, SUPABASE_URL, SUPABASE_KEY, uitloggen, kijkMeeAls, meekijkInfo } from './sessie.js';
+import { sb, APPS, mijnToegang, offlineToegang, SUPABASE_URL, SUPABASE_KEY, uitloggen, kijkMeeAls, meekijkInfo } from './sessie.js';
 import { speeltijd, reken } from './speeltijd.js';
 import { laadKlusjes } from './klusjes/beheer.js';
 import { icoon } from './iconen.js';
@@ -27,10 +27,14 @@ function toon(id) {
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 async function laad() {
-  const { data: { session } } = await sb.auth.getSession();
-  if (!session || herstel) { toon('inlog'); return; }
+  if (herstel) { toon('inlog'); return; }
   let ik;
-  try { ik = await mijnToegang(); } catch (e) { toon('start'); $('#hallo').textContent = 'Kon je toegang niet ophalen: ' + e.message; return; }
+  try { ik = await mijnToegang(); } catch (e) {
+    // Geen internet: start met de laatst bekende toegang op dit apparaat, zodat het icoon ook offline opent
+    ik = offlineToegang();
+    if (!ik) { toon('start'); $('#hallo').textContent = 'Kon je toegang niet ophalen: ' + e.message; return; }
+  }
+  if (!ik) { toon('inlog'); return; }
 
   const terug = veiligTerug();
   const geen = params.get('geen');
@@ -40,7 +44,7 @@ async function laad() {
   }
 
   toon('start');
-  $('#hallo').textContent = `Hoi ${ik.naam || ik.email}!`;
+  $('#hallo').textContent = `Hoi ${ik.naam || ik.email || ''}!` + (ik.offline ? ' (zonder internet)' : '');
   $('#hallo').title = ik.volledige_naam || '';
   const geenApp = APPS.find(a => a.id === geen);
   $('#geen').hidden = !geenApp;

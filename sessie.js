@@ -62,15 +62,40 @@ export const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { storage: cookieOpslag, storageKey: 'vdk-auth', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
 });
 
-// { naam, rol, apps: [...] } of null als je niet bent ingelogd
+// Zonder internet: hoogstens ca. 6 s wachten, dan een fout (supabase-js blijft offline anders tot 30 s proberen)
+const GEEN_NET = 'Geen internet';
+function metTijd(p, ms = 6000) {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return Promise.reject(new Error(GEEN_NET));
+  return Promise.race([p, new Promise((_, nee) => setTimeout(() => nee(new Error(GEEN_NET)), ms))]);
+}
+
+// { naam, rol, apps: [...] } of null als je niet bent ingelogd.
+// Gooit een fout als er geen internet is, zodat je kunt terugvallen op offlineToegang().
 export async function mijnToegang() {
-  const { data: { session } } = await sb.auth.getSession();
-  if (!session) return null;
-  const { data, error } = await sb.rpc('mijn_toegang');
+  const { data: { session }, error: sesFout } = await metTijd(sb.auth.getSession());
+  if (!session) {
+    // Verlopen token en geen verbinding om te verversen: dat is geen uitloggen
+    if (sesFout && opgeslagenId()) throw new Error(GEEN_NET);
+    return null;
+  }
+  const { data, error } = await metTijd(sb.rpc('mijn_toegang'));
   if (error) throw error;
   const ik = { ...(data || { naam: null, rol: null, apps: [] }), email: session.user.email, id: session.user.id };
-  try { localStorage.setItem('vdk-toegang', JSON.stringify({ id: ik.id, apps: ik.apps, naam: ik.naam, rol: ik.rol })); } catch {}
+  try { localStorage.setItem('vdk-toegang', JSON.stringify({ id: ik.id, apps: ik.apps, naam: ik.naam, rol: ik.rol, email: ik.email })); } catch {}
   return ik;
+}
+
+// Gebruikers-id uit de bewaarde sessiecookie, ook als het token verlopen is (dan kan supabase-js offline niets)
+function opgeslagenId() {
+  try { return JSON.parse(cookieOpslag.getItem('vdk-auth') || 'null')?.user?.id || null; } catch { return null; }
+}
+
+// Laatst bekende toegang op dit apparaat, voor als er geen internet is. null als je hier nooit bent ingelogd.
+export function offlineToegang() {
+  const id = opgeslagenId();
+  let oud = null;
+  try { oud = JSON.parse(localStorage.getItem('vdk-toegang') || 'null'); } catch {}
+  return id && oud && oud.id === id ? { ...oud, apps: oud.apps || [], offline: true } : null;
 }
 
 // Voor de apps: niet ingelogd of geen recht? Dan naar het portaal (en daarna terug).
@@ -79,9 +104,8 @@ export async function eisToegang(app) {
   let ik = null;
   try { ik = await mijnToegang(); }
   catch (e) {
-    const { data: { session } } = await sb.auth.getSession().catch(() => ({ data: {} }));
-    const oud = JSON.parse(localStorage.getItem('vdk-toegang') || 'null');
-    if (session && oud && oud.id === session.user.id && oud.apps.includes(app)) return { ...oud, email: session.user.email, offline: true };
+    const oud = offlineToegang();
+    if (oud && oud.apps.includes(app)) return oud;
   }
   if (ik && ik.apps.includes(app)) return ik;
   location.href = PORTAAL + '?terug=' + encodeURIComponent(location.href) + (ik ? '&geen=' + app : '');
