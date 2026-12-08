@@ -134,9 +134,15 @@ async function saveWeight(day, kg) {
 async function deleteWeight(day) {
   if (await run(sb.from('weight_log').delete().eq('owner', userId).eq('day', day), 'Gewicht gewist')) await load('weight_log');
 }
+// "Niets extra" (kind 'niets') en echte sporten sluiten elkaar uit: de ene aanzetten haalt de andere weg.
 async function toggleSport(day, kind, on) {
   const q = on ? sb.from('sport_log').upsert({ owner: userId, day, kind }) : sb.from('sport_log').delete().eq('owner', userId).eq('day', day).eq('kind', kind);
-  if (await run(q, on ? 'Lekker bezig!' : '')) { await load('sport_log'); showNudge(); }
+  if (on) {
+    const weg = kind === 'niets' ? sb.from('sport_log').delete().eq('owner', userId).eq('day', day).neq('kind', 'niets')
+      : sb.from('sport_log').delete().eq('owner', userId).eq('day', day).eq('kind', 'niets');
+    if (!await run(weg, '')) return;
+  }
+  if (await run(q, on ? (kind === 'niets' ? 'Genoteerd: niets extra vandaag' : 'Lekker bezig!') : '')) { await load('sport_log'); showNudge(); }
 }
 // Optioneel: hoeveel minuten gewandeld of gelopen (sport_log.minutes); het vinkje blijft gewoon staan
 async function setMinutes(day, kind, minutes) {
