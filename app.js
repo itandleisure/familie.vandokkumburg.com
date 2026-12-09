@@ -105,7 +105,7 @@ function snelTegels(ik) {
   if (ik.rol !== 'ouder') return ''; // kinderen zien gewoon de tegels die ze toebedeeld krijgen
   const mag = snelMag(ik);
   return snelGekozen().map(id => mag.find(s => s.id === id)).filter(Boolean)
-    .map(s => `<a class="tegel snel" data-app="${s.app}" href="${s.url}"><div class="icoon">${s.icoon}</div><b>${esc(s.naam)}</b></a>`).join('');
+    .map(s => `<a class="tegel snel" data-app="${s.app}" data-snel="${s.id}" href="${s.url}"><div class="icoon">${icoon(s.id) || s.icoon}</div><b>${esc(s.naam)}</b></a>`).join('');
 }
 function toonSnelKiezen(ik) {
   const mag = snelMag(ik), box = $('#snelKiezen'), knop = $('#snelKnop');

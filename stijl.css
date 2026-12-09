@@ -175,3 +175,21 @@ a.knopgroot{display:inline-flex;align-items:center;justify-content:center;min-he
 .snelkiezen h3{font-size:1rem}
 .snelkiezen h3+.zacht{margin:0 0 8px;font-size:.85rem}
 .snelkiezen h3.snelkop{margin-top:20px}
+/* Snelkoppelingen: elk onderdeel een eigen kleur, gelijk aan de tegels in de Gezin-app */
+.begin .tegel[data-snel=cadeaus]{--a:#ff8fa0;--b:#f0506e}
+.begin .tegel[data-snel=notities]{--a:#ffcf57;--b:#f39c12}
+.begin .tegel[data-snel=nummers]{--a:#5fd39a;--b:#22a865}
+.begin .tegel[data-snel=taken]{--a:#6fb6ff;--b:#3b82f0}
+.begin .tegel[data-snel=klussen]{--a:#ff9a7a;--b:#f2644c}
+.begin .tegel[data-snel=coouder]{--a:#9d86ff;--b:#6a4ff0}
+.begin .tegel[data-snel=kijken]{--a:#ff8fb0;--b:#f0577f}
+.begin .tegel[data-snel=dagvragen]{--a:#d98cff;--b:#a64fe0}
+.begin .tegel[data-snel=weer]{--a:#6fd3ff;--b:#2aa6e8}
+.begin .tegel[data-snel=bonnetjes]{--a:#4fd6c6;--b:#17a99a}
+.begin .tegel[data-snel=documenten]{--a:#5b8fd8;--b:#1d4e89}
+.begin .tegel[data-snel=financieel],.begin .tegel[data-snel=lasten]{--a:#72cf86;--b:#2e9a57}
+.begin .tegel[data-snel=luisterbeheer]{--a:#9d86ff;--b:#6a4ff0}
+.begin .tegel[data-snel=menu],.begin .tegel[data-snel=recepten]{--a:#ffc25c;--b:#ff9636}
+.begin .tegel[data-snel=boodschappen]{--a:#6fd3ff;--b:#2aa6e8}
+.begin .tegel[data-snel=gezond]{--a:#ff9a9a;--b:#e8485a}
+.begin .tegel[data-snel=sporten]{--a:#6fb6ff;--b:#3b82f0}
