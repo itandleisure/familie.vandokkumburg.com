@@ -164,3 +164,10 @@ button.licht{background:var(--zand);color:var(--tekst)}
 .vrijlijst{margin:0;padding-left:1.1rem;display:grid;gap:6px}
 @media (max-width:520px){.kindtijd table.rooster th,.kindtijd table.rooster td{white-space:normal}}
 a.knopgroot{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 20px;border-radius:12px;background:var(--blauw);color:#fff;font-weight:700;text-decoration:none}
+/* Snelkoppelingen naar een onderdeel van Gezin of Eten (keuze per toestel) */
+.snelrij{margin-top:12px;text-align:center}
+.snelkiezen{text-align:left;margin-top:8px;background:#fff;border:1px solid var(--rand,#e6e0d8);border-radius:20px;padding:14px 16px}
+.snelkiezen h3{margin:12px 0 6px;font-size:1rem}
+.snelvinkjes{display:flex;flex-wrap:wrap;gap:8px}
+.snelvinkjes .vink{min-height:44px;box-sizing:border-box}
+.begin .tegel.snel b{font-size:.88rem;line-height:1.2}
