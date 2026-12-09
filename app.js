@@ -52,7 +52,7 @@ async function laad() {
 
   const mijn = APPS.filter(a => ik.apps.includes(a.id));
   $('#tegels').innerHTML = (mijn.length
-    ? mijn.map(a => `<a class="tegel" data-app="${a.id}" href="${a.url}" title="${esc(a.uitleg)}"><div class="icoon">${icoon(a.id) || a.icoon}</div><b>${a.naam}</b></a>`).join('')
+    ? mijn.map(a => `<a class="tegel" data-app="${a.id}" href="${a.url}" ${ik.rol === 'ouder' && verborgen().includes(a.id) ? 'hidden' : ''} title="${esc(a.uitleg)}"><div class="icoon">${icoon(a.id) || a.icoon}</div><b>${a.naam}</b></a>`).join('')
     : '<p class="zacht">Je hebt nog nergens toegang toe. Vraag een ouder om je toegang te geven.</p>')
     + snelTegels(ik)
     + (ik.rol === 'ouder' ? `<a class="tegel" data-app="beheer" href="#beheer" id="beheerTegel" title="Accounts, rechten, speeltijd, filmpjes en klusjes"><div class="icoon">${icoon('beheer')}</div><b>Beheer</b><span class="wacht" hidden></span></a>` : '');
@@ -97,20 +97,32 @@ const SNEL = [
 ];
 const SNEL_KEY = 'snel-tegels';
 function snelGekozen() { try { const v = JSON.parse(localStorage.getItem(SNEL_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } }
+// Vaste tegels (Gezin, Games, Leren, Eten …) die je op dit toestel niet wilt zien; toegang blijft gewoon bestaan
+const VERBORGEN_KEY = 'verborgen-tegels';
+function verborgen() { try { const v = JSON.parse(localStorage.getItem(VERBORGEN_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } }
 const snelMag = ik => SNEL.filter(s => ik.apps.includes(s.app));
 function snelTegels(ik) {
+  if (ik.rol !== 'ouder') return ''; // kinderen zien gewoon de tegels die ze toebedeeld krijgen
   const mag = snelMag(ik);
   return snelGekozen().map(id => mag.find(s => s.id === id)).filter(Boolean)
     .map(s => `<a class="tegel snel" data-app="${s.app}" href="${s.url}"><div class="icoon">${s.icoon}</div><b>${esc(s.naam)}</b></a>`).join('');
 }
 function toonSnelKiezen(ik) {
   const mag = snelMag(ik), box = $('#snelKiezen'), knop = $('#snelKnop');
-  knop.hidden = !mag.length;
-  if (!mag.length) { box.hidden = true; return; }
+  const mijn = APPS.filter(a => ik.apps.includes(a.id)), weg = verborgen();
+  knop.hidden = ik.rol !== 'ouder' || (!mag.length && !mijn.length);
+  if (knop.hidden) { box.hidden = true; return; }
   const gekozen = snelGekozen();
+  const vast = mijn.length ? `<h3>Vaste tegels</h3><p class="zacht">Haal het vinkje weg om een tegel op deze telefoon te verbergen. Je houdt gewoon toegang.</p><div class="snelvinkjes">${mijn.map(a => `<label class="vink"><input type="checkbox" data-vast value="${a.id}" ${weg.includes(a.id) ? '' : 'checked'}> ${a.icoon} ${esc(a.naam)}</label>`).join('')}</div>` : '';
   const groep = app => { const l = mag.filter(s => s.app === app); return l.length ? `<h3>${APPS.find(a => a.id === app)?.naam || app}</h3><div class="snelvinkjes">${l.map(s => `<label class="vink"><input type="checkbox" value="${s.id}" ${gekozen.includes(s.id) ? 'checked' : ''}> ${s.icoon} ${esc(s.naam)}</label>`).join('')}</div>` : ''; };
-  box.innerHTML = `<p class="zacht">Vink aan welke onderdelen je als eigen tegel op deze pagina wilt. Dit geldt alleen voor dit toestel. Een nieuwe tegel komt achteraan.</p>${groep('gezin')}${groep('eten')}<p><button type="button" class="link" id="snelKlaar">Klaar</button></p>`;
-  box.querySelectorAll('input[type=checkbox]').forEach(cb => cb.addEventListener('change', () => {
+  box.innerHTML = `<p class="zacht">Kies welke tegels je op deze pagina ziet. Dit geldt alleen voor deze telefoon.</p>${vast}${mag.length ? '<h3 class="snelkop">Onderdelen als eigen tegel</h3><p class="zacht">Een nieuwe tegel komt achteraan.</p>' : ''}${groep('gezin')}${groep('eten')}<p><button type="button" class="link" id="snelKlaar">Klaar</button></p>`;
+  box.querySelectorAll('input[data-vast]').forEach(cb => cb.addEventListener('change', () => {
+    const l = verborgen().filter(id => id !== cb.value);
+    if (!cb.checked) l.push(cb.value);
+    try { localStorage.setItem(VERBORGEN_KEY, JSON.stringify(l)); } catch {}
+    const t = $(`#tegels .tegel:not(.snel)[data-app="${cb.value}"]`); if (t) t.hidden = !cb.checked;
+  }));
+  box.querySelectorAll('input[type=checkbox]:not([data-vast])').forEach(cb => cb.addEventListener('change', () => {
     let l = snelGekozen().filter(id => id !== cb.value);
     if (cb.checked) l.push(cb.value);
     try { localStorage.setItem(SNEL_KEY, JSON.stringify(l)); } catch {}

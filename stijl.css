@@ -171,3 +171,7 @@ a.knopgroot{display:inline-flex;align-items:center;justify-content:center;min-he
 .snelvinkjes{display:flex;flex-wrap:wrap;gap:8px}
 .snelvinkjes .vink{min-height:44px;box-sizing:border-box}
 .begin .tegel.snel b{font-size:.88rem;line-height:1.2}
+.tegels .tegel[hidden]{display:none}
+.snelkiezen h3{font-size:1rem}
+.snelkiezen h3+.zacht{margin:0 0 8px;font-size:.85rem}
+.snelkiezen h3.snelkop{margin-top:20px}

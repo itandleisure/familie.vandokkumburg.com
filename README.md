@@ -4,7 +4,7 @@ Live op https://familie.vandokkumburg.com (GitHub Pages, branch `main`, root).
 
 Centrale inlog voor het gezin en de keuze naar **Gezin**, **Games** en **Leren**. Je ziet alleen de onderdelen waar je toegang toe hebt. Een ouder opent **Beheer** en kiest bovenaan een knop: 🎮 Speeltijd, 📺 Filmpjes, 🧹 Klusjes (met het aantal dat op goedkeuring wacht), 📚 Leerstof (per kind en per vak Beginner of Gevorderd in Leren, welke spellen en vanaf welk niveau; het scherm zelf komt uit Leren: `/leren/js/leerstof-beheer.js`) of 👥 Wie mag waarbij? (naam, rol en apps per persoon, plus Nieuw account). De laatst gekozen knop wordt onthouden.
 
-Onder de tegels staat **＋ Onderdelen als tegel kiezen**: daarmee zet je een onderdeel van Gezin of Eten (bijv. Documenten, Co-ouderschap, Boodschappen) als eigen tegel op de beginpagina, met een link als `gezin/#documenten`. Keuze per toestel in localStorage `snel-tegels`, alleen voor apps waar je toegang toe hebt (`SNEL` in `app.js`; nieuw onderdeel = regel achteraan).
+Onder de tegels staat voor ouders **✎ Tegels kiezen** (kinderen zien gewoon wat ze toebedeeld krijgen): daarmee verberg je vaste tegels (bijv. Games of Leren) op dit toestel (localStorage `verborgen-tegels`, toegang blijft bestaan), en zet je een onderdeel van Gezin of Eten (bijv. Documenten, Co-ouderschap, Boodschappen) als eigen tegel op de beginpagina, met een link als `gezin/#documenten`. Keuze per toestel in localStorage `snel-tegels`, alleen voor apps waar je toegang toe hebt (`SNEL` in `app.js`; nieuw onderdeel = regel achteraan).
 
 ## Hoe het werkt
 - Supabase-project `gezinfamilievandokkumburg` (dezelfde gebruikers als de gezinsapp).
