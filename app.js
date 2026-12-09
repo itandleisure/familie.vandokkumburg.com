@@ -54,6 +54,7 @@ async function laad() {
   $('#tegels').innerHTML = (mijn.length
     ? mijn.map(a => `<a class="tegel" data-app="${a.id}" href="${a.url}" title="${esc(a.uitleg)}"><div class="icoon">${icoon(a.id) || a.icoon}</div><b>${a.naam}</b></a>`).join('')
     : '<p class="zacht">Je hebt nog nergens toegang toe. Vraag een ouder om je toegang te geven.</p>')
+    + snelTegels(ik)
     + (ik.rol === 'ouder' ? `<a class="tegel" data-app="beheer" href="#beheer" id="beheerTegel" title="Accounts, rechten, speeltijd, filmpjes en klusjes"><div class="icoon">${icoon('beheer')}</div><b>Beheer</b><span class="wacht" hidden></span></a>` : '');
   const bt = $('#beheerTegel');
   if (bt) bt.addEventListener('click', e => { e.preventDefault(); history.pushState(null, '', '#beheer'); toonBeheer(true); });
@@ -65,10 +66,61 @@ async function laad() {
   }).catch(() => {});
   toonVersies(mijn);
   toonMijnSpeeltijd(ik);
+  toonSnelKiezen(ik);
 
   $('#beheerKnop').hidden = ik.rol !== 'ouder';
   toonBeheer(ik.rol === 'ouder' && location.hash === '#beheer', ik.id);
 }
+
+// Snelkoppelingen: een onderdeel van Gezin of Eten als eigen tegel op de beginpagina (bijv. Documenten).
+// Keuze per toestel in localStorage 'snel-tegels'; alleen onderdelen van apps waar je toegang toe hebt.
+const SNEL = [
+  { id: 'documenten', app: 'gezin', naam: 'Documenten', icoon: '🛂', url: 'gezin/#documenten' },
+  { id: 'coouder', app: 'gezin', naam: 'Co-ouderschap', icoon: '🔁', url: 'gezin/#coouder' },
+  { id: 'taken', app: 'gezin', naam: 'Taken', icoon: '🔄', url: 'gezin/#taken' },
+  { id: 'notities', app: 'gezin', naam: 'Notities', icoon: '📝', url: 'gezin/#notities' },
+  { id: 'nummers', app: 'gezin', naam: 'Nummers', icoon: '📞', url: 'gezin/#nummers' },
+  { id: 'cadeaus', app: 'gezin', naam: 'Cadeaus', icoon: '🎁', url: 'gezin/#cadeaus' },
+  { id: 'klussen', app: 'gezin', naam: 'Klussen', icoon: '🔨', url: 'gezin/#klussen' },
+  { id: 'kijken', app: 'gezin', naam: 'Kijken', icoon: '📺', url: 'gezin/#kijken' },
+  { id: 'dagvragen', app: 'gezin', naam: 'Dagvragen', icoon: '💭', url: 'gezin/#dagvragen' },
+  { id: 'weer', app: 'gezin', naam: 'Weer', icoon: '🌦️', url: 'gezin/#weer' },
+  { id: 'bonnetjes', app: 'gezin', naam: 'Bonnetjes', icoon: '🧾', url: 'gezin/#bonnetjes' },
+  { id: 'financieel', app: 'gezin', naam: 'Financieel', icoon: '💶', url: 'gezin/#financieel' },
+  { id: 'lasten', app: 'gezin', naam: 'Vaste lasten', icoon: '📅', url: 'gezin/#lasten' },
+  { id: 'luisterbeheer', app: 'gezin', naam: 'Luisterboeken beheren', icoon: '🎧', url: 'gezin/luisteren/#beheer' },
+  { id: 'menu', app: 'eten', naam: 'Weekmenu', icoon: '🍝', url: 'eten/#menu' },
+  { id: 'boodschappen', app: 'eten', naam: 'Boodschappen', icoon: '🛒', url: 'eten/#boodschappen' },
+  { id: 'gezond', app: 'eten', naam: 'Gezond', icoon: '⚖️', url: 'eten/#gezond' },
+  { id: 'sporten', app: 'eten', naam: 'Sporten', icoon: '🏋️', url: 'eten/#sporten' },
+  { id: 'recepten', app: 'eten', naam: 'Recepten', icoon: '📖', url: 'eten/#recepten' },
+];
+const SNEL_KEY = 'snel-tegels';
+function snelGekozen() { try { const v = JSON.parse(localStorage.getItem(SNEL_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } }
+const snelMag = ik => SNEL.filter(s => ik.apps.includes(s.app));
+function snelTegels(ik) {
+  const mag = snelMag(ik);
+  return snelGekozen().map(id => mag.find(s => s.id === id)).filter(Boolean)
+    .map(s => `<a class="tegel snel" data-app="${s.app}" href="${s.url}"><div class="icoon">${s.icoon}</div><b>${esc(s.naam)}</b></a>`).join('');
+}
+function toonSnelKiezen(ik) {
+  const mag = snelMag(ik), box = $('#snelKiezen'), knop = $('#snelKnop');
+  knop.hidden = !mag.length;
+  if (!mag.length) { box.hidden = true; return; }
+  const gekozen = snelGekozen();
+  const groep = app => { const l = mag.filter(s => s.app === app); return l.length ? `<h3>${APPS.find(a => a.id === app)?.naam || app}</h3><div class="snelvinkjes">${l.map(s => `<label class="vink"><input type="checkbox" value="${s.id}" ${gekozen.includes(s.id) ? 'checked' : ''}> ${s.icoon} ${esc(s.naam)}</label>`).join('')}</div>` : ''; };
+  box.innerHTML = `<p class="zacht">Vink aan welke onderdelen je als eigen tegel op deze pagina wilt. Dit geldt alleen voor dit toestel. Een nieuwe tegel komt achteraan.</p>${groep('gezin')}${groep('eten')}<p><button type="button" class="link" id="snelKlaar">Klaar</button></p>`;
+  box.querySelectorAll('input[type=checkbox]').forEach(cb => cb.addEventListener('change', () => {
+    let l = snelGekozen().filter(id => id !== cb.value);
+    if (cb.checked) l.push(cb.value);
+    try { localStorage.setItem(SNEL_KEY, JSON.stringify(l)); } catch {}
+    $('#tegels').querySelectorAll('.tegel.snel').forEach(t => t.remove());
+    const html = snelTegels(ik), bt = $('#beheerTegel');
+    if (bt) bt.insertAdjacentHTML('beforebegin', html); else $('#tegels').insertAdjacentHTML('beforeend', html);
+  }));
+  $('#snelKlaar').addEventListener('click', () => { box.hidden = true; knop.setAttribute('aria-expanded', 'false'); });
+}
+$('#snelKnop').addEventListener('click', () => { const b = $('#snelKiezen'); b.hidden = !b.hidden; $('#snelKnop').setAttribute('aria-expanded', String(!b.hidden)); });
 
 // Versienummer per onderdeel, onderaan de pagina, uit versies.json (maakt de workflow Site samenstellen bij elke publicatie).
 // Dit is wat er nu live staat; staat een onderdeel bij jou op een lager nummer, dan helpt "Zoek naar updates" in dat onderdeel.
@@ -86,6 +138,7 @@ function toonBeheer(aan, mijnId) {
   if (mijnId) mijnIdVoorBeheer = mijnId;
   $('#beheer').hidden = !aan;
   $('#tegels').hidden = aan;
+  $('#snelRij').hidden = aan;
   $('#hallo').hidden = aan;
   $('#mijnSpeeltijd').hidden = aan || !$('#mijnSpeeltijd').textContent;
   if (aan) laadBeheer(mijnIdVoorBeheer);
