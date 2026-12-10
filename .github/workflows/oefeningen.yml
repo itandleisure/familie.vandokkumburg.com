@@ -1,11 +1,11 @@
-# Innerlijke reis: zet de ingesproken oefeningen (systemisch/inhoud.js) om naar mp3 met ElevenLabs (gereedschap/maak-oefeningen.mjs).
+# Innerlijke reis en Meditatie: zet de ingesproken oefeningen (systemisch/inhoud.js en meditatie/inhoud.js) om naar mp3 met ElevenLabs (gereedschap/maak-oefeningen.mjs).
 # Nodig: secret ELEVENLABS_API_KEY in deze repo (dezelfde sleutel als in de repo van Leren). Zonder secret doet hij niets.
 name: Oefeningen inspreken
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["systemisch/inhoud.js", "gereedschap/maak-oefeningen.mjs", ".github/workflows/oefeningen.yml"]
+    paths: ["systemisch/inhoud.js", "meditatie/inhoud.js", "gereedschap/maak-oefeningen.mjs", ".github/workflows/oefeningen.yml"]
 permissions:
   contents: write
 concurrency:
@@ -40,9 +40,9 @@ jobs:
       - name: Opslaan
         if: env.ELEVENLABS_API_KEY != ''
         run: |
-          git add systemisch/geluid
+          git add systemisch/geluid meditatie/geluid
           if git diff --cached --quiet; then echo "Niets nieuws."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Innerlijke reis: oefeningen ingesproken"
+          git commit -m "Innerlijke reis en Meditatie: oefeningen ingesproken"
           for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done

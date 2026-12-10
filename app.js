@@ -536,7 +536,7 @@ function zetNieuwAccount() {
   const f = $('#nieuwAccount');
   const tekenApps = () => {
     const kind = f.rol.value === 'kind';
-    $('#nieuwApps').innerHTML = APPS.filter(a => a.id !== 'klusjes' && a.id !== 'uitjeskaart' && a.id !== 'systemisch').map(a => `<label class="vink"><input type="checkbox" name="app" value="${a.id}" ${a.id === 'filmpjes' || a.id === 'fotoalbum' ? '' : !kind || (a.id !== 'gezin' && a.id !== 'eten') ? 'checked' : ''}> ${a.icoon} ${a.naam}</label>`).join('');
+    $('#nieuwApps').innerHTML = APPS.filter(a => a.id !== 'klusjes' && a.id !== 'uitjeskaart' && a.id !== 'systemisch' && a.id !== 'meditatie').map(a => `<label class="vink"><input type="checkbox" name="app" value="${a.id}" ${a.id === 'filmpjes' || a.id === 'fotoalbum' ? '' : !kind || (a.id !== 'gezin' && a.id !== 'eten') ? 'checked' : ''}> ${a.icoon} ${a.naam}</label>`).join('');
   };
   tekenApps();
   f.rol.addEventListener('change', tekenApps);

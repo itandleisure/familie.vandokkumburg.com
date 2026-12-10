@@ -133,6 +133,18 @@ const PADEN = {
     '<path d="M33 19c4-12 16-14 21-11-1 9-11 15-21 11z" fill="#8be3a2"/>' +
     glans('M14 13c4 1 8 3 11 6') + glans('M50 9c-4 1-8 3-11 7'),
 
+  meditatie: schaduw() +
+    // Lotusbloem op water: rust en meditatie
+    '<ellipse cx="32" cy="50" rx="24" ry="6" fill="#3d8fe0"/><ellipse cx="32" cy="49" rx="24" ry="5.5" fill="#6cb8ff"/>' +
+    '<path d="M32 48C20 48 9 42 6 33c9-1 19 3 26 15z" fill="#c97bd6"/>' +
+    '<path d="M32 48C44 48 55 42 58 33c-9-1-19 3-26 15z" fill="#c97bd6"/>' +
+    '<path d="M32 48C22 44 15 34 16 22c8 3 15 13 16 26z" fill="#e7a2f0"/>' +
+    '<path d="M32 48C42 44 49 34 48 22c-8 3-15 13-16 26z" fill="#e7a2f0"/>' +
+    '<path d="M32 48c-6-6-8-18-0-31 8 13 6 25 0 31z" fill="#f6c6fb"/>' +
+    '<path d="M32 46c-3-5-4-13 0-22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".6"/>' +
+    '<circle cx="32" cy="9" r="3" fill="#ffd43b"/>' +
+    glans('M10 34c5 1 9 4 12 8'),
+
   beheer: schaduw() +
     `<path d="${tandwiel(32, 32, 19, 25)}" fill="#4f5d7d" stroke="#4f5d7d" stroke-width="3" stroke-linejoin="round" transform="translate(0 3)"/>` +
     `<path d="${tandwiel(32, 32, 19, 25)}" fill="#7184ad" stroke="#7184ad" stroke-width="3" stroke-linejoin="round"/>` +

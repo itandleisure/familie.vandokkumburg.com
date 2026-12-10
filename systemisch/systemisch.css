@@ -62,3 +62,11 @@
 .item a{overflow-wrap:break-word}
 @media (max-width:600px){.item .plaatje{width:52px;height:40px;font-size:1.2rem}.item{gap:10px}.item a{font-size:.95rem}}
 @media (max-width:600px){.wortels main{padding:14px}.blok{padding:16px 14px}}
+.groep{border-top:1px solid #eee8e0}
+.groep:first-child{border-top:0}
+.groep>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:12px 2px;font-weight:700;color:var(--groen)}
+.groep>summary::-webkit-details-marker{display:none}
+.groep>summary::before{content:"›";display:inline-block;width:14px;font-size:1.3rem;line-height:1;transition:transform .2s}
+.groep[open]>summary::before{transform:rotate(90deg)}
+.groep>summary small{margin-left:auto;background:var(--licht);color:var(--groen);border-radius:99px;padding:1px 9px;font-weight:600}
+.groep .oefeningen{padding-bottom:12px}

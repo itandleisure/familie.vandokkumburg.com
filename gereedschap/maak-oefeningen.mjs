@@ -9,19 +9,16 @@ import { mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { OEFENINGEN } from '../systemisch/inhoud.js';
 
-const MAP = join(dirname(fileURLToPath(import.meta.url)), '..', 'systemisch', 'geluid');
-const LIJST = join(MAP, 'lijst.json');
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+// Per onderdeel: de teksten en de map voor de mp3's (Innerlijke reis en Meditatie)
+const ONDERDELEN = ['systemisch', 'meditatie'];
 const SLEUTEL = process.env.ELEVENLABS_API_KEY;
 const STEM = process.env.ELEVENLABS_STEM_INNERLIJK || '5pgkLSuItdAOUCjok3EW'; // Daantje
 const MODEL = process.env.ELEVENLABS_MODEL || 'eleven_v4';
-const STILTE = 6; // seconden stilte bij elke [pauze]
+const STILTE = 6; // seconden stilte bij elke [pauze], tenzij de oefening zelf 'stilte' opgeeft (slaapmeditaties: langer)
 if (!SLEUTEL) { console.log('Geen ELEVENLABS_API_KEY; niets te doen.'); process.exit(0); }
 
-await mkdir(MAP, { recursive: true });
-const lijst = JSON.parse(await readFile(LIJST, 'utf8').catch(() => '{}'));
-const tmp = join(MAP, '.tmp');
 
 async function spreek(tekst, uit) {
   const body = { text: '[softly] ' + tekst, model_id: MODEL, language_code: 'nl', voice_settings: { stability: 0.5, similarity_boost: 0.75 } };
@@ -32,13 +29,19 @@ async function spreek(tekst, uit) {
   await writeFile(uit, Buffer.from(await r.arrayBuffer()));
 }
 
+for (const deel of ONDERDELEN) {
+const { OEFENINGEN } = await import(join(ROOT, deel, 'inhoud.js'));
+const MAP = join(ROOT, deel, 'geluid'), LIJST = join(MAP, 'lijst.json'), tmp = join(MAP, '.tmp');
+await mkdir(MAP, { recursive: true });
+const lijst = JSON.parse(await readFile(LIJST, 'utf8').catch(() => '{}'));
 for (const o of OEFENINGEN) {
-  const sleutel = createHash('sha256').update([o.tekst, STEM, MODEL, STILTE].join('|')).digest('hex').slice(0, 16);
+  const stilte = o.stilte || STILTE;
+  const sleutel = createHash('sha256').update([o.tekst, STEM, MODEL, stilte].join('|')).digest('hex').slice(0, 16);
   if (lijst[o.id] === sleutel) { console.log('Al klaar:', o.id); continue; }
   const delen = o.tekst.split('[pauze]').map(s => s.trim()).filter(Boolean);
   await rm(tmp, { recursive: true, force: true });
   await mkdir(tmp, { recursive: true });
-  execFileSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=mono', '-t', String(STILTE), '-q:a', '4', join(tmp, 'stil.mp3')]);
+  execFileSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=mono', '-t', String(stilte), '-q:a', '4', join(tmp, 'stil.mp3')]);
   const regels = [];
   for (let i = 0; i < delen.length; i++) {
     const f = join(tmp, `${i}.mp3`);
@@ -51,6 +54,7 @@ for (const o of OEFENINGEN) {
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', join(tmp, 'lijst.txt'), '-ac', '1', '-ar', '44100', '-b:a', '96k', join(MAP, `${o.id}.mp3`)]);
   lijst[o.id] = sleutel;
   await writeFile(LIJST, JSON.stringify(lijst, null, 2) + '\n');
-  console.log('Gemaakt:', o.id, `(${delen.length} stukjes)`);
+  console.log('Gemaakt:', deel, o.id, `(${delen.length} stukjes)`);
 }
 await rm(tmp, { recursive: true, force: true });
+}

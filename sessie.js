@@ -20,6 +20,7 @@ export const APPS = [
   { id: 'uitjeskaart', naam: 'Uitjeskaart', uitleg: 'Speeltuinen, zwembaden, restaurants en meer op de kaart, met foto\'s en tips', icoon: '🗺️', url: 'https://familie.vandokkumburg.com/uitjeskaart/' },
   { id: 'klusjes', naam: 'Klusjes', uitleg: 'Klusjes doen, zakgeld en speeltijd verdienen', icoon: '🧹', url: 'https://familie.vandokkumburg.com/klusjes/' },
   { id: 'systemisch', naam: 'Innerlijke reis', uitleg: 'Familieopstellingen en systemisch werk: inzicht, reflectie, oefeningen en links', icoon: '🌱', url: 'https://familie.vandokkumburg.com/systemisch/' },
+  { id: 'meditatie', naam: 'Meditatie', uitleg: 'Ingesproken meditaties, ook om bij in slaap te vallen', icoon: '🧘', url: 'https://familie.vandokkumburg.com/meditatie/' },
 ];
 
 const host = location.hostname;
