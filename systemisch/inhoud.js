@@ -100,26 +100,26 @@ Bedank jezelf voor deze oefening. Open langzaam je ogen.`,
   },
   {
     id: 'plek-innemen', titel: 'Je eigen plek', duur: '± 1,5 min', icoon: '📍',
-    uitleg: 'Even landen op je eigen plek, bijvoorbeeld voor een sessie of een lesdag.',
+    uitleg: 'Even landen op je eigen plek. Fijn om mee te beginnen voordat je zelf iets opstelt.',
     tekst: `Sta op, of ga rechtop zitten. [pauze]
 Voel je voeten. Voel de grond die je draagt. [pauze]
 Adem drie keer rustig in en uit. [pauze]
 Merk waar je nu staat. Niet voor een ander, niet achter een ander. Gewoon op je eigen plek. [pauze]
 Zeg in jezelf: dit is mijn plek. Hier sta ik. [pauze]
 Voel hoe groot je mag zijn. Niet groter dan je bent, en ook niet kleiner. [pauze]
-Als je straks met anderen werkt, laat hun verhaal dan bij hen. En blijf zelf hier staan. [pauze]
+Wat er straks ook komt, je mag hier blijven staan. Op je eigen plek. [pauze]
 Adem nog een keer diep in. En weer uit. Je bent er klaar voor.`,
   },
   {
-    id: 'representant-los', titel: 'Loslaten na een rol', duur: '± 1 min', icoon: '🍃',
-    uitleg: 'Na een opstelling uit je rol als representant stappen.',
-    tekst: `Je hebt net een plek ingenomen voor iemand anders. Dat mag je nu weer teruggeven. [pauze]
-Zet een stap opzij, uit de plek waar je stond. [pauze]
+    id: 'uit-een-plek-stappen', titel: 'Uit een plek stappen', duur: '± 1,5 min', icoon: '🍃',
+    uitleg: 'Na een opstelling voor jezelf: weer helemaal jezelf worden.',
+    tekst: `Je hebt net op een plek gestaan voor iemand anders, of voor een deel van jezelf. Dat mag je nu weer loslaten. [pauze]
+Stap van het papier of de plek af. Zet een stap opzij. [pauze]
 Strijk met je handen over je armen, van je schouders naar je handen. Alsof je iets afschudt. [pauze]
-Zeg in jezelf: ik was een tijdje jouw plek. Nu ben ik weer mezelf. [pauze]
+Zeg in jezelf: ik was even op jouw plek. Nu ben ik weer mezelf. [pauze]
 Noem in gedachten je eigen naam. [pauze]
 Adem diep in. En blaas het rustig uit. [pauze]
-Kijk om je heen. Zie de ruimte, de mensen, het licht. Je bent weer hier.`,
+Kijk om je heen. Zie de kamer, het licht, de dingen om je heen. Je bent weer hier.`,
   },
   {
     id: 'voorouders-danken', titel: 'Dank aan je voorouders', duur: '± 3 min', icoon: '🕯️',
@@ -178,6 +178,153 @@ Denk ook aan iets moois van vandaag. Een blik, een woord, een moment van rust. D
 Adem nog een keer diep in. En laat alles uit. [pauze]
 De dag is klaar. Jij mag rusten.`,
   },
+  {
+    id: 'moeder-nemen', titel: 'Je moeder nemen', duur: '± 2,5 min', icoon: '🤲',
+    uitleg: 'Het leven van je moeder aannemen, zoals zij is.',
+    tekst: `Ga rustig zitten. Voel je voeten op de grond. [pauze]
+Adem een paar keer rustig in, en weer uit. [pauze]
+Stel je voor dat je moeder een paar meter voor je staat. Niet zoals je haar graag had gewild, maar zoals ze is. [pauze]
+Kijk naar haar gezicht. Haar handen. Haar houding. Merk wat dat met je doet. [pauze]
+Misschien voel je warmte. Misschien afstand, of oud verdriet. Het mag er allemaal zijn. [pauze]
+Zeg in jezelf: jij bent mijn moeder, en ik ben je kind. Jij bent de grote, ik ben de kleine. [pauze]
+Van jou kreeg ik het leven. Dat was het belangrijkste, en het was genoeg. [pauze]
+Wat er verder moeilijk was, laat ik bij jou. Wat goed was, neem ik mee. [pauze]
+Stel je voor dat je een klein stapje naar haar toe zet. Alleen zo ver als goed voelt. [pauze]
+Adem rustig in. En weer uit. Laat het beeld langzaam los.`,
+  },
+  {
+    id: 'vader-nemen', titel: 'Je vader nemen', duur: '± 2,5 min', icoon: '🫱',
+    uitleg: 'Het leven van je vader aannemen, met zijn kracht en zijn grenzen.',
+    tekst: `Ga rustig zitten of staan. Zet je voeten stevig neer. [pauze]
+Adem een paar keer diep in, en weer uit. [pauze]
+Stel je voor dat je vader een paar meter voor je staat. Precies zoals hij is, of was. [pauze]
+Kijk naar hem. Naar zijn schouders, zijn ogen, zijn handen. Merk wat er in je lijf gebeurt. [pauze]
+Zeg in jezelf: jij bent mijn vader, en ik ben je kind. Jij kwam eerst, ik kwam na jou. [pauze]
+Van jou heb ik het leven gekregen. En ook iets van je kracht. [pauze]
+Waar je tekortschoot, laat ik dat bij jou. Ik hoef het niet beter te doen om je te eren. Ik mag het gewoon op mijn eigen manier doen. [pauze]
+Voel hoe het is om hem achter je te hebben staan, in plaats van tegenover je. [pauze]
+Adem rustig in. En weer uit. Neem mee wat goed voelt.`,
+  },
+  {
+    id: 'broers-zussen', titel: 'Je plek tussen broers en zussen', duur: '± 2 min', icoon: '👫',
+    uitleg: 'Voelen waar jij staat in de rij, en wie er nog meer bij horen.',
+    tekst: `Ga rustig zitten. Adem een paar keer rustig in en uit. [pauze]
+Stel je voor dat alle kinderen van je ouders naast elkaar staan, van oud naar jong. [pauze]
+Vergeet niemand. Ook een kindje dat vroeg is overleden, of niet geboren werd, hoort in deze rij. [pauze]
+Waar sta jij? Wie staat er voor je, wie na je? [pauze]
+Kijk naar degene die voor je staat en zeg in jezelf: jij was er eerst. Ik kom na jou. [pauze]
+Kijk naar degene die na je komt en zeg: ik was er eerst. Jij mag na mij komen. [pauze]
+Voel hoe het is om precies op jouw plek te staan. Niet die van een ander. [pauze]
+Adem nog een keer rustig in. En weer uit.`,
+  },
+  {
+    id: 'partner-evenwicht', titel: 'Geven en nemen met je partner', duur: '± 2 min', icoon: '⚖️',
+    uitleg: 'Kijken naar het evenwicht in je relatie, zonder oordeel.',
+    tekst: `Ga rustig zitten. Laat je adem vanzelf gaan. [pauze]
+Stel je voor dat je partner tegenover je staat, op ooghoogte. Naast elkaar, als gelijken. [pauze]
+Denk aan iets wat jij deze week gegeven hebt. En aan iets wat je hebt ontvangen. [pauze]
+Merk of het in evenwicht voelt. Of dat er aan een kant meer ligt. [pauze]
+Zeg in jezelf: ik zie wat jij geeft. En ik zie wat ik geef. [pauze]
+Als je meer neemt dan je geeft, wat zou je kunnen teruggeven? Als je meer geeft, wat zou je mogen aannemen? [pauze]
+Kijk je partner nog even aan. Zeg in jezelf: dank je wel dat je er bent. [pauze]
+Adem rustig in. En weer uit.`,
+  },
+  {
+    id: 'kinderen-zegen', titel: 'Je kinderen hun eigen weg laten gaan', duur: '± 2 min', icoon: '🌱',
+    uitleg: 'Een zegen voor je kinderen, en ruimte voor hun eigen lot.',
+    tekst: `Ga rustig zitten. Voel de grond onder je. [pauze]
+Stel je voor dat je kinderen voor je staan. Kijk naar ze, één voor één. [pauze]
+Achter jou staan je ouders, en hun ouders. Een lange rij. Jij staat vooraan en geeft het leven door. [pauze]
+Zeg in jezelf: jullie zijn mijn kinderen. Ik ben jullie ouder. Ik geef jullie wat ik kan. [pauze]
+Wat van mij is, draag ik zelf. Dat hoeven jullie niet voor mij te doen. [pauze]
+Jullie mogen je eigen weg gaan. Met mijn zegen. [pauze]
+Stel je voor dat ze zich omdraaien en het leven in lopen. Jij blijft achter ze staan. [pauze]
+Adem rustig in. En weer uit.`,
+  },
+  {
+    id: 'verdriet-ruimte', titel: 'Ruimte voor verdriet', duur: '± 2 min', icoon: '💧',
+    uitleg: 'Als er iets zwaars is, zonder dat je het meteen hoeft op te lossen.',
+    tekst: `Ga zitten of liggen, zoals het nu het best voelt. [pauze]
+Adem rustig in. En langzaam uit. [pauze]
+Merk of er verdriet is. Waar voel je het? In je keel, je borst, je buik? [pauze]
+Leg in gedachten een hand op die plek. Zacht, zoals je een kind zou troosten. [pauze]
+Zeg in jezelf: je mag er zijn. Ik hoef je niet weg te maken. [pauze]
+Als er tranen komen, laat ze komen. Als er niets komt, is dat ook goed. [pauze]
+Verdriet is vaak liefde die geen kant op kan. Laat het even stromen. [pauze]
+Adem nog een paar keer rustig. Je bent niet alleen.`,
+  },
+  {
+    id: 'grens-voelen', titel: 'Je grens voelen', duur: '± 2 min', icoon: '🛡️',
+    uitleg: 'Voelen waar jij ophoudt en een ander begint.',
+    tekst: `Sta op, of ga rechtop zitten. Voel je voeten. [pauze]
+Adem rustig in en uit. [pauze]
+Stel je voor dat er een cirkel om je heen ligt, op een armlengte afstand. Dit is jouw ruimte. [pauze]
+Voel hoe groot de cirkel is. Is hij goed zo? Of mag hij wat groter, of wat kleiner? [pauze]
+Denk aan iemand die soms te dichtbij komt. Stel je voor dat die persoon aan de rand van je cirkel staat. [pauze]
+Zeg in jezelf: tot hier. Dit is mijn plek, en daar is jouw plek. [pauze]
+Merk wat er in je lijf verandert als je je grens voelt. [pauze]
+Adem nog een keer diep in. Je mag je ruimte innemen.`,
+  },
+  {
+    id: 'vloer-opstelling', titel: 'Een opstelling voor jezelf', duur: '± 3,5 min', icoon: '📄',
+    uitleg: 'Alleen thuis, met een paar vellen papier op de vloer.',
+    tekst: `Pak drie vellen papier en een pen. Schrijf op het ene vel: ik. Op het tweede: moeder. Op het derde: vader. [pauze]
+Leg ze op de vloer, zonder er lang over na te denken. Leg ze daar waar je gevoel zegt dat ze moeten liggen. [pauze]
+Kijk er even van een afstandje naar. Hoe liggen ze ten opzichte van elkaar? Ver weg of dichtbij? Wie kijkt naar wie? [pauze]
+Ga nu op het papier staan waar ik op staat. Sta stil, en adem rustig. [pauze]
+Merk wat je voelt. Waar trekt het? Waar is het zwaar of licht? Je hoeft het niet te begrijpen. [pauze]
+Als je wilt, kun je ook even op het papier van je moeder gaan staan. Of op dat van je vader. Merk hoe anders dat voelt. [pauze]
+Ga daarna altijd terug naar je eigen papier. [pauze]
+Vraag je af: wil iets in dit beeld een andere plek? Schuif dan een vel een klein stukje, en voel opnieuw. [pauze]
+Zeg in jezelf: zo is het. Ik zie het. [pauze]
+Stap van je papier af. Ruim de vellen op, en neem even rust.`,
+  },
+  {
+    id: 'opruimen', titel: 'Opruimen na een volle dag', duur: '± 2 min', icoon: '🌊',
+    uitleg: 'Loslaten wat je van anderen hebt meegenomen, na werk, les of een zwaar gesprek.',
+    tekst: `Ga zitten, en laat je adem rustig worden. [pauze]
+Denk terug aan vandaag. Aan de mensen die je sprak, en de verhalen die je hoorde. [pauze]
+Zeg in jezelf: wat ik vandaag hoorde, was van hen. Ik laat het met respect bij hen. [pauze]
+Stel je voor dat je onder een warme douche staat. Alles wat niet van jou is, spoelt van je af. [pauze]
+Voel je voeten. Je handen. Je eigen adem. [pauze]
+Noem in gedachten je naam, en de namen van je eigen gezin. [pauze]
+Merk wat je wel mag houden: een inzicht, een fijn moment. [pauze]
+Adem diep in. En laat het rustig uit. Je bent weer thuis bij jezelf.`,
+  },
+  {
+    id: 'ochtend-ja', titel: 'Ja tegen de dag', duur: '± 1,5 min', icoon: '🌅',
+    uitleg: 'Een korte start van de ochtend.',
+    tekst: `Ga rechtop zitten, of blijf nog even liggen. [pauze]
+Adem rustig in. En weer uit. [pauze]
+Voel je lichaam. Hoe ben je wakker geworden vandaag? [pauze]
+Zeg in jezelf: ja tegen deze dag. Zoals hij komt. [pauze]
+Ja tegen mijn familie, zoals ze is. Ja tegen mezelf, zoals ik ben. [pauze]
+Kies één ding waar je vandaag aandacht aan wilt geven. [pauze]
+Adem nog een keer diep in. En ga je dag in.`,
+  },
+  {
+    id: 'tafel-opstelling', titel: 'Opstellen op tafel', duur: '± 3 min', icoon: '🧩',
+    uitleg: 'Je familie neerzetten met voorwerpen, zoals knopen, stenen of pionnen.',
+    tekst: `Zoek een paar kleine voorwerpen. Knopen, stenen, pionnen of kopjes, wat je maar hebt. [pauze]
+Kies er één voor jezelf. Kies er daarna één voor elke persoon die je erbij wilt hebben: je ouders, je partner, je kinderen. [pauze]
+Zet ze op tafel. Niet nadenken, gewoon zo neerzetten als het goed voelt. Let ook op welke kant ze op kijken. [pauze]
+Kijk nu naar het geheel. Wie staat dicht bij wie? Wie staat apart? Wie kijkt naar wie, en wie kijkt weg? [pauze]
+Merk wat er in je lijf gebeurt als je ernaar kijkt. [pauze]
+Leg een vinger op je eigen voorwerp. Hoe is het om daar te staan? [pauze]
+Is er iemand die ontbreekt? Zet daar dan ook iets voor neer, en merk wat er verandert. [pauze]
+Vraag je af: wat zou een goede plek zijn, voor iedereen? Schuif rustig iets bij, stapje voor stapje. [pauze]
+Kijk nog één keer naar het nieuwe beeld. Maak er gerust een foto van, als je het wilt bewaren. [pauze]
+Adem diep in. En weer uit. Zet de voorwerpen daarna terug op hun eigen plek.`,
+  },
+];
+
+// Volgorde en kopjes van de oefeningen op de pagina. Een oefening die nergens staat, komt onder 'Overig'.
+export const GROEPEN = [
+  { naam: 'Ouders en voorouders', ids: ['ouders-achter-je', 'moeder-nemen', 'vader-nemen', 'voorouders-danken'] },
+  { naam: 'Je plek in de familie', ids: ['broers-zussen', 'lege-stoel', 'partner-evenwicht', 'kinderen-zegen'] },
+  { naam: 'Voelen en loslaten', ids: ['terug-geven', 'verdriet-ruimte', 'grens-voelen', 'adem-en-lijf'] },
+  { naam: 'Zelf opstellen', ids: ['plek-innemen', 'vloer-opstelling', 'tafel-opstelling', 'uit-een-plek-stappen'] },
+  { naam: 'Begin en einde van de dag', ids: ['ochtend-ja', 'opruimen', 'dag-afsluiten'] },
 ];
 
 // Dag van het jaar, zodat elke dag (op elk toestel) hetzelfde inzicht en dezelfde vraag toont

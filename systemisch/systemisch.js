@@ -3,7 +3,7 @@
 // Gegevens per account in Supabase (supabase/systemisch.sql); de vaste teksten staan in inhoud.js.
 import { sb } from '../sessie.js';
 import { icoon } from '../iconen.js';
-import { INZICHTEN, VRAGEN, OEFENINGEN, dagNummer } from './inhoud.js';
+import { INZICHTEN, VRAGEN, OEFENINGEN, GROEPEN, dagNummer } from './inhoud.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -59,14 +59,20 @@ function tekenEerder() {
 // ---------- Oefeningen: mp3 uit geluid/ als die er is, anders leest de browser voor ----------
 let speelt = null; // { id, stop() }
 function tekenOefeningen() {
-  $('#oefeningen').innerHTML = OEFENINGEN.map(o => `
+  const kaart = o => `
     <div class="oefening" data-id="${o.id}">
       <div class="oicoon">${o.icoon}</div>
       <div><b>${esc(o.titel)}</b><small>${esc(o.duur)} · ${esc(o.uitleg)}</small></div>
       <button type="button" class="speel" aria-label="Afspelen">▶</button>
       <div class="voortgang" hidden><i></i></div>
       <details><summary>Tekst lezen</summary><p>${esc(o.tekst.replace(/\s*\[pauze\]\s*/g, '\n\n'))}</p></details>
-    </div>`).join('');
+    </div>`;
+  const ingedeeld = new Set(GROEPEN.flatMap(g => g.ids));
+  const groepen = [...GROEPEN, { naam: 'Overig', ids: OEFENINGEN.filter(o => !ingedeeld.has(o.id)).map(o => o.id) }];
+  $('#oefeningen').innerHTML = groepen.filter(g => g.ids.length).map((g, i) => {
+    const l = g.ids.map(id => OEFENINGEN.find(o => o.id === id)).filter(Boolean);
+    return l.length ? `<details class="groep" ${i === 0 ? 'open' : ''}><summary>${esc(g.naam)} <small>${l.length}</small></summary><div class="oefeningen">${l.map(kaart).join('')}</div></details>` : '';
+  }).join('');
   for (const el of document.querySelectorAll('.oefening')) el.querySelector('.speel').addEventListener('click', () => speel(el));
 }
 function stopAlles() {
