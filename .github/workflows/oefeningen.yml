@@ -8,6 +8,7 @@ on:
     paths: ["systemisch/inhoud.js", "meditatie/inhoud.js", "gereedschap/maak-oefeningen.mjs", ".github/workflows/oefeningen.yml"]
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: oefeningen
   cancel-in-progress: false
@@ -39,6 +40,8 @@ jobs:
           node gereedschap/maak-oefeningen.mjs
       - name: Opslaan
         if: env.ELEVENLABS_API_KEY != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git add systemisch/geluid meditatie/geluid
           if git diff --cached --quiet; then echo "Niets nieuws."; exit 0; fi
@@ -46,3 +49,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Innerlijke reis en Meditatie: oefeningen ingesproken"
           for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done
+          # Een push van deze workflow start Site samenstellen niet vanzelf; daarom hier meteen publiceren
+          gh workflow run pages.yml --ref main || true
