@@ -70,3 +70,6 @@
 .groep[open]>summary::before{transform:rotate(90deg)}
 .groep>summary small{margin-left:auto;background:var(--licht);color:var(--groen);border-radius:99px;padding:1px 9px;font-weight:600}
 .groep .oefeningen{padding-bottom:12px}
+.bewaarbalk{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}
+.bewaarbalk .bewaartekst{margin:0}
+.oefening small.offline{color:var(--groen);font-weight:600;margin-top:2px}
