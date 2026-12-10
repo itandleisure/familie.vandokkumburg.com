@@ -1,0 +1,57 @@
+/* Innerlijke reis: rustige aardetinten, groen als jonge scheut */
+.wortels{--groen:#2f5d50;--licht:#e7efe9;--aarde:#8a6a4f;background:#f6f3ee}
+.wortels header{background:var(--groen)}
+.wortels header .terug{color:#fff;text-decoration:none;font-weight:600;padding:6px 4px}
+.wortels button{background:var(--groen)}
+.wortels button.licht{background:var(--licht);color:var(--groen)}
+.wortels h2{font-size:1.05rem;color:var(--groen);margin:0 0 10px}
+.blok{background:#fff;border-radius:20px;padding:18px 18px 16px;margin:0 0 16px;box-shadow:0 1px 8px #0000000d}
+.rij{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.zacht.klein{font-size:.85rem;margin:0 0 10px}
+
+.inzicht{background:linear-gradient(160deg,#3f7a67,#2f5d50);color:#fff}
+.inzicht h2{color:#d8eee3}
+.inzicht blockquote{margin:4px 0 14px;font-size:1.3rem;line-height:1.45;font-weight:600;font-family:Georgia,"Times New Roman",serif}
+.inzicht blockquote cite{display:block;margin-top:10px;font:italic .85rem/1.3 system-ui,sans-serif;color:#cfe6da}
+.inzicht .rij{justify-content:space-between}
+.inzicht .zacht{color:#cfe6da;margin:0}
+.inzicht button.licht{background:#ffffff26;color:#fff;width:40px;height:40px;padding:0;font-size:1.3rem;border-radius:50%}
+
+.vraag{font-size:1.15rem;font-weight:600;margin:0 0 10px;font-family:Georgia,"Times New Roman",serif}
+.wortels textarea{width:100%;font:inherit;padding:12px;border:1px solid #ddd6cc;border-radius:14px;background:#fcfbf8;resize:vertical}
+.wortels textarea:focus,.wortels input:focus{outline:2px solid #9cc2b2;border-color:transparent}
+#bewaard{min-height:1.2em;margin:6px 0 0}
+.eerder{margin-top:12px;border-top:1px solid #eee8e0;padding-top:10px}
+.eerder summary{cursor:pointer;color:var(--groen);font-weight:600}
+.notitie{padding:10px 0;border-bottom:1px solid #f1ece5}
+.notitie:last-child{border-bottom:0}
+.notitie small{color:var(--zacht)}
+.notitie i{display:block;color:var(--aarde);font-size:.95rem}
+.notitie p{margin:4px 0 0;white-space:pre-wrap}
+
+.oefeningen{display:grid;gap:10px}
+.oefening{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px;border-radius:16px;background:var(--licht)}
+.oefening .oicoon{font-size:1.8rem;width:52px;height:52px;display:grid;place-items:center;background:#fff;border-radius:50%}
+.oefening b{display:block}
+.oefening small{color:#4e6b60}
+.oefening .speel{width:52px;height:52px;border-radius:50%;padding:0;font-size:1.2rem}
+.oefening .voortgang{grid-column:1/-1;height:5px;background:#fff;border-radius:9px;overflow:hidden}
+.oefening .voortgang i{display:block;height:100%;width:0;background:var(--groen);transition:width .3s linear}
+.oefening details{grid-column:1/-1;font-size:.9rem;color:#4e6b60}
+.oefening details p{white-space:pre-wrap;margin:6px 0 0}
+
+.links{display:grid;gap:10px;margin-bottom:12px}
+.item{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px;border:1px solid #eee8e0;border-radius:16px}
+.item.gezien{opacity:.6}
+.item .plaatje{width:72px;height:54px;border-radius:10px;object-fit:cover;background:var(--licht);display:grid;place-items:center;font-size:1.6rem}
+.item a{color:var(--tekst);font-weight:600;text-decoration:none}
+.item small{display:block;color:var(--zacht)}
+.item .knoppen{display:flex;gap:6px}
+.item .knoppen button{width:38px;height:38px;padding:0;border-radius:50%}
+.linkform{display:grid;gap:8px;margin-top:10px}
+.linkform input{width:100%}
+.leeg{color:var(--zacht);font-style:italic;margin:0}
+.item>div,.oefening>div{min-width:0}
+.item a{overflow-wrap:break-word}
+@media (max-width:600px){.item .plaatje{width:52px;height:40px;font-size:1.2rem}.item{gap:10px}.item a{font-size:.95rem}}
+@media (max-width:600px){.wortels main{padding:14px}.blok{padding:16px 14px}}

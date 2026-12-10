@@ -120,6 +120,19 @@ const PADEN = {
     '<g fill="#fff"><circle cx="17" cy="21" r="5.5"/><circle cx="25.5" cy="18" r="7"/><circle cx="34" cy="20.5" r="5.5"/><circle cx="51" cy="22" r="3.5"/></g>' +
     '<g fill="#e9f7ff" stroke="#bfe6fb" stroke-width="1"><circle cx="14" cy="9" r="3.2"/><circle cx="22" cy="5.5" r="2"/><circle cx="56" cy="9" r="2.4"/></g>',
 
+  systemisch: schaduw() +
+    // Jong plantje met wortels onder de grond: familie, afkomst, groei
+    '<path d="M8 33h48v19a5 5 0 0 1-5 5H13a5 5 0 0 1-5-5z" fill="#7a5233" transform="translate(0 2)"/>' +
+    '<path d="M8 33h48v19a5 5 0 0 1-5 5H13a5 5 0 0 1-5-5z" fill="#a8744a"/>' +
+    '<path d="M8 33h48v5H8z" fill="#8a5d39"/>' +
+    '<g fill="none" stroke="#f3d9b5" stroke-width="2.6" stroke-linecap="round"><path d="M32 33v19"/><path d="M32 40c-4 2-8 3-12 9"/><path d="M32 42c4 2 9 3 12 8"/><path d="M24 45c-3 0-5 2-6 4"/><path d="M40 46c3 0 5 1 6 3"/></g>' +
+    '<path d="M32 34V18" stroke="#2e8a4e" stroke-width="4" stroke-linecap="round"/>' +
+    '<path d="M31 22C26 10 14 9 10 12c2 9 12 14 21 10z" fill="#3fa360" transform="translate(0 2)"/>' +
+    '<path d="M31 22C26 10 14 9 10 12c2 9 12 14 21 10z" fill="#6fd38b"/>' +
+    '<path d="M33 19c4-12 16-14 21-11-1 9-11 15-21 11z" fill="#3fa360" transform="translate(0 2)"/>' +
+    '<path d="M33 19c4-12 16-14 21-11-1 9-11 15-21 11z" fill="#8be3a2"/>' +
+    glans('M14 13c4 1 8 3 11 6') + glans('M50 9c-4 1-8 3-11 7'),
+
   beheer: schaduw() +
     `<path d="${tandwiel(32, 32, 19, 25)}" fill="#4f5d7d" stroke="#4f5d7d" stroke-width="3" stroke-linejoin="round" transform="translate(0 3)"/>` +
     `<path d="${tandwiel(32, 32, 19, 25)}" fill="#7184ad" stroke="#7184ad" stroke-width="3" stroke-linejoin="round"/>` +

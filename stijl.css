@@ -135,6 +135,7 @@ button.licht{background:var(--zand);color:var(--tekst)}
 .begin .tegel[data-app=fotoalbum]{--a:#6fb6ff;--b:#3b82f0}
 .begin .tegel[data-app=uitjeskaart]{--a:#4fd6c6;--b:#17a99a}
 .begin .tegel[data-app=klusjes]{--a:#6fd3ff;--b:#2aa6e8}
+.begin .tegel[data-app=systemisch]{--a:#8fcf9f;--b:#3f8a63}
 .begin .tegel[data-app=beheer]{--a:#b0bccf;--b:#7f8ea8}
 @media (max-width:600px){
   .begin .tegels{grid-template-columns:repeat(3,1fr);gap:10px}

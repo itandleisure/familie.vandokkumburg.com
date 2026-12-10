@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Innerlijke reis · Familie Van Dokkumburg</title>
+<meta name="theme-color" content="#2f5d50">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../stijl.css">
+<link rel="stylesheet" href="systemisch.css">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<style>html:not(.vdk-ok){visibility:hidden}</style>
+<script type="module">
+  import { poort } from '../sessie.js';
+  poort('systemisch');
+</script>
+</head>
+<body class="wortels">
+<header><a class="terug" href="../">← Terug</a><h1 id="titel">🌱 Innerlijke reis</h1><span></span></header>
+<main>
+  <section class="blok inzicht" aria-labelledby="kopInzicht">
+    <h2 id="kopInzicht">✨ Inzicht van de dag</h2>
+    <blockquote id="inzicht"></blockquote>
+    <div class="rij"><button type="button" id="inzichtVorige" class="licht klein" aria-label="Vorige">‹</button><span id="inzichtDag" class="zacht klein"></span><button type="button" id="inzichtVolgende" class="licht klein" aria-label="Volgende">›</button></div>
+  </section>
+
+  <section class="blok" aria-labelledby="kopReflectie">
+    <h2 id="kopReflectie">📝 Reflectie</h2>
+    <p id="vraag" class="vraag"></p>
+    <textarea id="aantekening" rows="5" placeholder="Schrijf op wat er bij je opkomt…"></textarea>
+    <div class="rij"><span id="bewaard" class="zacht klein"></span></div>
+    <details id="eerder" class="eerder" hidden>
+      <summary>Eerdere aantekeningen</summary>
+      <div id="eerderLijst"></div>
+    </details>
+  </section>
+
+  <section class="blok" aria-labelledby="kopOefeningen">
+    <h2 id="kopOefeningen">🎧 Oefeningen</h2>
+    <p class="zacht klein">Korte ingesproken meditaties en opstellingsoefeningen. Doe ze waar je even rustig kunt zitten of staan.</p>
+    <div id="oefeningen" class="oefeningen"></div>
+  </section>
+
+  <section class="blok" aria-labelledby="kopLinks">
+    <h2 id="kopLinks">📺 Luisteren en kijken</h2>
+    <p class="zacht klein">Podcasts, YouTube-video's, Spotify en websites die je wilt bewaren. Tik ✓ als je het gezien of gehoord hebt.</p>
+    <div id="links" class="links"></div>
+    <button type="button" id="linkErbij" class="klein">➕ Link toevoegen</button>
+    <form id="linkForm" class="linkform" hidden>
+      <input type="url" name="url" placeholder="Plak de link (YouTube, Spotify, podcast, website)" required>
+      <input type="text" name="titel" placeholder="Titel, bijv. Interview over familieopstellingen" maxlength="200" required>
+      <textarea name="notitie" rows="2" placeholder="Waarom wil je dit bewaren? (mag leeg)" maxlength="1000"></textarea>
+      <div class="rij"><button type="submit">Bewaren</button><button type="button" id="linkAnnuleer" class="licht">Annuleren</button></div>
+    </form>
+  </section>
+  <p id="melding" class="melding"></p>
+</main>
+<p class="versie zacht">Innerlijke reis · <span id="versieNr">versie 1</span></p>
+<script type="module" src="systemisch.js"></script>
+</body>
+</html>
