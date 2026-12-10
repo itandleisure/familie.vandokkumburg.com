@@ -66,7 +66,7 @@ const opnames = {};
 // welke er al zijn, staat in geluid/lijst.json (bijgehouden door de workflow Oefeningen inspreken).
 export function toonOefeningen(doel, OEFENINGEN, GROEPEN = []) {
   tekenOefeningen(doel, OEFENINGEN, GROEPEN);
-  fetch('geluid/lijst.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).catch(() => ({}))
+  fetch('geluid/lijst.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}))
     .then(l => { for (const o of OEFENINGEN) opnames[o.id] = !!l[o.id]; });
 }
 
