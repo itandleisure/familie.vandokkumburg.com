@@ -67,6 +67,7 @@ async function laad() {
   toonVersies(mijn);
   toonMijnSpeeltijd(ik);
   toonSnelKiezen(ik);
+  markeerOffline();
 
   $('#beheerKnop').hidden = ik.rol !== 'ouder';
   toonBeheer(ik.rol === 'ouder' && location.hash === '#beheer', ik.id);
@@ -574,3 +575,28 @@ import('./updates.js').then(m => m.updates({
   huidig: Number(document.getElementById('versieNr').textContent.match(/\d+/)[0]),
   bron: 'index.html', patroon: /id="versieNr">versie (\d+)/, knop: document.getElementById('updates'), sleutel: 'familie',
 })).catch(() => {});
+
+// Zonder internet (vliegtuigmodus): tegels die gegevens van internet nodig hebben grijs, met "Niet zonder internet".
+// Getest offline: Klusjes, Fotoalbum, Uitjeskaart en Filmpjes blijven anders op "Even laden…" staan; Beheer ook.
+// Games, Leren en Eten werken wel offline. Zodra er weer internet is, worden de tegels vanzelf weer normaal.
+const ALLEEN_ONLINE = ['klusjes', 'fotoalbum', 'uitjeskaart', 'filmpjes', 'beheer'];
+function markeerOffline() {
+  const offline = navigator.onLine === false;
+  document.querySelectorAll('#tegels .tegel:not(.snel)').forEach(t => {
+    if (!ALLEEN_ONLINE.includes(t.dataset.app)) return;
+    t.classList.toggle('offline', offline);
+    let l = t.querySelector('.offlineLabel');
+    if (offline && !l) t.insertAdjacentHTML('beforeend', '<span class="offlineLabel">Niet zonder internet</span>');
+    if (!offline && l) l.remove();
+  });
+}
+window.addEventListener('online', markeerOffline);
+window.addEventListener('offline', markeerOffline);
+// Tik je toch op een grijze tegel, dan gebeurt er niets behalve een korte uitleg op de tegel zelf
+document.addEventListener('click', e => {
+  const t = e.target.closest?.('#tegels .tegel.offline');
+  if (!t) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const l = t.querySelector('.offlineLabel');
+  if (l) { l.textContent = 'Werkt alleen met internet'; setTimeout(() => { l.textContent = 'Niet zonder internet'; }, 2000); }
+}, true);

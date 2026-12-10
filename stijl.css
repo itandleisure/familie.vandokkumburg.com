@@ -193,3 +193,6 @@ a.knopgroot{display:inline-flex;align-items:center;justify-content:center;min-he
 .begin .tegel[data-snel=boodschappen]{--a:#6fd3ff;--b:#2aa6e8}
 .begin .tegel[data-snel=gezond]{--a:#ff9a9a;--b:#e8485a}
 .begin .tegel[data-snel=sporten]{--a:#6fb6ff;--b:#3b82f0}
+/* Zonder internet: tegels die internet nodig hebben grijs */
+.tegel.offline,.tegel.offline:hover,.tegel.offline:focus,.tegel.offline:active{filter:grayscale(1)!important;opacity:.55!important;border-top-color:#bbb}
+.tegel .offlineLabel{display:block;margin-top:2px;font-size:.72rem;color:#333;font-weight:700}
