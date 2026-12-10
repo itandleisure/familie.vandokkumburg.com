@@ -16,7 +16,7 @@ const LIJST = join(MAP, 'lijst.json');
 const SLEUTEL = process.env.ELEVENLABS_API_KEY;
 const STEM = process.env.ELEVENLABS_STEM_INNERLIJK || '5pgkLSuItdAOUCjok3EW'; // Daantje
 const MODEL = process.env.ELEVENLABS_MODEL || 'eleven_v4';
-const STILTE = 4; // seconden stilte bij elke [pauze]
+const STILTE = 6; // seconden stilte bij elke [pauze]
 if (!SLEUTEL) { console.log('Geen ELEVENLABS_API_KEY; niets te doen.'); process.exit(0); }
 
 await mkdir(MAP, { recursive: true });

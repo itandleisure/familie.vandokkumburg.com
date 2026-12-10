@@ -83,6 +83,8 @@ function speel(el) {
   const knop = el.querySelector('.speel'), balk = el.querySelector('.voortgang'), streep = balk.querySelector('i');
   knop.textContent = '■'; balk.hidden = false; streep.style.width = '0';
   const klaar = () => { if (speelt?.id === id) stopAlles(); };
+  // Nog geen opname? Dan meteen voorlezen, nog binnen de tik (anders blokkeert de iPhone het voorlezen)
+  if (opnames[id] === false) { const stem = leesVoor(o, streep, klaar); speelt = { id, stop: () => stem.stop() }; return; }
   const audio = new Audio(`geluid/${id}.mp3`);
   let stem = null;
   audio.addEventListener('timeupdate', () => { if (audio.duration) streep.style.width = (100 * audio.currentTime / audio.duration) + '%'; });
@@ -102,13 +104,17 @@ function leesVoor(o, streep, klaar) {
     streep.style.width = (100 * i / delen.length) + '%';
     const u = new SpeechSynthesisUtterance(delen[i++]);
     u.lang = 'nl-NL'; u.rate = 0.85; if (nl) u.voice = nl;
-    u.onend = () => { wacht = setTimeout(volgende, 3000); };
+    u.onend = () => { wacht = setTimeout(volgende, 6000); };
     speechSynthesis.speak(u);
   };
   volgende();
   return { stop() { gestopt = true; clearTimeout(wacht); speechSynthesis.cancel(); } };
 }
 tekenOefeningen();
+// Welke opnames staan er al? (geluid/lijst.json wordt bijgehouden door de workflow Oefeningen inspreken)
+const opnames = {};
+fetch('geluid/lijst.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).catch(() => ({}))
+  .then(l => { for (const o of OEFENINGEN) opnames[o.id] = !!l[o.id]; });
 
 // ---------- Luisteren en kijken ----------
 function soortVan(url) {
