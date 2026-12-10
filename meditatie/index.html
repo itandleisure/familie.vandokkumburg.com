@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meditatie · Familie Van Dokkumburg</title>
+<meta name="theme-color" content="#1f4e79">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../stijl.css">
+<link rel="stylesheet" href="../systemisch/systemisch.css">
+<link rel="stylesheet" href="meditatie.css">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<style>html:not(.vdk-ok){visibility:hidden}</style>
+<script type="module">
+  import { poort } from '../sessie.js';
+  poort('meditatie');
+</script>
+</head>
+<body class="wortels meditatie">
+<header><a class="terug" href="../">← Terug</a><h1 id="titel"><span class="kopicoon" id="kopIcoon">🧘</span>Meditatie</h1><span></span></header>
+<main>
+  <section class="blok inzicht">
+    <h2><span class="bol">🌿</span>Even voor jezelf</h2>
+    <blockquote>Zoek een rustige plek, zet je telefoon op stil en kies wat je nu nodig hebt.</blockquote>
+  </section>
+  <section class="blok" aria-labelledby="kopMeditaties">
+    <h2 id="kopMeditaties"><span class="bol" style="--c1:#b6a6ff;--c2:#7d63f0">🎧</span>Meditaties</h2>
+    <p class="zacht klein">Ingesproken door Daantje. De slaapmeditaties hebben lange stiltes, zodat je rustig kunt wegzakken.</p>
+    <div id="oefeningen"></div>
+  </section>
+</main>
+<p class="versie zacht">Meditatie · <span id="versieNr">versie 1</span></p>
+<script type="module" src="meditatie.js"></script>
+</body>
+</html>

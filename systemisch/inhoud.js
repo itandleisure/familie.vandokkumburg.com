@@ -316,70 +316,6 @@ Vraag je af: wat zou een goede plek zijn, voor iedereen? Schuif rustig iets bij,
 Kijk nog één keer naar het nieuwe beeld. Maak er gerust een foto van, als je het wilt bewaren. [pauze]
 Adem diep in. En weer uit. Zet de voorwerpen daarna terug op hun eigen plek.`,
   },
-  {
-    id: 'slaap-zwaar-worden', titel: 'Zwaar worden in je bed', duur: '± 6 min', icoon: '🛏️', stilte: 15,
-    uitleg: 'Je lichaam stukje voor stukje laten ontspannen, tot je wegzakt.',
-    tekst: `Ga lekker liggen, zoals je altijd in slaap valt. Trek de deken goed over je heen. [pauze]
-Je hoeft nu niets meer te doen vandaag. Alles mag blijven liggen tot morgen. [pauze]
-Adem rustig in door je neus. En laat de adem langzaam weer gaan. Nog een keer. In, en lang uit. [pauze]
-Breng je aandacht naar je voeten. Laat ze zwaar worden. Zo zwaar, dat ze een beetje in het matras zakken. [pauze]
-Die zwaarte trekt langzaam omhoog. In je enkels. Je kuiten. Je knieën. Je benen worden warm en zwaar. [pauze]
-Je bovenbenen ontspannen. Je heupen zakken een beetje weg in het bed. [pauze]
-Voel je buik. Die gaat vanzelf op en neer. Je hoeft er niets aan te doen. [pauze]
-Je rug wordt zacht. Wervel voor wervel geef je je over aan het bed onder je. Het bed draagt je. [pauze]
-Je borst wordt rustig. Je schouders zakken. Een beetje verder nog. [pauze]
-De zwaarte stroomt door je armen naar beneden. Je bovenarmen. Je ellebogen. Je handen. Je vingers worden warm. [pauze]
-Je nek ontspant. Je hoofd ligt zwaar in het kussen. [pauze]
-Laat je kaken los. Je tong rust in je mond. Je wangen worden zacht. [pauze]
-Je ogen worden zwaar. Het gebied tussen je wenkbrauwen wordt glad en stil. [pauze]
-Je hele lichaam is nu zwaar en warm. Van je kruin tot je tenen. [pauze]
-Als er gedachten komen, laat ze voorbij drijven. Als wolkjes. Je hoeft ze niet vast te houden. [pauze]
-Je bent veilig. Je ligt goed. Er hoeft niets meer. [pauze]
-Adem in. En adem uit. [pauze]
-En laat je nu meezakken. Dieper. En dieper. In een rustige slaap.`,
-  },
-  {
-    id: 'slaap-pad-naar-zee', titel: 'Een pad naar de zee', duur: '± 6 min', icoon: '🌊', stilte: 15,
-    uitleg: 'Een rustige wandeling in je verbeelding, naar het water.',
-    tekst: `Ga lekker liggen. Sluit je ogen. Adem een paar keer rustig in en uit. [pauze]
-Stel je voor dat het avond is. De lucht is warm, en de zon staat al laag. [pauze]
-Je loopt over een smal zandpad, tussen de duinen. Je voeten zijn bloot. Het zand is zacht en nog een beetje warm. [pauze]
-Je hoort het zachte ruisen van de zee, nog een eind verderop. Elke stap brengt je er een beetje dichterbij. [pauze]
-Er waait een lichte wind. Het helmgras beweegt langzaam heen en weer. [pauze]
-Het pad gaat omhoog, over de laatste duin. En dan zie je de zee. Groot, en rustig. [pauze]
-De lucht is oranje en roze. Het water glinstert in het laatste licht. [pauze]
-Je loopt naar beneden, het strand op. Het zand wordt koeler, en een beetje vochtig. [pauze]
-Je zoekt een plekje uit, en gaat zitten. Dan ga je liggen. Het zand vormt zich precies naar je lichaam. [pauze]
-Je luistert naar de golven. Ze komen aan. En ze gaan weer terug. Aan. En terug. [pauze]
-Adem mee met de golven. Inademen als het water aankomt. Uitademen als het weer wegtrekt. [pauze]
-Bij elke golf neemt het water iets van de dag mee. Een gedachte. Een zorg. Een spanning. [pauze]
-Je hoeft niets vast te houden. De zee neemt het mee, ver weg. [pauze]
-De lucht wordt langzaam donkerder. De eerste sterren verschijnen. [pauze]
-Je bent warm en veilig. De golven blijven komen, rustig en regelmatig. [pauze]
-Aan. En terug. [pauze]
-Aan. En terug. [pauze]
-En je zakt weg, met de zee, in een diepe en rustige slaap.`,
-  },
-  {
-    id: 'slaap-aftellen', titel: 'Aftellen naar de slaap', duur: '± 5 min', icoon: '🌙', stilte: 15,
-    uitleg: 'Langzaam aftellen van tien naar één, met elke tel een stukje dieper.',
-    tekst: `Ga lekker liggen, op je zij of op je rug. Laat je hoofd zwaar worden in het kussen. [pauze]
-We gaan zo langzaam aftellen, van tien naar één. Bij elke tel zak je een stukje dieper weg. Je hoeft niets te doen, alleen te luisteren. [pauze]
-Adem rustig in. En laat het lang uit. [pauze]
-Tien. Je lichaam wordt zwaar. [pauze]
-Negen. Je schouders zakken. Je hoeft niets meer te dragen. [pauze]
-Acht. Je adem wordt vanzelf rustiger. [pauze]
-Zeven. Je handen worden warm en zwaar. [pauze]
-Zes. De geluiden om je heen klinken verder weg. [pauze]
-Vijf. Je bent halverwege. Alles wordt zachter. [pauze]
-Vier. Je gedachten worden trager. Ze mogen gaan. [pauze]
-Drie. Je zakt dieper weg in het bed. [pauze]
-Twee. Alles is goed zoals het is. [pauze]
-Eén. Helemaal rust. [pauze]
-Blijf hier maar liggen. Warm. Zwaar. Veilig. [pauze]
-Er hoeft niets meer. Je mag nu slapen. [pauze]
-Slaap lekker.`,
-  },
 ];
 
 // Volgorde en kopjes van de oefeningen op de pagina. Een oefening die nergens staat, komt onder 'Overig'.
@@ -388,7 +324,6 @@ export const GROEPEN = [
   { naam: 'Je plek in de familie', ids: ['broers-zussen', 'lege-stoel', 'partner-evenwicht', 'kinderen-zegen'] },
   { naam: 'Voelen en loslaten', ids: ['terug-geven', 'verdriet-ruimte', 'grens-voelen', 'adem-en-lijf'] },
   { naam: 'Zelf opstellen', ids: ['plek-innemen', 'vloer-opstelling', 'tafel-opstelling', 'uit-een-plek-stappen'] },
-  { naam: 'Slapen', ids: ['slaap-zwaar-worden', 'slaap-pad-naar-zee', 'slaap-aftellen'] },
   { naam: 'Begin en einde van de dag', ids: ['ochtend-ja', 'opruimen', 'dag-afsluiten'] },
 ];
 

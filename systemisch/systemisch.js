@@ -4,6 +4,7 @@
 import { sb } from '../sessie.js';
 import { icoon } from '../iconen.js';
 import { INZICHTEN, VRAGEN, OEFENINGEN, GROEPEN, dagNummer } from './inhoud.js';
+import { toonOefeningen } from './speler.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -56,71 +57,8 @@ function tekenEerder() {
   $('#eerderLijst').innerHTML = l.map(r => `<div class="notitie"><small>${esc(mooi(r.datum))}</small><i>${esc(r.vraag)}</i><p>${esc(r.tekst)}</p></div>`).join('');
 }
 
-// ---------- Oefeningen: mp3 uit geluid/ als die er is, anders leest de browser voor ----------
-let speelt = null; // { id, stop() }
-function tekenOefeningen() {
-  const kaart = o => `
-    <div class="oefening" data-id="${o.id}">
-      <div class="oicoon">${o.icoon}</div>
-      <div><b>${esc(o.titel)}</b><small>${esc(o.duur)} · ${esc(o.uitleg)}</small></div>
-      <button type="button" class="speel" aria-label="Afspelen">▶</button>
-      <div class="voortgang" hidden><i></i></div>
-      <details><summary>Tekst lezen</summary><p>${esc(o.tekst.replace(/\s*\[pauze\]\s*/g, '\n\n'))}</p></details>
-    </div>`;
-  const ingedeeld = new Set(GROEPEN.flatMap(g => g.ids));
-  const groepen = [...GROEPEN, { naam: 'Overig', ids: OEFENINGEN.filter(o => !ingedeeld.has(o.id)).map(o => o.id) }];
-  $('#oefeningen').innerHTML = groepen.filter(g => g.ids.length).map((g, i) => {
-    const l = g.ids.map(id => OEFENINGEN.find(o => o.id === id)).filter(Boolean);
-    return l.length ? `<details class="groep" ${i === 0 ? 'open' : ''}><summary>${esc(g.naam)} <small>${l.length}</small></summary><div class="oefeningen">${l.map(kaart).join('')}</div></details>` : '';
-  }).join('');
-  for (const el of document.querySelectorAll('.oefening')) el.querySelector('.speel').addEventListener('click', () => speel(el));
-}
-function stopAlles() {
-  if (!speelt) return;
-  speelt.stop();
-  const el = document.querySelector(`.oefening[data-id="${speelt.id}"]`);
-  if (el) { el.querySelector('.speel').textContent = '▶'; el.querySelector('.voortgang').hidden = true; }
-  speelt = null;
-}
-function speel(el) {
-  const id = el.dataset.id, o = OEFENINGEN.find(x => x.id === id);
-  if (speelt?.id === id) { stopAlles(); return; }
-  stopAlles();
-  const knop = el.querySelector('.speel'), balk = el.querySelector('.voortgang'), streep = balk.querySelector('i');
-  knop.textContent = '■'; balk.hidden = false; streep.style.width = '0';
-  const klaar = () => { if (speelt?.id === id) stopAlles(); };
-  // Nog geen opname? Dan meteen voorlezen, nog binnen de tik (anders blokkeert de iPhone het voorlezen)
-  if (opnames[id] === false) { const stem = leesVoor(o, streep, klaar); speelt = { id, stop: () => stem.stop() }; return; }
-  const audio = new Audio(`geluid/${id}.mp3`);
-  let stem = null;
-  audio.addEventListener('timeupdate', () => { if (audio.duration) streep.style.width = (100 * audio.currentTime / audio.duration) + '%'; });
-  audio.addEventListener('ended', klaar);
-  audio.addEventListener('error', () => { if (speelt?.id === id && !stem) stem = leesVoor(o, streep, klaar); });
-  speelt = { id, stop: () => { audio.pause(); stem?.stop(); } };
-  audio.play().catch(() => { if (speelt?.id === id && !stem) stem = leesVoor(o, streep, klaar); });
-}
-// Terugval zonder mp3: de browser leest zin voor zin voor, met een stilte bij elke [pauze]
-function leesVoor(o, streep, klaar) {
-  const delen = o.tekst.split('[pauze]').map(s => s.trim()).filter(Boolean);
-  let i = 0, gestopt = false, wacht = null;
-  const nl = speechSynthesis.getVoices().find(v => v.lang?.startsWith('nl'));
-  const volgende = () => {
-    if (gestopt) return;
-    if (i >= delen.length) { klaar(); return; }
-    streep.style.width = (100 * i / delen.length) + '%';
-    const u = new SpeechSynthesisUtterance(delen[i++]);
-    u.lang = 'nl-NL'; u.rate = 0.85; if (nl) u.voice = nl;
-    u.onend = () => { wacht = setTimeout(volgende, (o.stilte || 6) * 1000); };
-    speechSynthesis.speak(u);
-  };
-  volgende();
-  return { stop() { gestopt = true; clearTimeout(wacht); speechSynthesis.cancel(); } };
-}
-tekenOefeningen();
-// Welke opnames staan er al? (geluid/lijst.json wordt bijgehouden door de workflow Oefeningen inspreken)
-const opnames = {};
-fetch('geluid/lijst.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).catch(() => ({}))
-  .then(l => { for (const o of OEFENINGEN) opnames[o.id] = !!l[o.id]; });
+// ---------- Oefeningen (speler gedeeld met Meditatie) ----------
+toonOefeningen($('#oefeningen'), OEFENINGEN, GROEPEN);
 
 // ---------- Luisteren en kijken ----------
 function soortVan(url) {

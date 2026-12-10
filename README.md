@@ -113,3 +113,8 @@ In Beheer onder de knop "Wie mag waarbij?", bij "Nieuw account". Dat loopt via d
 - Alle teksten staan in `systemisch/inhoud.js`, in eigen woorden (niets overgenomen uit boeken zoals De Fontein); bij een gedachte die op iemands werk leunt staat "naar …". Nieuwe regel achteraan = vanzelf mee in de rij.
 - Links en aantekeningen zijn per account en privé (ook een andere ouder ziet ze niet). Database: `supabase/systemisch.sql` (schema `systemisch`, functies `systemisch_*`).
 - **Ingesproken oefeningen**: de workflow *Oefeningen inspreken* (`gereedschap/maak-oefeningen.mjs`) zet elke oefening met ElevenLabs om naar `systemisch/geluid/<id>.mp3`, met 6 seconden stilte bij elke `[pauze]` (slaapmeditaties 15 seconden, veld `stilte`). Stem: Daantje (zelfde als Leren), model Eleven v4. Nodig: secret `ELEVENLABS_API_KEY` in deze repo (Settings → Secrets and variables → Actions, dezelfde sleutel als bij Leren); daarna Actions → Oefeningen inspreken → Run workflow. Zolang er geen mp3 is, leest de browser de tekst voor.
+
+## Meditatie
+- Tegel **Meditatie** (`/meditatie/`, app-id `meditatie`): ingesproken meditaties in groepjes (Even rust, Dieper ontspannen, Slapen), met dezelfde speler als Innerlijke reis (`systemisch/speler.js`). Later kan bijvoorbeeld yoga erbij.
+- Teksten in `meditatie/inhoud.js` (eigen woorden; `stilte` = seconden per `[pauze]`, slaapmeditaties 15). De workflow *Oefeningen inspreken* maakt ook hier de mp3's (`meditatie/geluid/`).
+- Geen eigen tabellen. Alleen het vinkje: `supabase/meditatie.sql` (voegt `meditatie` toe aan de toegestane onderdelen en geeft Frans het vinkje).
