@@ -2,6 +2,7 @@
 // Inzicht van de dag, Reflectie (vraag van de dag met eigen aantekening), Oefeningen (ingesproken) en Luisteren en kijken.
 // Gegevens per account in Supabase (supabase/systemisch.sql); de vaste teksten staan in inhoud.js.
 import { sb } from '../sessie.js';
+import { icoon } from '../iconen.js';
 import { INZICHTEN, VRAGEN, OEFENINGEN, dagNummer } from './inhoud.js';
 
 const $ = s => document.querySelector(s);
@@ -10,6 +11,7 @@ const vandaag = new Date();
 const datum = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const mooi = s => new Date(s + 'T12:00').toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
 const dag = dagNummer(vandaag);
+$('#kopIcoon').innerHTML = icoon('systemisch') || '🌱';
 const melding = t => { $('#melding').textContent = t || ''; };
 
 await (window.vdkIk ? null : new Promise(r => addEventListener('vdk-ingelogd', r, { once: true })));
