@@ -1,4 +1,4 @@
-/* Wortels: rustige aardetinten, groen als jonge scheut */
+/* Innerlijke reis: rustige aardetinten, groen als jonge scheut */
 .wortels{--groen:#2f5d50;--licht:#e7efe9;--aarde:#8a6a4f;background:#f6f3ee}
 .wortels header{background:var(--groen)}
 .wortels header .terug{color:#fff;text-decoration:none;font-weight:600;padding:6px 4px}

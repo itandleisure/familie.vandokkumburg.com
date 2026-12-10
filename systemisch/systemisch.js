@@ -1,4 +1,4 @@
-// Wortels: persoonlijke plek voor familieopstellingen en systemisch werk.
+// Innerlijke reis: persoonlijke plek voor familieopstellingen en systemisch werk.
 // Inzicht van de dag, Reflectie (vraag van de dag met eigen aantekening), Oefeningen (ingesproken) en Luisteren en kijken.
 // Gegevens per account in Supabase (supabase/systemisch.sql); de vaste teksten staan in inhoud.js.
 import { sb } from '../sessie.js';

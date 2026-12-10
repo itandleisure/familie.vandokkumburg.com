@@ -1,4 +1,4 @@
-// Vaste inhoud van Wortels. Alles in eigen woorden geschreven; geen tekst overgenomen uit boeken.
+// Vaste inhoud van Innerlijke reis. Alles in eigen woorden geschreven; geen tekst overgenomen uit boeken.
 // Bij een gedachte die op het werk van iemand anders leunt staat "naar …" erbij.
 // Meer erbij? Zet een regel achteraan; de volgorde per dag schuift dan vanzelf mee.
 

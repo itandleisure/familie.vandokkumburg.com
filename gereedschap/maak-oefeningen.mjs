@@ -1,8 +1,8 @@
-// Zet de oefeningen van Wortels (systemisch/inhoud.js) om naar mp3 met ElevenLabs, met echte stiltes bij [pauze].
+// Zet de oefeningen van Innerlijke reis (systemisch/inhoud.js) om naar mp3 met ElevenLabs, met echte stiltes bij [pauze].
 // Elk stukje tussen twee pauzes wordt apart ingesproken; ffmpeg plakt ze aan elkaar met STILTE seconden ertussen.
 // Alleen oefeningen waarvan de tekst, stem of het model veranderde kosten tegoed (bijgehouden in systemisch/geluid/lijst.json).
 // Draait in GitHub Actions (.github/workflows/oefeningen.yml). Nodig: secret ELEVENLABS_API_KEY.
-//   ELEVENLABS_STEM_WORTELS  optioneel: voice_id (standaard Daantje, dezelfde stem als in Leren)
+//   ELEVENLABS_STEM_INNERLIJK  optioneel: voice_id (standaard Daantje, dezelfde stem als in Leren)
 //   ELEVENLABS_MODEL         optioneel: standaard eleven_v4
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile, rm } from 'node:fs/promises';
@@ -14,7 +14,7 @@ import { OEFENINGEN } from '../systemisch/inhoud.js';
 const MAP = join(dirname(fileURLToPath(import.meta.url)), '..', 'systemisch', 'geluid');
 const LIJST = join(MAP, 'lijst.json');
 const SLEUTEL = process.env.ELEVENLABS_API_KEY;
-const STEM = process.env.ELEVENLABS_STEM_WORTELS || '5pgkLSuItdAOUCjok3EW'; // Daantje
+const STEM = process.env.ELEVENLABS_STEM_INNERLIJK || '5pgkLSuItdAOUCjok3EW'; // Daantje
 const MODEL = process.env.ELEVENLABS_MODEL || 'eleven_v4';
 const STILTE = 4; // seconden stilte bij elke [pauze]
 if (!SLEUTEL) { console.log('Geen ELEVENLABS_API_KEY; niets te doen.'); process.exit(0); }

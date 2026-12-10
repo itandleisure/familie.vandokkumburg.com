@@ -1,4 +1,4 @@
-# Wortels: zet de ingesproken oefeningen (systemisch/inhoud.js) om naar mp3 met ElevenLabs (gereedschap/maak-oefeningen.mjs).
+# Innerlijke reis: zet de ingesproken oefeningen (systemisch/inhoud.js) om naar mp3 met ElevenLabs (gereedschap/maak-oefeningen.mjs).
 # Nodig: secret ELEVENLABS_API_KEY in deze repo (dezelfde sleutel als in de repo van Leren). Zonder secret doet hij niets.
 name: Oefeningen inspreken
 on:
@@ -16,12 +16,12 @@ jobs:
     runs-on: ubuntu-latest
     env:
       ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-      ELEVENLABS_STEM_WORTELS: ${{ vars.ELEVENLABS_STEM_WORTELS }}
+      ELEVENLABS_STEM_INNERLIJK: ${{ vars.ELEVENLABS_STEM_INNERLIJK }}
       ELEVENLABS_MODEL: ${{ vars.ELEVENLABS_MODEL }}
     steps:
       - name: Geen sleutel ingesteld
         if: env.ELEVENLABS_API_KEY == ''
-        run: echo "::notice::Zet eerst het secret ELEVENLABS_API_KEY (zie README, kopje Wortels)."
+        run: echo "::notice::Zet eerst het secret ELEVENLABS_API_KEY (zie README, kopje Innerlijke reis)."
       # Zelf klonen: deze repo gebruikt SHA-256, daar kan actions/checkout niet mee overweg.
       - name: Repo ophalen
         if: env.ELEVENLABS_API_KEY != ''
@@ -44,5 +44,5 @@ jobs:
           if git diff --cached --quiet; then echo "Niets nieuws."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Wortels: oefeningen ingesproken"
+          git commit -m "Innerlijke reis: oefeningen ingesproken"
           for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done

@@ -1,6 +1,6 @@
--- Systemisch werk (werknaam "Wortels"): persoonlijke tegel voor familieopstellingen en systemisch werk.
+-- Systemisch werk ("Innerlijke reis"): persoonlijke tegel voor familieopstellingen en systemisch werk.
 -- Inzicht van de dag, Luisteren en kijken (eigen links), Reflectie (vraag van de dag met eigen aantekening)
--- en korte ingesproken oefeningen. Alleen zichtbaar met het vinkje Wortels bij "Wie mag waarbij?".
+-- en korte ingesproken oefeningen. Alleen zichtbaar met het vinkje Innerlijke reis bij "Wie mag waarbij?".
 -- Alles is per account: links en aantekeningen zijn alleen van jezelf, ook een andere ouder ziet ze niet.
 -- Alles staat in schema systemisch (niet in de API). De app praat via functies in public.
 -- Mag vaker gedraaid worden.

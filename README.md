@@ -107,8 +107,8 @@ In Beheer onder de knop "Wie mag waarbij?", bij "Nieuw account". Dat loopt via d
 - De oude Uitjes uit Gezin (tabel `outings`) zijn eenmalig overgenomen, met foto en "wat vonden we ervan" als eerste reactie. Gezin stuurt `#uitjes` door naar de Uitjeskaart.
 - Opslag: privé bucket `uitjeskaart` (`<plek>/<foto>.jpg` en `_klein.jpg`), tijdelijke links van een uur. Database: `supabase/uitjeskaart.sql` (schema `uitjeskaart`, functies `uitjeskaart_*`). Eigen versienummer onderaan (`uitjeskaart/index.html`).
 
-## Wortels (familieopstellingen en systemisch werk)
-- Tegel **Wortels** (`/systemisch/`, app-id `systemisch`; de naam staat alleen in `APPS` in `sessie.js` en in `systemisch/index.html`). Alleen zichtbaar met het vinkje Wortels bij "Wie mag waarbij?" (alleen Frans). Staat niet standaard aan bij een nieuw account.
+## Innerlijke reis (familieopstellingen en systemisch werk)
+- Tegel **Innerlijke reis** (`/systemisch/`, app-id `systemisch`; de naam staat alleen in `APPS` in `sessie.js` en in `systemisch/index.html`). Alleen zichtbaar met het vinkje Innerlijke reis bij "Wie mag waarbij?" (alleen Frans). Staat niet standaard aan bij een nieuw account.
 - **Inzicht van de dag**: korte systemische gedachte, elke dag een andere (bladeren met ‹ ›). **Reflectie**: vraag van de dag met een eigen aantekening die vanzelf bewaard wordt, plus eerdere aantekeningen. **Oefeningen**: korte ingesproken meditaties en opstellingsoefeningen. **Luisteren en kijken**: eigen links naar YouTube, Spotify, podcasts en websites, met ✓ gezien.
 - Alle teksten staan in `systemisch/inhoud.js`, in eigen woorden (niets overgenomen uit boeken zoals De Fontein); bij een gedachte die op iemands werk leunt staat "naar …". Nieuwe regel achteraan = vanzelf mee in de rij.
 - Links en aantekeningen zijn per account en privé (ook een andere ouder ziet ze niet). Database: `supabase/systemisch.sql` (schema `systemisch`, functies `systemisch_*`).
