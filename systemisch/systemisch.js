@@ -102,7 +102,7 @@ function leesVoor(o, streep, klaar) {
     streep.style.width = (100 * i / delen.length) + '%';
     const u = new SpeechSynthesisUtterance(delen[i++]);
     u.lang = 'nl-NL'; u.rate = 0.85; if (nl) u.voice = nl;
-    u.onend = () => { wacht = setTimeout(volgende, 3000); };
+    u.onend = () => { wacht = setTimeout(volgende, 6000); };
     speechSynthesis.speak(u);
   };
   volgende();

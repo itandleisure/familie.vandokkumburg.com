@@ -72,7 +72,7 @@ export const VRAGEN = [
 // [pauze] = even stil (in het geluid een echte stilte, in de tekst een witregel).
 export const OEFENINGEN = [
   {
-    id: 'ouders-achter-je', titel: 'Je ouders achter je', duur: '± 4 min', icoon: '🌳',
+    id: 'ouders-achter-je', titel: 'Je ouders achter je', duur: '± 2 min', icoon: '🌳',
     uitleg: 'Een korte oefening om te voelen wie er achter je staan.',
     tekst: `Ga rustig zitten of staan. Zet je voeten stevig op de grond. [pauze]
 Adem een paar keer rustig in, en weer uit. Je hoeft niets te doen. [pauze]
@@ -85,7 +85,7 @@ Adem nog een keer diep in. En weer uit. [pauze]
 Als je klaar bent, open je je ogen. En neem je deze steun mee in je dag.`,
   },
   {
-    id: 'terug-geven', titel: 'Teruggeven wat niet van jou is', duur: '± 4 min', icoon: '🎒',
+    id: 'terug-geven', titel: 'Teruggeven wat niet van jou is', duur: '± 2 min', icoon: '🎒',
     uitleg: 'Voor als je merkt dat je iets draagt dat zwaarder voelt dan nodig.',
     tekst: `Ga rustig zitten. Sluit je ogen als dat prettig is. [pauze]
 Breng je aandacht naar je ademhaling. In, en uit. [pauze]
@@ -99,7 +99,7 @@ Adem rustig in. En weer uit. [pauze]
 Bedank jezelf voor deze oefening. Open langzaam je ogen.`,
   },
   {
-    id: 'plek-innemen', titel: 'Je eigen plek', duur: '± 3 min', icoon: '📍',
+    id: 'plek-innemen', titel: 'Je eigen plek', duur: '± 1,5 min', icoon: '📍',
     uitleg: 'Even landen op je eigen plek, bijvoorbeeld voor een sessie of een lesdag.',
     tekst: `Sta op, of ga rechtop zitten. [pauze]
 Voel je voeten. Voel de grond die je draagt. [pauze]
@@ -111,7 +111,7 @@ Als je straks met anderen werkt, laat hun verhaal dan bij hen. En blijf zelf hie
 Adem nog een keer diep in. En weer uit. Je bent er klaar voor.`,
   },
   {
-    id: 'representant-los', titel: 'Loslaten na een rol', duur: '± 2 min', icoon: '🍃',
+    id: 'representant-los', titel: 'Loslaten na een rol', duur: '± 1 min', icoon: '🍃',
     uitleg: 'Na een opstelling uit je rol als representant stappen.',
     tekst: `Je hebt net een plek ingenomen voor iemand anders. Dat mag je nu weer teruggeven. [pauze]
 Zet een stap opzij, uit de plek waar je stond. [pauze]
@@ -120,6 +120,63 @@ Zeg in jezelf: ik was een tijdje jouw plek. Nu ben ik weer mezelf. [pauze]
 Noem in gedachten je eigen naam. [pauze]
 Adem diep in. En blaas het rustig uit. [pauze]
 Kijk om je heen. Zie de ruimte, de mensen, het licht. Je bent weer hier.`,
+  },
+  {
+    id: 'voorouders-danken', titel: 'Dank aan je voorouders', duur: '± 3 min', icoon: '🕯️',
+    uitleg: 'Even stilstaan bij iedereen die het leven aan jou heeft doorgegeven.',
+    tekst: `Ga rustig zitten. Laat je schouders zakken. [pauze]
+Adem een paar keer rustig in, en langzaam weer uit. [pauze]
+Denk aan je ouders. Je hoeft niets van ze te vinden. Zie ze gewoon even voor je. [pauze]
+Achter hen staan je grootouders. Vier mensen, met elk hun eigen leven. Sommigen ken je goed, anderen bijna niet. [pauze]
+Daarachter hun ouders. En daar weer achter, steeds meer mensen. Boeren, handwerkers, moeders, vaders. Mensen die honger kenden, of oorlog, of geluk. [pauze]
+Ze hebben allemaal iets doorgegeven. Het leven. En vaak ook kracht, doorzetten, humor, zorg. [pauze]
+Zeg in jezelf: dank je wel. Wat jullie gedragen hebben, mag bij jullie blijven. Wat jullie gegeven hebben, neem ik aan. [pauze]
+Voel hoe het is om aan het eind van zo'n lange rij te staan. Je bent niet alleen. [pauze]
+En voor je staan misschien je kinderen. Aan hen geef jij het weer door, op jouw manier. [pauze]
+Adem nog een keer diep in. En weer uit. Neem deze rust mee.`,
+  },
+  {
+    id: 'lege-stoel', titel: 'Een plek voor wie ontbreekt', duur: '± 3 min', icoon: '🪑',
+    uitleg: 'Voor iemand die er niet meer is, of die nooit echt een plek kreeg.',
+    tekst: `Ga rustig zitten. Sluit je ogen als dat prettig voelt. [pauze]
+Breng je aandacht naar je adem. Je hoeft niets te veranderen. [pauze]
+Denk aan iemand uit je familie die ontbreekt. Iemand die overleden is. Een kindje dat niet geboren werd. Of iemand over wie nooit gesproken wordt. [pauze]
+Stel je voor dat er naast je een lege stoel staat. Nodig die persoon uit om daar te gaan zitten. [pauze]
+Kijk hem of haar vriendelijk aan. Wat zie je? Wat voel je? Alles mag er zijn: verdriet, liefde, boosheid, of gewoon stilte. [pauze]
+Zeg in jezelf: ik zie je. Jij hoort erbij. Jij hebt een plek in onze familie. [pauze]
+Blijf nog even zo samen zitten. [pauze]
+Merk wat er verandert in je lijf, nu deze persoon een plek heeft. [pauze]
+Zeg in jezelf: ik laat je nu weer gaan, en je blijft erbij horen. [pauze]
+Adem rustig in. En weer uit. Open langzaam je ogen.`,
+  },
+  {
+    id: 'adem-en-lijf', titel: 'Landen in je lijf', duur: '± 3 min', icoon: '🌬️',
+    uitleg: 'Een korte lichaamsscan, om te voelen wat er in je lijf zit.',
+    tekst: `Ga zitten of liggen, zo dat je lichaam gedragen wordt. [pauze]
+Adem rustig in door je neus. En langzaam uit door je mond. Nog een keer. [pauze]
+Breng je aandacht naar je voeten. Voel de grond, of de deken. Je hoeft niets te doen, alleen te merken. [pauze]
+Ga langzaam omhoog. Je benen. Je bekken. Je buik. Merk waar het zacht is, en waar het gespannen is. [pauze]
+Ga naar je borst. Voel hoe die beweegt als je ademt. [pauze]
+Je schouders. Je nek. Je kaken. Laat los wat los mag. [pauze]
+Vraag je af: waar in mijn lijf zit vandaag het meest? Leg daar in gedachten een hand op. [pauze]
+Zeg zachtjes tegen die plek: ik zie je. Je mag er zijn. [pauze]
+Adem naar die plek toe. In, en uit. [pauze]
+Voel nu je hele lichaam tegelijk. Van je voeten tot je kruin. Dit ben jij, hier, nu. [pauze]
+Als je klaar bent, beweeg je vingers en tenen. En kom rustig terug.`,
+  },
+  {
+    id: 'dag-afsluiten', titel: 'De dag teruggeven', duur: '± 2,5 min', icoon: '🌙',
+    uitleg: 'Voor het slapen: loslaten wat je vandaag van anderen hebt meegenomen.',
+    tekst: `Ga lekker liggen. Laat je hoofd zwaar worden in het kussen. [pauze]
+Adem rustig in. En lang uit. [pauze]
+Denk terug aan vandaag. Aan de mensen die je gesproken hebt. Thuis, op het werk, in de opleiding. [pauze]
+Misschien heb je iets van hen meegenomen. Een zorg. Een verhaal. Een gevoel dat niet van jou is. [pauze]
+Stel je voor dat je het in een klein bootje legt, op rustig water. [pauze]
+Zeg in jezelf: dit is van jou. Ik geef het je terug, met respect. [pauze]
+Kijk hoe het bootje langzaam wegdrijft. Je hoeft er niets meer mee. [pauze]
+Denk ook aan iets moois van vandaag. Een blik, een woord, een moment van rust. Dat mag je houden. [pauze]
+Adem nog een keer diep in. En laat alles uit. [pauze]
+De dag is klaar. Jij mag rusten.`,
   },
 ];
 
