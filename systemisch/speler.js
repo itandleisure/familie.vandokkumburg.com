@@ -7,14 +7,14 @@ function tekenOefeningen(doel, OEFENINGEN, GROEPEN) {
   const kaart = o => `
     <div class="oefening" data-id="${o.id}">
       <div class="oicoon">${o.icoon}</div>
-      <div><b>${esc(o.titel)}</b><small>${esc(o.duur)} · ${esc(o.uitleg)}</small></div>
+      <div><b>${esc(o.titel)}</b><small>${esc(o.duur)} · ${esc(o.uitleg)}</small><small class="offline" hidden>✓ Ook zonder internet</small></div>
       <button type="button" class="speel" aria-label="Afspelen">▶</button>
       <div class="voortgang" hidden><i></i></div>
       <details><summary>Tekst lezen</summary><p>${esc(o.tekst.replace(/\s*\[pauze\]\s*/g, '\n\n'))}</p></details>
     </div>`;
   const ingedeeld = new Set(GROEPEN.flatMap(g => g.ids));
   const groepen = [...GROEPEN, { naam: 'Overig', ids: OEFENINGEN.filter(o => !ingedeeld.has(o.id)).map(o => o.id) }];
-  doel.innerHTML = groepen.filter(g => g.ids.length).map((g, i) => {
+  doel.innerHTML = `<div class="bewaarbalk" hidden><span class="bewaartekst zacht klein"></span><button type="button" class="licht klein bewaarknop">⬇️ Alles bewaren voor zonder internet</button></div>` + groepen.filter(g => g.ids.length).map((g, i) => {
     const l = g.ids.map(id => OEFENINGEN.find(o => o.id === id)).filter(Boolean);
     return l.length ? `<details class="groep" ${i === 0 ? 'open' : ''}><summary>${esc(g.naam)} <small>${l.length}</small></summary><div class="oefeningen">${l.map(kaart).join('')}</div></details>` : '';
   }).join('');
@@ -35,11 +35,13 @@ function speel(el, OEFENINGEN) {
   knop.textContent = '■'; balk.hidden = false; streep.style.width = '0';
   const klaar = () => { if (speelt?.id === id) stopAlles(); };
   // Nog geen opname? Dan meteen voorlezen, nog binnen de tik (anders blokkeert de iPhone het voorlezen)
-  if (opnames[id] === false) { const stem = leesVoor(o, streep, klaar); speelt = { id, stop: () => stem.stop() }; return; }
+  // Zonder internet en deze opname is nog niet bewaard: ook dan meteen voorlezen
+  if (opnames[id] === false || (opnames[id] && navigator.onLine === false && !bewaard.has(id))) { const stem = leesVoor(o, streep, klaar); speelt = { id, stop: () => stem.stop() }; return; }
   const audio = new Audio(`geluid/${id}.mp3`);
   let stem = null;
   audio.addEventListener('timeupdate', () => { if (audio.duration) streep.style.width = (100 * audio.currentTime / audio.duration) + '%'; });
   audio.addEventListener('ended', klaar);
+  audio.addEventListener('playing', () => { if (navigator.onLine !== false) setTimeout(() => kijkBewaard(OEFENINGEN), 3000); }, { once: true });
   audio.addEventListener('error', () => { if (speelt?.id === id && !stem) stem = leesVoor(o, streep, klaar); });
   speelt = { id, stop: () => { audio.pause(); stem?.stop(); } };
   audio.play().catch(() => { if (speelt?.id === id && !stem) stem = leesVoor(o, streep, klaar); });
@@ -62,11 +64,49 @@ function leesVoor(o, streep, klaar) {
   return { stop() { gestopt = true; clearTimeout(wacht); speechSynthesis.cancel(); } };
 }
 const opnames = {};
+// Opnames die op dit toestel bewaard zijn (de service worker sw.js zet ze in cache 'familie-geluid' zodra ze een keer klinken)
+const bewaard = new Set();
+const GELUID = 'familie-geluid';
+const adres = id => new URL(`geluid/${id}.mp3`, location.href).href;
+let bezig = false;
+async function kijkBewaard(OEFENINGEN) {
+  if (!('caches' in window)) return;
+  const c = await caches.open(GELUID).catch(() => null);
+  if (!c) return;
+  for (const o of OEFENINGEN) if (opnames[o.id] && await c.match(adres(o.id))) bewaard.add(o.id);
+  tekenBewaard(OEFENINGEN);
+}
+function tekenBewaard(OEFENINGEN) {
+  const met = OEFENINGEN.filter(o => opnames[o.id]), n = met.filter(o => bewaard.has(o.id)).length;
+  for (const o of met) document.querySelector(`.oefening[data-id="${o.id}"] .offline`)?.toggleAttribute('hidden', !bewaard.has(o.id));
+  const balk = document.querySelector('.bewaarbalk');
+  if (!balk || !met.length || !navigator.serviceWorker?.controller) return;
+  balk.hidden = false;
+  balk.querySelector('.bewaartekst').textContent = n === met.length ? `✓ Alle ${n} opnames werken ook zonder internet.` : `${n} van ${met.length} opnames werken zonder internet.`;
+  balk.querySelector('.bewaarknop').hidden = n === met.length || bezig;
+}
+// Alle opnames ophalen terwijl er internet is; de service worker bewaart ze
+async function bewaarAlles(OEFENINGEN) {
+  if (bezig) return;
+  bezig = true;
+  const balk = document.querySelector('.bewaarbalk'), tekst = balk.querySelector('.bewaartekst');
+  balk.querySelector('.bewaarknop').hidden = true;
+  const nog = OEFENINGEN.filter(o => opnames[o.id] && !bewaard.has(o.id));
+  let i = 0, fout = 0;
+  for (const o of nog) {
+    tekst.textContent = `Bezig met bewaren: ${++i} van ${nog.length}…`;
+    try { const r = await fetch(adres(o.id)); if (!r.ok) throw 0; await r.arrayBuffer(); bewaard.add(o.id); } catch { fout++; }
+  }
+  bezig = false;
+  await kijkBewaard(OEFENINGEN);
+  if (fout) tekst.textContent += ` ${fout} lukte niet; probeer het straks nog eens.`;
+}
 // Toon de oefeningen in groepjes in 'doel'. De mp3's staan in geluid/ naast de pagina;
 // welke er al zijn, staat in geluid/lijst.json (bijgehouden door de workflow Oefeningen inspreken).
 export function toonOefeningen(doel, OEFENINGEN, GROEPEN = []) {
   tekenOefeningen(doel, OEFENINGEN, GROEPEN);
   fetch('geluid/lijst.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}))
-    .then(l => { for (const o of OEFENINGEN) opnames[o.id] = !!l[o.id]; });
+    .then(l => { for (const o of OEFENINGEN) opnames[o.id] = !!l[o.id]; kijkBewaard(OEFENINGEN); });
+  doel.querySelector('.bewaarknop').addEventListener('click', () => bewaarAlles(OEFENINGEN));
 }
 
