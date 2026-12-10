@@ -536,7 +536,7 @@ function zetNieuwAccount() {
   const f = $('#nieuwAccount');
   const tekenApps = () => {
     const kind = f.rol.value === 'kind';
-    $('#nieuwApps').innerHTML = APPS.filter(a => a.id !== 'klusjes' && a.id !== 'uitjeskaart').map(a => `<label class="vink"><input type="checkbox" name="app" value="${a.id}" ${a.id === 'filmpjes' || a.id === 'fotoalbum' ? '' : !kind || (a.id !== 'gezin' && a.id !== 'eten') ? 'checked' : ''}> ${a.icoon} ${a.naam}</label>`).join('');
+    $('#nieuwApps').innerHTML = APPS.filter(a => a.id !== 'klusjes' && a.id !== 'uitjeskaart' && a.id !== 'systemisch').map(a => `<label class="vink"><input type="checkbox" name="app" value="${a.id}" ${a.id === 'filmpjes' || a.id === 'fotoalbum' ? '' : !kind || (a.id !== 'gezin' && a.id !== 'eten') ? 'checked' : ''}> ${a.icoon} ${a.naam}</label>`).join('');
   };
   tekenApps();
   f.rol.addEventListener('change', tekenApps);
@@ -579,7 +579,7 @@ import('./updates.js').then(m => m.updates({
 // Zonder internet (vliegtuigmodus): tegels die gegevens van internet nodig hebben grijs, met "Niet zonder internet".
 // Getest offline: Klusjes, Fotoalbum, Uitjeskaart en Filmpjes blijven anders op "Even laden…" staan; Beheer ook.
 // Games, Leren en Eten werken wel offline. Zodra er weer internet is, worden de tegels vanzelf weer normaal.
-const ALLEEN_ONLINE = ['klusjes', 'fotoalbum', 'uitjeskaart', 'filmpjes', 'beheer'];
+const ALLEEN_ONLINE = ['klusjes', 'fotoalbum', 'uitjeskaart', 'filmpjes', 'systemisch', 'beheer'];
 function markeerOffline() {
   const offline = navigator.onLine === false;
   document.querySelectorAll('#tegels .tegel:not(.snel)').forEach(t => {
