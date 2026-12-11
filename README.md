@@ -76,6 +76,7 @@ In Beheer onder de knop "Wie mag waarbij?", bij "Nieuw account". Dat loopt via d
 - Opslag: privé bucket `fotoalbum` in Supabase (`<album>/<foto>.jpg` en `<foto>_klein.jpg`, bij een video ook `<foto>.mp4|mov|webm`), bekijken via tijdelijke links van een uur. Een foto is ongeveer 0,5 MB.
 - Omslagfoto: een ouder tikt in de grote foto op ☆ om die foto de omslag van het album te maken (nog eens tikken = weer automatisch de nieuwste).
 - Delen: 📤 in de grote foto opent het deelvenster van de telefoon (WhatsApp, Berichten, Mail, Bewaar afbeelding). Op een computer zonder deelvenster wordt de foto gedownload.
+- Nieuw: zet iemand anders foto's of video's in een album, dan staat op de tegel Fotoalbum een bolletje met het aantal, en in het album een label "5 nieuw" op de omslag en "nieuw" op die foto's. Na het openen van het album is het weg (per persoon, dus ook op je andere toestellen). Een album dat je nog nooit open had: alleen wat in de laatste 14 dagen is toegevoegd telt mee. Je eigen uploads tellen nooit als nieuw. Tabel `fotoalbum.gezien`, functies `fotoalbum_nieuw()` en `fotoalbum_gezien(album)`.
 - Database: `supabase/fotoalbum.sql` (schema `fotoalbum`, functies `fotoalbum_*`).
 
 ## Klusjes (met pictogrammen, voor kinderen die nog niet lezen)

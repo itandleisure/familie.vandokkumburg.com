@@ -52,7 +52,7 @@ async function laad() {
 
   const mijn = APPS.filter(a => ik.apps.includes(a.id));
   $('#tegels').innerHTML = (mijn.length
-    ? mijn.map(a => `<a class="tegel" data-app="${a.id}" href="${a.url}" ${ik.rol === 'ouder' && verborgen().includes(a.id) ? 'hidden' : ''} title="${esc(a.uitleg)}"><div class="icoon">${icoon(a.id) || a.icoon}</div><b>${a.naam}</b></a>`).join('')
+    ? mijn.map(a => `<a class="tegel" data-app="${a.id}" href="${a.url}" ${ik.rol === 'ouder' && verborgen().includes(a.id) ? 'hidden' : ''} title="${esc(a.uitleg)}"><div class="icoon">${icoon(a.id) || a.icoon}</div><b>${a.naam}</b>${a.id === 'fotoalbum' ? '<span class="wacht" hidden></span>' : ''}</a>`).join('')
     : '<p class="zacht">Je hebt nog nergens toegang toe. Vraag een ouder om je toegang te geven.</p>')
     + snelTegels(ik)
     + (ik.rol === 'ouder' ? `<a class="tegel" data-app="beheer" href="#beheer" id="beheerTegel" title="Accounts, rechten, speeltijd, filmpjes en klusjes"><div class="icoon">${icoon('beheer')}</div><b>Beheer</b><span class="wacht" hidden></span></a>` : '');
@@ -63,6 +63,13 @@ async function laad() {
     const n = data?.wacht?.length || 0;
     const w = bt.querySelector('.wacht');
     if (n) { w.textContent = n; w.title = `${n} ${n === 1 ? 'klusje wacht' : 'klusjes wachten'} op goedkeuring`; w.hidden = false; }
+  }).catch(() => {});
+  // Nieuwe foto's of video's in het fotoalbum (door een ander toegevoegd sinds je dat album open had)? Bolletje op de tegel.
+  const ft = $('#tegels .tegel[data-app=fotoalbum]:not(.snel)');
+  if (ft && !ik.offline) sb.rpc('fotoalbum_nieuw').then(({ data }) => {
+    const n = Number(data) || 0;
+    const w = ft.querySelector('.wacht');
+    if (n) { w.textContent = n > 99 ? '99+' : n; w.title = `${n} ${n === 1 ? 'nieuwe foto' : 'nieuwe foto\'s'}`; w.hidden = false; }
   }).catch(() => {});
   toonVersies(mijn);
   toonMijnSpeeltijd(ik);

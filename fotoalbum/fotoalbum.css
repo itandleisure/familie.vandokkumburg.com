@@ -42,3 +42,8 @@ main.breed{max-width:1200px}
 .beeld video{width:100%;height:calc(100% - 140px);background:#000}
 .beeld [hidden]{display:none}
 .fotos .speel{position:absolute;top:4px;left:4px;font-size:.75rem;font-weight:600;color:#fff;background:#0009;border-radius:999px;padding:2px 7px}
+/* Nieuw sinds je laatste bezoek: label op de omslag van een album en op de foto's zelf */
+.album .omslag{position:relative}
+.album .nieuw{position:absolute;top:8px;right:8px;padding:3px 9px;border:2px solid #fff;border-radius:999px;background:var(--terra);color:#fff;font-size:.8rem;font-weight:700;line-height:1.2;box-shadow:0 2px 6px #0003}
+.fotos .nieuw{position:absolute;top:4px;right:4px;padding:1px 7px;border-radius:999px;background:var(--terra);color:#fff;font-size:.7rem;font-weight:700}
+.fotos .ster~.nieuw{top:26px}
