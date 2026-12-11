@@ -36,6 +36,24 @@
     </details>
   </section>
 
+  <section class="blok" aria-labelledby="kopOpstellingen">
+    <h2 id="kopOpstellingen"><span class="bol" style="--c1:#9fd6ff;--c2:#4a9be0">⛲</span>Mijn opstellingen</h2>
+    <p class="zacht klein">Bewaar een opstelling met je opname, je vraag en de zin die bleef hangen. 🔒 Alleen jij kunt dit zien en beluisteren.</p>
+    <div id="opstellingen" class="opstellingen"></div>
+    <button type="button" id="opstellingErbij" class="klein">➕ Opstelling bewaren</button>
+    <form id="opstellingForm" class="linkform" hidden>
+      <label>Datum<input type="date" name="datum" required></label>
+      <label>Titel<input type="text" name="titel" placeholder="Bijv. Familieopstelling bij Els van Steijn" maxlength="200" required></label>
+      <label>Mijn vraag<textarea name="vraag" rows="2" maxlength="2000" placeholder="Met welke vraag ging je erin?"></textarea></label>
+      <label>De zin die bleef hangen<textarea name="zin" rows="2" maxlength="2000" placeholder="Een zin, beeld of gebaar dat je bijbleef"></textarea></label>
+      <label>Aantekeningen<textarea name="notitie" rows="4" maxlength="20000" placeholder="Wie stond waar, wat zag en voelde je? (mag leeg)"></textarea></label>
+      <label>Opname <small class="zacht">(mp3, m4a of ander geluid, max. 50 MB)</small><input type="file" name="opname" accept="audio/*,.mp3,.m4a,.aac,.wav"></label>
+      <p id="opnameNu" class="zacht klein" hidden></p>
+      <label id="terugblikVeld" hidden>Terugblik: hoe is het nu?<textarea name="terugblik" rows="3" maxlength="20000" placeholder="Wat is er sindsdien veranderd of in beweging gekomen?"></textarea></label>
+      <div class="rij"><button type="submit">Bewaren</button><button type="button" id="opstellingAnnuleer" class="licht">Annuleren</button><span id="opstellingBezig" class="zacht klein"></span></div>
+    </form>
+  </section>
+
   <section class="blok" aria-labelledby="kopOefeningen">
     <h2 id="kopOefeningen"><span class="bol" style="--c1:#b6a6ff;--c2:#7d63f0">🎧</span>Oefeningen</h2>
     <p class="zacht klein">Korte ingesproken oefeningen die je helemaal alleen kunt doen. Zoek een plek waar je even rustig kunt zitten of staan. Bij "Zelf opstellen" heb je een paar vellen papier of kleine voorwerpen nodig.</p>
@@ -56,7 +74,7 @@
   </section>
   <p id="melding" class="melding"></p>
 </main>
-<p class="versie zacht">Innerlijke reis · <span id="versieNr">versie 5</span></p>
+<p class="versie zacht">Innerlijke reis · <span id="versieNr">versie 6</span></p>
 <script type="module" src="systemisch.js"></script>
 </body>
 </html>

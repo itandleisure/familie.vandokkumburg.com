@@ -10,7 +10,7 @@ const VOORAF = ['./', 'index.html', 'app.js', 'stijl.css', 'iconen.js', 'sessie.
   'eten/gezondplus.js', 'eten/kettlebell.js', 'eten/padel.js',
   // Innerlijke reis en Meditatie: teksten en oefeningen ook offline (opnames worden bewaard zodra ze een keer klinken)
   'systemisch/', 'systemisch/index.html', 'systemisch/systemisch.css', 'systemisch/systemisch.js', 'systemisch/inhoud.js',
-  'systemisch/speler.js', 'systemisch/geluid/lijst.json',
+  'systemisch/speler.js', 'systemisch/opstellingen.js', 'systemisch/geluid/lijst.json',
   'meditatie/', 'meditatie/index.html', 'meditatie/meditatie.css', 'meditatie/meditatie.js', 'meditatie/inhoud.js',
   'meditatie/geluid/lijst.json'];
 // Opnames (mp3) in een eigen cache die bij updates blijft staan
