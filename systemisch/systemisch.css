@@ -73,3 +73,21 @@
 .bewaarbalk{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}
 .bewaarbalk .bewaartekst{margin:0}
 .oefening small.offline{color:var(--groen);font-weight:600;margin-top:2px}
+
+/* Mijn opstellingen */
+.opstellingen{display:grid;gap:10px;margin-bottom:12px}
+.opstelling{border:1px solid #eee8e0;border-radius:16px;padding:0 12px}
+.opstelling>summary{cursor:pointer;list-style:none;padding:12px 0;display:flex;gap:8px;align-items:center}
+.opstelling>summary::-webkit-details-marker{display:none}
+.opstelling>summary::before{content:"›";display:inline-block;width:14px;font-size:1.3rem;color:var(--groen);transition:transform .2s}
+.opstelling[open]>summary::before{transform:rotate(90deg)}
+.opstelling>summary small{display:block;color:var(--zacht)}
+.opstelling>summary em{color:var(--aarde);font-style:normal;font-weight:600}
+.opstelling .opname{margin:0 0 10px}
+.opstelling audio{width:100%}
+.opstelling .zin{margin:6px 0 10px;padding:10px 14px;border-left:4px solid var(--a);background:var(--licht);border-radius:0 12px 12px 0;font:600 1.05rem/1.4 Georgia,"Times New Roman",serif}
+.opstelling .terug{background:#fbf6ef;border-radius:12px;padding:10px 12px;border:0}
+.opstelling .terugvraag{color:var(--aarde);font-style:italic;margin:6px 0 10px}
+.opstelling>.rij{padding:4px 0 12px}
+#opstellingForm label{display:grid;gap:4px;font-weight:600;font-size:.92rem}
+#opstellingForm input[type=file]{font-size:.9rem}

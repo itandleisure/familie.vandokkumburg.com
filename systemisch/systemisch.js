@@ -5,6 +5,7 @@ import { sb } from '../sessie.js';
 import { icoon } from '../iconen.js';
 import { INZICHTEN, VRAGEN, OEFENINGEN, GROEPEN, dagNummer } from './inhoud.js';
 import { toonOefeningen } from './speler.js';
+import { startOpstellingen } from './opstellingen.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -127,3 +128,4 @@ try {
 $('#aantekening').value = data.reflecties.find(r => r.datum === datum(vandaag))?.tekst || '';
 tekenEerder();
 tekenLinks();
+startOpstellingen(melding);
