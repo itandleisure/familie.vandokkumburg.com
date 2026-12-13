@@ -79,7 +79,7 @@ async function tekenAlbums() {
   $('#albums').innerHTML = albums.map(a => {
     const url = a.omslag ? omslagen[i++] : '';
     return `<button class="album" data-id="${a.id}">
-      <span class="omslag" ${url ? `style="background-image:url('${esc(url)}')"` : ''}>${url ? '' : '🖼️'}</span>
+      <span class="omslag" ${url ? `style="background-image:url('${esc(url)}')"` : ''}>${url ? '' : '🖼️'}${a.nieuw ? `<span class="nieuw">${a.nieuw} nieuw</span>` : ''}</span>
       <b>${esc(a.naam)}</b><small>${esc(telling(Array.from({ length: a.aantal }, (_, j) => ({ video: j < (a.videos || 0) }))))}${periode(a) ? ' · ' + esc(periode(a)) : ''}</small></button>`;
   }).join('');
   for (const b of $('#albums').querySelectorAll('.album')) b.addEventListener('click', () => kies(b.dataset.id));
@@ -96,6 +96,8 @@ async function tekenAlbum() {
   const { data, error } = await sb.rpc('fotoalbum_fotos', { p_album: album.id });
   if (error) { $('#melding').hidden = false; $('#melding').textContent = error.message; return; }
   fotos = data;
+  // Album bekeken: de nieuwe foto's houden in dit rooster nog hun label, daarna zijn ze niet meer nieuw
+  sb.rpc('fotoalbum_gezien', { p_album: album.id }).then(({ error }) => { if (!error) album.nieuw = 0; }, () => {});
   $('#melding').hidden = fotos.length > 0;
   $('#melding').textContent = beheer ? 'Nog leeg. Tik op "Media toevoegen" en kies foto\'s en video\'s van je telefoon.' : 'Dit album is nog leeg.';
   await tekenRooster();
@@ -114,7 +116,7 @@ async function tekenRooster() {
       html += `<h2 class="maand">${d ? esc(hoofd(maandFmt.format(d))) : 'Zonder datum'} <small>${esc(telling(n))}</small></h2><div class="rooster">`;
       huidig = sleutel; blok = true;
     }
-    html += `<button data-i="${i}"><img src="${esc(urls[i])}" alt="${esc(f.naam || '')}" loading="lazy">${f.video ? `<span class="speel">▶${f.duur != null ? ' ' + esc(duurTekst(f.duur)) : ''}</span>` : ''}${album.omslag_gekozen && album.omslag === f.id ? '<span class="ster">⭐</span>' : ''}${f.naam ? `<span class="onderschrift">${esc(f.naam)}</span>` : ''}</button>`;
+    html += `<button data-i="${i}"><img src="${esc(urls[i])}" alt="${esc(f.naam || '')}" loading="lazy">${f.video ? `<span class="speel">▶${f.duur != null ? ' ' + esc(duurTekst(f.duur)) : ''}</span>` : ''}${album.omslag_gekozen && album.omslag === f.id ? '<span class="ster">⭐</span>' : ''}${f.nieuw ? '<span class="nieuw">nieuw</span>' : ''}${f.naam ? `<span class="onderschrift">${esc(f.naam)}</span>` : ''}</button>`;
   });
   if (blok) html += '</div>';
   $('#fotos').innerHTML = html;

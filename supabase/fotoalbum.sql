@@ -4,6 +4,7 @@
 -- Bestanden staan in de privé bucket 'fotoalbum' (pad: <album-id>/<foto-id>.jpg en <foto-id>_klein.jpg),
 -- de gegevens in schema fotoalbum (niet in de API). De app praat via functies in public.
 -- Mag vaker gedraaid worden (ook na een update: dan komt alleen het nieuwe erbij, zoals de omslagfoto).
+-- Nieuw-bolletje: per persoon onthouden wanneer je een album voor het laatst open had (fotoalbum.gezien).
 
 -- 1. Fotoalbum als onderdeel bij "Wie mag waarbij?" (bestaande onderdelen blijven staan, ook als er intussen nieuwe zijn bijgekomen)
 do $$
@@ -50,7 +51,18 @@ alter table fotoalbum.fotos add column if not exists naam text check (char_lengt
 alter table fotoalbum.fotos add column if not exists video text check (video in ('mp4', 'mov', 'webm'));
 alter table fotoalbum.fotos add column if not exists duur int check (duur between 0 and 86400);
 
+-- Wanneer heeft iemand een album voor het laatst bekeken? Foto's die een ander daarna toevoegt zijn "nieuw".
+-- Een album dat je nog nooit open had: alleen wat in de laatste 14 dagen is toegevoegd telt als nieuw.
+create table if not exists fotoalbum.gezien (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  album_id uuid not null references fotoalbum.albums(id) on delete cascade,
+  tot timestamptz not null default now(),
+  primary key (user_id, album_id)
+);
+create index if not exists fotos_gemaakt_idx on fotoalbum.fotos(gemaakt);
+
 alter table fotoalbum.albums enable row level security;
+alter table fotoalbum.gezien enable row level security;
 alter table fotoalbum.fotos enable row level security;
 revoke all on all tables in schema fotoalbum from public, anon, authenticated;
 
@@ -59,6 +71,15 @@ create or replace function public.fotoalbum_beheer() returns boolean
 language sql stable security definer set search_path='' as $$
   select public.mag_app('fotoalbum') and toegang.is_ouder()
 $$;
+
+-- Is deze foto nieuw voor mij? (door een ander toegevoegd na mijn laatste bezoek aan het album)
+create or replace function fotoalbum.is_nieuw(p_album uuid, p_door uuid, p_gemaakt timestamptz) returns boolean
+language sql stable security definer set search_path='' as $$
+  select p_door is distinct from (select auth.uid())
+    and p_gemaakt > coalesce((select g.tot from fotoalbum.gezien g where g.user_id = (select auth.uid()) and g.album_id = p_album),
+                             now() - interval '14 days')
+$$;
+revoke all on function fotoalbum.is_nieuw(uuid, uuid, timestamptz) from public, anon, authenticated;
 
 -- 4. Privé opslag (niet openbaar): JPEG en video, max 50 MB per bestand (het maximum van het gratis Supabase-abonnement)
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -85,6 +106,7 @@ begin
       'id', a.id, 'naam', a.naam, 'gemaakt', a.gemaakt,
       'aantal', (select count(*) from fotoalbum.fotos f where f.album_id = a.id),
       'videos', (select count(*) from fotoalbum.fotos f where f.album_id = a.id and f.video is not null),
+      'nieuw', (select count(*) from fotoalbum.fotos f where f.album_id = a.id and fotoalbum.is_nieuw(a.id, f.door, f.gemaakt)),
       'omslag', coalesce(a.omslag, (select f.id from fotoalbum.fotos f where f.album_id = a.id order by f.genomen desc nulls last, f.gemaakt desc limit 1)),
       'omslag_gekozen', a.omslag is not null,
       'van', (select min(coalesce(f.genomen, f.gemaakt)) from fotoalbum.fotos f where f.album_id = a.id),
@@ -100,8 +122,25 @@ language plpgsql stable security definer set search_path='' as $$
 begin
   if not public.mag_app('fotoalbum') then raise exception 'Je hebt geen toegang tot het fotoalbum' using errcode = '42501'; end if;
   return coalesce((select jsonb_agg(jsonb_build_object('id', f.id, 'breed', f.breed, 'hoog', f.hoog, 'genomen', coalesce(f.genomen, f.gemaakt), 'naam', f.naam,
-    'video', f.video, 'duur', f.duur)
+    'video', f.video, 'duur', f.duur, 'nieuw', fotoalbum.is_nieuw(f.album_id, f.door, f.gemaakt))
     order by coalesce(f.genomen, f.gemaakt), f.gemaakt) from fotoalbum.fotos f where f.album_id = p_album), '[]'::jsonb);
+end $$;
+
+-- Aantal nieuwe foto's en video's in alle albums samen, voor het bolletje op de tegel Fotoalbum (0 zonder vinkje)
+create or replace function public.fotoalbum_nieuw() returns int
+language plpgsql stable security definer set search_path='' as $$
+begin
+  if not public.mag_app('fotoalbum') then return 0; end if;
+  return (select count(*) from fotoalbum.fotos f where f.gemaakt > now() - interval '1 year' and fotoalbum.is_nieuw(f.album_id, f.door, f.gemaakt));
+end $$;
+
+-- Album bekeken: vanaf nu is niets daarin meer nieuw voor mij
+create or replace function public.fotoalbum_gezien(p_album uuid) returns void
+language plpgsql security definer set search_path='' as $$
+begin
+  if not public.mag_app('fotoalbum') then raise exception 'Je hebt geen toegang tot het fotoalbum' using errcode = '42501'; end if;
+  insert into fotoalbum.gezien(user_id, album_id, tot) values ((select auth.uid()), p_album, now())
+    on conflict (user_id, album_id) do update set tot = now();
 end $$;
 
 create or replace function public.fotoalbum_album_maak(p_naam text) returns uuid
@@ -176,7 +215,9 @@ end $$;
 
 revoke all on function public.fotoalbum_beheer(), public.fotoalbum_albums(), public.fotoalbum_fotos(uuid), public.fotoalbum_album_maak(text),
   public.fotoalbum_album_naam(uuid, text), public.fotoalbum_omslag(uuid, uuid), public.fotoalbum_foto_erbij(uuid, uuid, int, int, timestamptz, text, int),
-  public.fotoalbum_foto_weg(uuid), public.fotoalbum_album_weg(uuid), public.fotoalbum_foto_info(uuid, text, timestamptz) from public, anon;
+  public.fotoalbum_foto_weg(uuid), public.fotoalbum_album_weg(uuid), public.fotoalbum_foto_info(uuid, text, timestamptz),
+  public.fotoalbum_nieuw(), public.fotoalbum_gezien(uuid) from public, anon;
 grant execute on function public.fotoalbum_beheer(), public.fotoalbum_albums(), public.fotoalbum_fotos(uuid), public.fotoalbum_album_maak(text),
   public.fotoalbum_album_naam(uuid, text), public.fotoalbum_omslag(uuid, uuid), public.fotoalbum_foto_erbij(uuid, uuid, int, int, timestamptz, text, int),
-  public.fotoalbum_foto_weg(uuid), public.fotoalbum_album_weg(uuid), public.fotoalbum_foto_info(uuid, text, timestamptz) to authenticated;
+  public.fotoalbum_foto_weg(uuid), public.fotoalbum_album_weg(uuid), public.fotoalbum_foto_info(uuid, text, timestamptz),
+  public.fotoalbum_nieuw(), public.fotoalbum_gezien(uuid) to authenticated;
