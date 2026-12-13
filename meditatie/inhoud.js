@@ -316,11 +316,97 @@ Je hoeft je best niet te doen om te slapen. De slaap komt vanzelf, als je hem ni
 Lig maar stil. Warm. Zwaar. Veilig. [pauze]
 En laat de slaap zachtjes terugkomen.`,
   },
+  {
+    id: 'boosheid-plek', titel: 'Boosheid een plek geven', duur: '± 6 min', icoon: '🔥', stilte: 10,
+    uitleg: 'Op de grond liggen, je boosheid voelen, ontdekken waar hij vandaan komt en hem een plek geven.',
+    tekst: `Ga op de grond liggen, op je rug. Leg een kleed of een kussen onder je als je wilt. Laat je armen naast je lichaam liggen. [pauze]
+Voel hoe de grond je draagt. Stevig. Hij beweegt niet. Hij houdt je vast, wat er ook in je gebeurt. [pauze]
+Er is boosheid in je. Dat is goed. Je hoeft hem niet weg te duwen, en je hoeft er ook niets mee te doen. Hij mag er gewoon even zijn. [pauze]
+Adem diep in door je neus. En blaas de lucht hoorbaar uit door je mond. Zo hard als je wilt. Nog een keer. In. En uit, met geluid. [pauze]
+Nog twee keer. Laat bij elke uitademing wat stoom ontsnappen. [pauze]
+Ga nu met je aandacht door je lichaam. Waar voel je de boosheid? In je kaken? Je vuisten? Je borst, je buik, je schouders? Zoek de plek waar hij het sterkst is. [pauze]
+Hoe voelt het daar? Heet of koud? Strak, of juist trillend? Groot of klein? Kijk er alleen naar, met nieuwsgierigheid. [pauze]
+Leg een hand op die plek, als dat kan. Adem ernaartoe. Je zegt in jezelf: ik zie je. Je mag er zijn. [pauze]
+Merk op dat de boosheid een beetje kan veranderen als je er zo naar kijkt. Misschien wordt hij even sterker. Misschien zakt hij al wat. Alles is goed. [pauze]
+Vraag nu zachtjes aan je boosheid: waar kom je vandaan? Wat is er gebeurd? Wacht rustig af wat er opkomt. Een beeld, een woord, een moment van vandaag. [pauze]
+Boosheid komt vaak op als er een grens over is gegaan. Of als je je niet gezien of niet gehoord voelt. Of als je moe bent, en het even te veel is. Wat past bij jou, nu? [pauze]
+Kijk ook of er iets onder de boosheid ligt. Soms zit er verdriet. Of teleurstelling. Of je voelt je machteloos. Of een beetje bang. Je hoeft het niet op te lossen. Alleen even zien. [pauze]
+En voel eens: ken je dit gevoel van vroeger? Is het een oud gevoel, dat nu weer even wakker wordt? Hoort het helemaal bij nu, of ook een beetje bij toen? [pauze]
+Je boosheid wil je eigenlijk beschermen. Hij komt voor je op. Zeg in jezelf: dank je wel dat je voor me opkomt. Ik heb je gehoord. [pauze]
+Stel je nu voor dat je de boosheid een plek geeft. Niet in je borst, of in je vuisten. Maar naast je, op de grond. Hij mag er blijven. Maar hij hoeft niet meer aan het stuur. [pauze]
+Voel hoe er ruimte komt waar hij eerst zat. Adem in die ruimte. Rustig in. En lang uit. [pauze]
+Laat je lichaam nu nog zwaarder worden op de grond. Je kaken worden zacht. Je handen gaan open. Je schouders zakken. [pauze]
+Vraag jezelf: wat heb ik nu nodig? Rust? Even naar buiten? Iets zeggen tegen iemand, maar dan later, als ik rustig ben? Of gewoon een kop thee. [pauze]
+Je hoeft het nu niet te doen. Alleen weten wat je nodig hebt is al genoeg. [pauze]
+Adem nog een paar keer rustig in en uit. Voel de grond onder je. Je bent hier. Je bent veilig. [pauze]
+Beweeg langzaam je vingers en je tenen. Rol op je zij, en blijf daar nog even liggen. Kom dan rustig overeind, in je eigen tempo.`,
+  },
+  {
+    id: 'stoom-afblazen', titel: 'Even stoom afblazen', duur: '± 2 min', icoon: '💨',
+    uitleg: 'Kort en krachtig, voor als je ergens op dit moment flink van baalt.',
+    tekst: `Ga staan, met je voeten stevig op de grond. Iets uit elkaar. [pauze]
+Adem diep in door je neus. Houd je adem heel even vast. En blaas alles hard uit door je mond. Nog een keer. [pauze]
+Schud nu je handen los. Eerst zachtjes, dan harder. Schud je armen. Je schouders. Schud de spanning eruit. [pauze]
+Stamp een paar keer met je voeten op de grond. Links. Rechts. Links. Rechts. Voel hoe stevig je staat. [pauze]
+Sta nu stil. Adem in, en laat het lang uit. Voel hoe je hart klopt. Hoe je lichaam tintelt. [pauze]
+Adem nog drie keer rustig. In. En lang uit. [pauze]
+Zeg in jezelf: ik ben boos, en dat mag. Ik hoef er nu niets mee. [pauze]
+Voel je voeten op de grond. Je bent weer hier. Als je wilt, kun je nu verder met de meditatie Boosheid een plek geven.`,
+  },
+  {
+    id: 'niet-lekker-in-je-vel', titel: 'Als je niet lekker in je vel zit', duur: '± 3 min', icoon: '🫶', stilte: 8,
+    uitleg: 'Opmerken wat er is, het toelaten, onderzoeken en goed voor jezelf zorgen.',
+    tekst: `Ga zitten of liggen, zoals het nu het fijnst is. Sluit je ogen. Adem een paar keer rustig in en uit. [pauze]
+Je zit niet zo lekker in je vel. Dat is oké. Het hoort bij het leven. We gaan er even rustig naar kijken, in vier stapjes. [pauze]
+Het eerste stapje is: opmerken. Wat voel je nu? Geef het een naam, in jezelf. Moe. Geïrriteerd. Somber. Onrustig. Leeg. Of iets anders. [pauze]
+Het tweede stapje is: toelaten. Zeg in jezelf: dit is er nu, en dat mag. Je hoeft er niet tegen te vechten. Je hoeft het ook niet beter te maken. [pauze]
+Het derde stapje is: onderzoeken. Waar voel je het in je lichaam? Ga er met je aandacht naartoe. Is het zwaar, strak, druk? Adem er rustig naartoe. [pauze]
+Vraag jezelf: wat speelt er? Is er iets gebeurd? Heb ik te weinig geslapen? Mis ik iets, of iemand? Laat het antwoord vanzelf komen. Of niet. Ook dat is goed. [pauze]
+Vraag ook: wat heeft dit deel van mij nodig? Rust? Troost? Iemand om mee te praten? Beweging? Of gewoon dat ik het even zie? [pauze]
+Het vierde stapje is: goed voor jezelf zorgen. Leg een hand op je hart, of op de plek waar je het voelt. Voel de warmte van je hand. [pauze]
+Zeg in jezelf, alsof je het zegt tegen een goede vriend: het is even moeilijk. Dat is niet erg. Ik ben er voor je. [pauze]
+Blijf even zo zitten. Hand op je hart. Rustig ademen. [pauze]
+Bedenk één klein ding dat je vandaag voor jezelf kunt doen. Iets kleins. Een wandeling, een bad, vroeg naar bed, iemand bellen. [pauze]
+Adem nog een keer diep in. En lang uit. Open je ogen als je er klaar voor bent. Je hoeft het niet alleen te doen.`,
+  },
+  {
+    id: 'onrust-zakken', titel: 'Als je onrustig of gespannen bent', duur: '± 3 min', icoon: '🌀', stilte: 8,
+    uitleg: 'Je lichaam laten landen als je hoofd en hart te snel gaan.',
+    tekst: `Ga zitten of liggen. Voel waar je lichaam de stoel, het bed of de grond raakt. [pauze]
+Er is onrust in je. Je hart gaat misschien wat sneller. Je gedachten rennen. Dat is je lichaam dat wil opletten. Nu mag het weer even rusten. [pauze]
+Druk je voeten zachtjes in de grond. Voel hoe stevig die is. Duw nog even. En laat los. [pauze]
+Leg een hand op je borst en een hand op je buik. Voel je adem onder je handen bewegen. [pauze]
+Adem in door je neus, tot in je buik. En adem heel langzaam uit, alsof je door een rietje blaast. [pauze]
+Nog een keer. Rustig in. En heel lang uit. Je uitademing is langer dan je inademing. [pauze]
+Ga zo even door. Bij elke uitademing zakt er iets van de spanning weg. Naar beneden, door je benen, de grond in. [pauze]
+Als je gedachten blijven rennen, is dat goed. Je hoeft ze niet te stoppen. Breng je aandacht gewoon steeds terug naar je handen. En je adem. [pauze]
+Zeg in jezelf: ik ben hier. Ik ben veilig. Dit gaat voorbij. [pauze]
+Voel hoe je hart misschien al wat rustiger klopt. Hoe je schouders zakken. [pauze]
+Adem nog een paar keer rustig, in je eigen tempo. [pauze]
+Open langzaam je ogen. Kijk rustig om je heen, en noem in jezelf drie dingen die je ziet. Je bent weer hier.`,
+  },
+  {
+    id: 'verdriet-toelaten', titel: 'Als je verdriet hebt', duur: '± 3 min', icoon: '💧', stilte: 10,
+    uitleg: 'Zacht zijn voor jezelf als je je verdrietig of somber voelt.',
+    tekst: `Ga lekker zitten of liggen. Pak een deken als je wilt. Sluit je ogen. [pauze]
+Er is verdriet in je. Groot of klein. Je weet misschien waarom, of misschien ook niet. Het mag er zijn. [pauze]
+Adem rustig in. En laat het zacht weer gaan. Als er tranen komen, laat ze maar komen. Tranen helpen je lichaam om los te laten. [pauze]
+Voel waar het verdriet zit. Misschien in je keel. Achter je ogen. In je borst. Leg daar zachtjes een hand. [pauze]
+Stel je voor dat je het verdriet vasthoudt zoals je een klein kind zou vasthouden. Zacht. Zonder haast. Zonder dat het weg moet. [pauze]
+Zeg in jezelf: het doet pijn. En dat is begrijpelijk. Ik ben bij je. [pauze]
+Verdriet laat zien dat iets of iemand belangrijk voor je is. Dat je liefhebt. Dat je om iets geeft. [pauze]
+Als je wilt, denk je aan wat je mist, of wat je kwijt bent. Kijk er alleen even naar. Met zachte ogen. [pauze]
+Voel dat je niet alleen bent. Iedereen kent verdriet. Er zijn mensen die van je houden, ook nu. [pauze]
+Adem rustig. Je hand blijft op je hart. Voel de warmte. [pauze]
+Het verdriet mag blijven zo lang als het nodig heeft. Het komt en het gaat, zoals golven. [pauze]
+Adem nog een keer diep in. En lang uit. Blijf nog even zitten of liggen, zo lang als je wilt. Wees lief voor jezelf, de rest van de dag.`,
+  },
 ];
 
 export const GROEPEN = [
   { naam: 'Even rust', ids: ['ochtend-landen', 'adempauze', 'vijf-zintuigen', 'adem-tellen'] },
   { naam: 'Dieper ontspannen', ids: ['bodyscan', 'aanspannen-loslaten', 'vriendelijkheid'] },
+  { naam: 'Als het even niet gaat', ids: ['boosheid-plek', 'stoom-afblazen', 'niet-lekker-in-je-vel', 'onrust-zakken', 'verdriet-toelaten'] },
   { naam: 'Bij een vol hoofd', ids: ['blaadjes-beek', 'veilige-plek'] },
   { naam: 'Slapen', ids: ['slaap-zwaar-worden', 'slaap-dag-loslaten', 'slaap-langzaam-ademen', 'slaap-aftellen', 'slaap-dankbaar'] },
   { naam: 'Wegdromen', ids: ['slaap-pad-naar-zee', 'slaap-regen', 'slaap-wolk'] },
