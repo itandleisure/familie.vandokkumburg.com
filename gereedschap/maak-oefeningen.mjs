@@ -16,7 +16,7 @@ const ONDERDELEN = ['systemisch', 'meditatie'];
 const SLEUTEL = process.env.ELEVENLABS_API_KEY;
 const STEM = process.env.ELEVENLABS_STEM_INNERLIJK || '5pgkLSuItdAOUCjok3EW'; // Daantje
 const MODEL = process.env.ELEVENLABS_MODEL || 'eleven_v4';
-const STILTE = 6; // seconden stilte bij elke [pauze], tenzij de oefening zelf 'stilte' opgeeft (slaapmeditaties: langer)
+const STILTE = 6; // seconden stilte bij elke [pauze] ([pauze 30] = 30 seconden), tenzij de oefening zelf 'stilte' opgeeft (slaapmeditaties: langer)
 if (!SLEUTEL) { console.log('Geen ELEVENLABS_API_KEY; niets te doen.'); process.exit(0); }
 
 
@@ -38,16 +38,25 @@ for (const o of OEFENINGEN) {
   const stilte = o.stilte || STILTE;
   const sleutel = createHash('sha256').update([o.tekst, STEM, MODEL, stilte].join('|')).digest('hex').slice(0, 16);
   if (lijst[o.id] === sleutel) { console.log('Al klaar:', o.id); continue; }
-  const delen = o.tekst.split('[pauze]').map(s => s.trim()).filter(Boolean);
+  // [pauze] = standaard stilte; [pauze 30] = 30 seconden (voor de lange meditaties)
+  const delen = [], re = /\[pauze(?:\s+(\d+))?\]/g;
+  let vanaf = 0, m;
+  while ((m = re.exec(o.tekst))) { const t = o.tekst.slice(vanaf, m.index).trim(); if (t) delen.push({ t, s: m[1] ? +m[1] : stilte }); vanaf = re.lastIndex; }
+  const rest = o.tekst.slice(vanaf).trim();
+  if (rest) delen.push({ t: rest, s: 0 });
   await rm(tmp, { recursive: true, force: true });
   await mkdir(tmp, { recursive: true });
-  execFileSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=mono', '-t', String(stilte), '-q:a', '4', join(tmp, 'stil.mp3')]);
-  const regels = [];
+  const stil = async sec => {
+    const f = join(tmp, `stil-${sec}.mp3`);
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=mono', '-t', String(sec), '-q:a', '4', f]);
+    return f;
+  };
+  const regels = [], stiltes = {};
   for (let i = 0; i < delen.length; i++) {
     const f = join(tmp, `${i}.mp3`);
-    await spreek(delen[i], f);
+    await spreek(delen[i].t, f);
     regels.push(`file '${f}'`);
-    if (i < delen.length - 1) regels.push(`file '${join(tmp, 'stil.mp3')}'`);
+    if (i < delen.length - 1 && delen[i].s) regels.push(`file '${stiltes[delen[i].s] ||= await stil(delen[i].s)}'`);
   }
   await writeFile(join(tmp, 'lijst.txt'), regels.join('\n'));
   // Opnieuw coderen (mono, 96 kbit/s) zodat stukjes met verschillende instellingen netjes aansluiten

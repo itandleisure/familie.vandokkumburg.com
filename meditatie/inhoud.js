@@ -1,5 +1,5 @@
 // Meditaties voor de tegel Meditatie. Alles in eigen woorden geschreven.
-// Zelfde opbouw als systemisch/inhoud.js: [pauze] = stilte (standaard 6 seconden, of 'stilte' per meditatie).
+// Zelfde opbouw als systemisch/inhoud.js: [pauze] = stilte (standaard 6 seconden, of 'stilte' per meditatie); [pauze 30] = 30 seconden.
 // De workflow Oefeningen inspreken maakt hier ook mp3's van (meditatie/geluid/).
 
 export const OEFENINGEN = [
@@ -401,14 +401,131 @@ Adem rustig. Je hand blijft op je hart. Voel de warmte. [pauze]
 Het verdriet mag blijven zo lang als het nodig heeft. Het komt en het gaat, zoals golven. [pauze]
 Adem nog een keer diep in. En lang uit. Blijf nog even zitten of liggen, zo lang als je wilt. Wees lief voor jezelf, de rest van de dag.`,
   },
+  {
+    id: 'lang-tien-minuten', titel: 'Tien minuten rust', duur: '± 10 min', icoon: '🍃', stilte: 14,
+    uitleg: 'Rustig landen in je adem en je lichaam, met lange stiltes.',
+    tekst: `Ga gemakkelijk zitten of liggen. Zet je telefoon op stil en leg hem weg. De komende tien minuten zijn alleen voor jou. [pauze]
+Sluit je ogen als dat prettig is. Of laat je blik zacht naar beneden rusten. [pauze]
+Adem een keer diep in door je neus. En laat de adem langzaam gaan door je mond. Nog een keer. In. En lang uit. [pauze]
+Laat je adem nu weer vanzelf gaan. Je hoeft hem niet te sturen. Kijk alleen hoe hij komt en gaat. [pauze]
+Voel waar je de adem het duidelijkst merkt. Bij je neus. In je borst. Of in je buik. Kies die plek, en blijf daar met je aandacht. [pauze 20]
+Misschien merk je dat je gedachten afdwalen. Naar vandaag, naar morgen, naar iets wat nog moet. Dat is gewoon wat een hoofd doet. Zie het, en kom vriendelijk terug bij je adem. [pauze 25]
+Breng je aandacht nu naar je voeten. Voel hoe ze de grond raken, of het bed. Laat ze zwaar worden. [pauze]
+Je benen. Laat je knieën los, en je bovenbenen. Alles mag een beetje zakken. [pauze]
+Je buik. Laat hem zacht worden. Je hoeft hem niet in te houden. Hij gaat vanzelf op en neer. [pauze]
+Je rug. Voel hoe je gedragen wordt door de stoel of het bed onder je. Je hoeft jezelf niet overeind te houden. [pauze]
+Je schouders. Laat ze een stukje zakken, weg van je oren. En nog een stukje. [pauze]
+Je armen en je handen. Laat ze open en zwaar rusten. [pauze]
+Je nek. Je kaken. Laat je tanden een beetje los van elkaar. Je tong rust in je mond. [pauze]
+Je ogen, en het plekje tussen je wenkbrauwen. Laat het glad worden. [pauze]
+Voel nu je hele lichaam tegelijk. Zittend of liggend. Ademend. Hier. [pauze 30]
+Luister nu naar de geluiden om je heen. Dichtbij. En verder weg. Je hoeft ze geen naam te geven. Ze komen en ze gaan, net als je adem. [pauze 40]
+Ga terug naar je adem. Bij elke uitademing laat je een beetje meer los. [pauze]
+Zeg in jezelf bij het inademen: ik ben hier. En bij het uitademen: het is goed. [pauze 30]
+Blijf nu even in de stilte. Er hoeft niets te gebeuren. Je mag gewoon zijn. [pauze 90]
+Merk hoe het nu met je is. Misschien wat rustiger. Misschien wat zwaarder. Alles is goed zoals het is. [pauze]
+Adem een keer wat dieper in. Beweeg zachtjes je vingers en je tenen. [pauze 8]
+Rek je uit als je daar zin in hebt. En open langzaam je ogen. Neem deze rust mee, de rest van je dag.`,
+  },
+  {
+    id: 'lang-kwartier', titel: 'Een kwartier voor jezelf', duur: '± 15 min', icoon: '⛰️', stilte: 15,
+    uitleg: 'Adem, lichaam en een rustige plek in de bergen, met veel ruimte voor stilte.',
+    tekst: `Neem de tijd om goed te gaan zitten of liggen. Zorg dat je het warm genoeg hebt. Het komende kwartier hoef je nergens anders te zijn. [pauze]
+Sluit je ogen. Adem een paar keer diep in. En lang en langzaam uit. Alsof je een zucht slaakt. [pauze]
+Laat je adem nu zijn eigen ritme vinden. Rustig. Vanzelf. [pauze 20]
+Merk op hoe het vandaag met je gaat. Ben je moe? Onrustig? Blij? Verdrietig? Je hoeft er niets mee. Zeg alleen tegen jezelf: zo is het nu. [pauze 20]
+Breng je aandacht naar je adem in je buik. Leg er een hand op als je wilt. Voel hoe je buik rijst bij het inademen. En zakt bij het uitademen. [pauze 25]
+Tel nu in stilte met je adem mee. Adem in, twee, drie, vier. En uit, twee, drie, vier, vijf, zes. [pauze]
+Nog een keer. In, twee, drie, vier. Uit, twee, drie, vier, vijf, zes. [pauze]
+Ga zo in je eigen tempo verder. Een korte inademing en een lange uitademing. Daar wordt je lichaam rustig van. [pauze 40]
+Laat het tellen nu los. Adem gewoon. [pauze]
+Ga met je aandacht langzaam door je lichaam, van boven naar beneden. Begin bij je kruin. Je voorhoofd. Je ogen. Laat ze zacht worden. [pauze]
+Je wangen. Je mond. Je kaken. Laat alles los wat je vasthoudt. [pauze]
+Je nek en je schouders. Daar zit vaak de spanning van de dag. Adem er naartoe. En laat bij het uitademen los. [pauze 15]
+Je armen, tot in je vingertoppen. Warm en zwaar. [pauze]
+Je borst. Je hart. Voel hoe het rustig klopt. Het werkt de hele dag voor je, zonder dat je erom vraagt. [pauze 15]
+Je buik. Je onderrug. Je bekken. Laat alles zakken. [pauze]
+Je benen. Je knieën. Je kuiten. Je voeten. Helemaal tot in je tenen. [pauze 20]
+Stel je nu voor dat je op een rustig plekje in de bergen zit. Een warme steen of een bankje, ergens op een pad tussen de olijfbomen. [pauze]
+De zon is zacht. Er waait een licht briesje. Ver beneden je ligt de zee, glinsterend en blauw. [pauze]
+Je hoort een vogel. Misschien in de verte een hond, of een klok van een dorp. Verder is het stil. [pauze 20]
+Hier hoef je niets. Niemand wil iets van je. Je zit alleen maar, en kijkt. [pauze 30]
+Kijk naar de zee in de verte. Golven komen en gaan, de hele dag, zonder haast. Net als je adem. Net als je gedachten. [pauze 45]
+Als er een gedachte komt, zie hem dan als een wolkje boven de zee. Het drijft voorbij. Je kijkt ernaar, en laat het gaan. [pauze 60]
+Voel de warmte van de zon op je gezicht. En de rust van de bergen om je heen. Ze staan hier al heel lang. Rustig. Stevig. [pauze]
+Misschien voel je die rust ook in jezelf. Stevig, zoals een berg. Wat er ook voorbijwaait. [pauze 60]
+Blijf hier nu even in stilte. Gewoon zitten, en ademen. [pauze 90]
+Langzaam laat je het beeld van de bergen los. Je weet dat je er altijd naar terug kunt. [pauze]
+Voel weer de plek waar je nu echt zit of ligt. Het gewicht van je lichaam. De lucht op je huid. [pauze]
+Adem een keer wat dieper in. Beweeg je vingers en je tenen. Draai je hoofd een beetje heen en weer. [pauze 8]
+Dank jezelf dat je dit kwartier voor jezelf hebt genomen. Open langzaam je ogen, als je er klaar voor bent.`,
+  },
+  {
+    id: 'slaap-lang-tien', titel: 'Tien minuten naar de slaap', duur: '± 10 min', icoon: '🌛', stilte: 15,
+    uitleg: 'Langzaam wegzakken, met aftellen en lange stiltes. Je hoeft niet te luisteren tot het eind.',
+    tekst: `Ga lekker liggen in je bed. Leg je telefoon weg, met het geluid zacht. Trek de deken over je heen. [pauze 10]
+De dag is voorbij. Wat nog moet, kan morgen. Je mag nu alles even neerleggen. [pauze]
+Adem rustig in door je neus. En langzaam weer uit. Laat bij elke uitademing een beetje van de dag uit je lichaam stromen. [pauze]
+Voel het matras onder je. Het kussen onder je hoofd. Je hoeft jezelf nergens meer vast te houden. Het bed draagt je. [pauze]
+Laat je voeten zwaar worden. Je benen. Ze zakken een beetje weg in het bed. [pauze]
+Je heupen. Je buik. Je rug. Warm en zwaar. [pauze]
+Je schouders. Je armen. Je handen. Ze liggen stil en zwaar naast je. [pauze]
+Je nek. Je gezicht. Je ogen. Alles wordt zacht en stil. [pauze 25]
+We gaan nu langzaam aftellen, van tien naar één. Bij elk getal zak je een beetje dieper weg. Je hoeft niets te doen. Alleen luisteren, en ademen. [pauze 10]
+Tien. Je lichaam is zwaar. [pauze]
+Negen. Je adem wordt langzamer. [pauze]
+Acht. Gedachten mogen komen en gaan. Je hoeft ze niet te volgen. [pauze]
+Zeven. Dieper. En rustiger. [pauze]
+Zes. Je bent veilig. Er hoeft niets meer. [pauze 25]
+Vijf. Je zakt verder weg, als een blad dat zachtjes naar de grond dwarrelt. [pauze 25]
+Vier. Warm. En zwaar. [pauze 25]
+Drie. Je bed is zacht, de nacht is stil. [pauze 30]
+Twee. Laat alles los. [pauze 30]
+Eén. [pauze 40]
+Blijf nu zo liggen. Rustig ademend. Als je nog wakker bent, is dat niet erg. Voel alleen hoe je ademt, in, en uit. [pauze 45]
+Elke uitademing brengt je een beetje dichter bij de slaap. [pauze 60]
+Slaap lekker. [pauze 60]
+Welterusten.`,
+  },
+  {
+    id: 'slaap-lang-kwartier', titel: 'Een avondwandeling naar de slaap', duur: '± 15 min', icoon: '🌌', stilte: 20,
+    uitleg: 'Een lange, rustige reis door een stil dorp in de bergen, onder de sterren, tot je in slaap valt.',
+    tekst: `Ga goed liggen, zoals je altijd in slaap valt. Zorg dat je het warm hebt. Leg je telefoon weg. [pauze 10]
+Adem een paar keer diep in. En lang uit. Bij elke uitademing zak je een beetje verder in het bed. [pauze]
+Laat je adem nu vanzelf gaan. Rustig en langzaam. [pauze]
+Voel je lichaam van onder naar boven zwaar worden. Je voeten. Je benen. Je heupen. [pauze]
+Je buik, die zachtjes op en neer gaat. Je rug, die zwaar in het matras ligt. [pauze]
+Je schouders zakken. Je armen. Je handen. [pauze]
+Je gezicht wordt zacht. Je kaken laten los. Je ogen rusten. [pauze 25]
+Stel je nu voor dat het een warme avond is. De zon is net onder. De lucht boven de bergen kleurt roze en daarna diepblauw. [pauze]
+Je loopt langzaam door een stil wit dorp. De straatjes zijn smal, en de stenen onder je voeten zijn nog een beetje warm van de dag. [pauze]
+Er staan bloempotten bij de deuren. Achter een raam brandt een lampje. Ergens klinkt zacht een stem, en dan is het weer stil. [pauze 25]
+Je hebt geen haast. Elke stap is langzaam. Elke stap maakt je wat rustiger. [pauze 25]
+Je loopt het dorp uit, over een smal pad tussen de olijfbomen. De bladeren ritselen zacht in de avondwind. [pauze]
+Het ruikt naar aarde, naar kruiden, naar de warme avond. [pauze 25]
+Je komt bij een open plek met zacht gras. Je gaat liggen en kijkt omhoog. [pauze]
+De lucht is nu donker. Eén voor één verschijnen de sterren. Eerst een paar. Dan steeds meer. [pauze 30]
+Ver beneden je, aan de kust, twinkelen de lichtjes. En daarachter ligt de zee, donker en stil. [pauze 30]
+Je ligt hier helemaal veilig. De aarde draagt je, net zoals je bed je nu draagt. [pauze 30]
+Bij elke uitademing word je zwaarder. Je zakt een beetje dieper in het zachte gras. [pauze 30]
+Als er een gedachte komt, leg je hem bij een ster. Daar mag hij blijven tot morgen. Je hoeft hem nu niet vast te houden. [pauze 40]
+De sterren zijn rustig. De nacht is rustig. Jij bent rustig. [pauze 40]
+Hoor hoe stil het is. Alleen de wind in de bomen. En je eigen adem. In. En uit. [pauze 60]
+Je ogen zijn zwaar. Je lichaam is zwaar. Alles mag nu slapen. [pauze 60]
+Laat je meevoeren door de stilte van de nacht. Dieper. En dieper. [pauze 90]
+Slaap lekker. [pauze 60]
+Welterusten.`,
+  },
 ];
 
 export const GROEPEN = [
+  { naam: 'Langer: 10 en 15 minuten', ids: ['lang-tien-minuten', 'lang-kwartier'] },
   { naam: 'Even rust', ids: ['ochtend-landen', 'adempauze', 'vijf-zintuigen', 'adem-tellen'] },
   { naam: 'Dieper ontspannen', ids: ['bodyscan', 'aanspannen-loslaten', 'vriendelijkheid'] },
   { naam: 'Als het even niet gaat', ids: ['boosheid-plek', 'stoom-afblazen', 'niet-lekker-in-je-vel', 'onrust-zakken', 'verdriet-toelaten'] },
   { naam: 'Bij een vol hoofd', ids: ['blaadjes-beek', 'veilige-plek'] },
   { naam: 'Slapen', ids: ['slaap-zwaar-worden', 'slaap-dag-loslaten', 'slaap-langzaam-ademen', 'slaap-aftellen', 'slaap-dankbaar'] },
+  { naam: 'Langer slapen: 10 en 15 minuten', ids: ['slaap-lang-tien', 'slaap-lang-kwartier'] },
   { naam: 'Wegdromen', ids: ['slaap-pad-naar-zee', 'slaap-regen', 'slaap-wolk'] },
   { naam: 'Midden in de nacht', ids: ['slaap-wakker-nacht'] },
 ];

@@ -118,5 +118,6 @@ In Beheer onder de knop "Wie mag waarbij?", bij "Nieuw account". Dat loopt via d
 
 ## Meditatie
 - Tegel **Meditatie** (`/meditatie/`, app-id `meditatie`): ingesproken meditaties in groepjes (Even rust, Dieper ontspannen, Slapen), met dezelfde speler als Innerlijke reis (`systemisch/speler.js`). Later kan bijvoorbeeld yoga erbij.
-- Teksten in `meditatie/inhoud.js` (eigen woorden; `stilte` = seconden per `[pauze]`, slaapmeditaties 15). De workflow *Oefeningen inspreken* maakt ook hier de mp3's (`meditatie/geluid/`).
+- Teksten in `meditatie/inhoud.js` (eigen woorden; `stilte` = seconden per `[pauze]`, slaapmeditaties 15; `[pauze 30]` = een stilte van 30 seconden, voor de lange meditaties).
+- **Lange meditaties** (versie 55): groepjes *Langer: 10 en 15 minuten* (Tien minuten rust, Een kwartier voor jezelf) en *Langer slapen: 10 en 15 minuten* (Tien minuten naar de slaap, Een avondwandeling naar de slaap). De lengte komt vooral uit lange stiltes (`[pauze 60]` enz.); de slaapversies eindigen zonder 'wakker worden'. De workflow *Oefeningen inspreken* maakt ook hier de mp3's (`meditatie/geluid/`).
 - Geen eigen tabellen. Alleen het vinkje: `supabase/meditatie.sql` (voegt `meditatie` toe aan de toegestane onderdelen en geeft Frans het vinkje).

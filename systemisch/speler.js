@@ -10,7 +10,7 @@ function tekenOefeningen(doel, OEFENINGEN, GROEPEN) {
       <div><b>${esc(o.titel)}</b><small>${esc(o.duur)} · ${esc(o.uitleg)}</small><small class="offline" hidden>✓ Ook zonder internet</small></div>
       <button type="button" class="speel" aria-label="Afspelen">▶</button>
       <div class="voortgang" hidden><i></i></div>
-      <details><summary>Tekst lezen</summary><p>${esc(o.tekst.replace(/\s*\[pauze\]\s*/g, '\n\n'))}</p></details>
+      <details><summary>Tekst lezen</summary><p>${esc(o.tekst.replace(/\s*\[pauze(?:\s+\d+)?\]\s*/g, '\n\n'))}</p></details>
     </div>`;
   const ingedeeld = new Set(GROEPEN.flatMap(g => g.ids));
   const groepen = [...GROEPEN, { naam: 'Overig', ids: OEFENINGEN.filter(o => !ingedeeld.has(o.id)).map(o => o.id) }];
@@ -46,18 +46,24 @@ function speel(el, OEFENINGEN) {
   speelt = { id, stop: () => { audio.pause(); stem?.stop(); } };
   audio.play().catch(() => { if (speelt?.id === id && !stem) stem = leesVoor(o, streep, klaar); });
 }
-// Terugval zonder mp3: de browser leest zin voor zin voor, met een stilte bij elke [pauze]
+// Terugval zonder mp3: de browser leest zin voor zin voor, met een stilte bij elke [pauze] (of [pauze 30])
 function leesVoor(o, streep, klaar) {
-  const delen = o.tekst.split('[pauze]').map(s => s.trim()).filter(Boolean);
+  // [pauze] = standaard stilte van de oefening, [pauze 30] = 30 seconden
+  const delen = o.tekst.split(/(\[pauze(?:\s+\d+)?\])/).reduce((l, x) => {
+    const m = x.match(/^\[pauze(?:\s+(\d+))?\]$/);
+    if (m) { if (l.length) l[l.length - 1].s = m[1] ? +m[1] : (o.stilte || 6); } else if (x.trim()) l.push({ t: x.trim(), s: o.stilte || 6 });
+    return l;
+  }, []);
   let i = 0, gestopt = false, wacht = null;
   const nl = speechSynthesis.getVoices().find(v => v.lang?.startsWith('nl'));
   const volgende = () => {
     if (gestopt) return;
     if (i >= delen.length) { klaar(); return; }
     streep.style.width = (100 * i / delen.length) + '%';
-    const u = new SpeechSynthesisUtterance(delen[i++]);
+    const u = new SpeechSynthesisUtterance(delen[i].t);
+    const sec = delen[i++].s;
     u.lang = 'nl-NL'; u.rate = 0.85; if (nl) u.voice = nl;
-    u.onend = () => { wacht = setTimeout(volgende, (o.stilte || 6) * 1000); };
+    u.onend = () => { wacht = setTimeout(volgende, sec * 1000); };
     speechSynthesis.speak(u);
   };
   volgende();
