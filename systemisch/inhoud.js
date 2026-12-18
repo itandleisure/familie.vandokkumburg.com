@@ -316,15 +316,140 @@ Vraag je af: wat zou een goede plek zijn, voor iedereen? Schuif rustig iets bij,
 Kijk nog één keer naar het nieuwe beeld. Maak er gerust een foto van, als je het wilt bewaren. [pauze]
 Adem diep in. En weer uit. Zet de voorwerpen daarna terug op hun eigen plek.`,
   },
+  {
+    id: 'lang-rij-achter-je', titel: 'De lange rij achter je', duur: '± 15 min', icoon: '🌳', stilte: 18,
+    uitleg: 'Eerst rustig landen, dan je ouders en voorouders achter je voelen. Met veel tijd om te voelen.',
+    tekst: `Neem de tijd om een goede plek te vinden. Ga zitten met je voeten plat op de grond, of ga staan als dat beter voelt. Het komende kwartier is voor jou. [pauze]
+Sluit je ogen. Adem een paar keer diep in. En lang uit. [pauze]
+Voel je voeten op de grond. Je gewicht dat naar beneden zakt. De aarde die je draagt. [pauze 20]
+Ga met je aandacht door je lichaam. Je benen. Je buik. Je borst. Je schouders. Merk op hoe het er vandaag bij staat, zonder iets te veranderen. [pauze 25]
+Waar voel je spanning? Waar voel je ruimte? Adem er rustig naartoe. [pauze 25]
+Laat je adem nu vanzelf gaan. Je bent hier. Je bent aangekomen. [pauze 30]
+Stel je voor dat er achter je ruimte is. Veel ruimte. Je hoeft je niet om te draaien. Je voelt het alleen in je rug. [pauze 20]
+Links achter je komt je moeder staan. Rechts achter je je vader. Precies zoals ze zijn, of waren. Niet zoals je ze had gewild. [pauze 25]
+Merk wat er in je lichaam gebeurt nu ze daar staan. Misschien warmte. Misschien onrust, of een oud verdriet. Misschien voel je bijna niets. Alles mag er zijn. [pauze 30]
+Achter je moeder komen haar ouders staan. Je oma en je opa. Ook als je ze niet gekend hebt. [pauze 20]
+Achter je vader komen zijn ouders staan. Je andere oma en opa. [pauze 20]
+En achter hen hun ouders. En daarachter weer hun ouders. Een rij die steeds breder wordt. Honderden mensen. Duizenden. [pauze 25]
+Ze leefden in andere tijden. Ze kenden oorlog, armoede, liefde, verlies. Ze werkten op het land, in fabrieken, in winkels, thuis. [pauze 25]
+Ieder van hen heeft het leven doorgegeven. Niemand heeft het laten vallen. Anders zat jij hier niet. [pauze 30]
+Voel hoe die hele rij achter je staat. Hoe hun kracht naar voren stroomt, via je ouders, tot in jou. [pauze 45]
+Leun er een klein beetje tegenaan. Alsof je een hand in je rug voelt. [pauze 30]
+Als er iemand in die rij is bij wie het zwaar was, kijk dan even naar die persoon. Je hoeft niets op te lossen. Zeg alleen in jezelf: ik zie je. Je hoort erbij. [pauze 45]
+Wend je weer naar voren. Daar ligt jouw leven. Je werk. Je gezin. Sven en Zoë. Wat nog komt. [pauze 25]
+Zeg in jezelf, langzaam: ik neem het leven van jullie aan. Met alles wat erbij hoort. Het goede, en het zware. [pauze 25]
+En ik maak er iets goeds van. Met jullie in mijn rug. [pauze 30]
+Blijf nu in de stilte. Voel de rij achter je, en de ruimte voor je. [pauze 120]
+Misschien wil je een kleine buiging maken, in gedachten, naar wie er achter je staan. Uit dank. [pauze 30]
+Laat het beeld langzaam los. Je weet dat ze er altijd staan, ook als je er niet aan denkt. [pauze]
+Voel weer je voeten op de grond. Adem een keer diep in. Beweeg je handen. [pauze 8]
+Open langzaam je ogen. Neem de steun mee in je dag.`,
+  },
+  {
+    id: 'lang-iedereen-erbij', titel: 'Iedereen hoort erbij', duur: '± 12 min', icoon: '🫶', stilte: 18,
+    uitleg: 'In stilte je hele familie voor je zien, met een plek voor iedereen, ook wie vergeten is.',
+    tekst: `Ga rustig zitten. Voel je voeten, je zitvlak, je rug. Laat de stoel je dragen. [pauze]
+Sluit je ogen. Adem een paar keer diep in, en lang uit. [pauze]
+Laat de dag even achter je. Wat nog moet, kan straks. Voel je adem in je buik. [pauze 25]
+Stel je een grote, rustige ruimte voor. Een open veld, of een lichte kamer. Hier gaat je familie staan. [pauze 20]
+Eerst kom jij. Kies een plek, en ga staan. Merk hoe het voelt om hier te staan. [pauze 25]
+Nu komen je ouders. Kijk waar ze gaan staan. Dichtbij, of verder weg. Naast elkaar, of apart. Je hoeft het niet te bedenken. Laat het gewoon gebeuren. [pauze 30]
+Nu komen je broers en zussen, als je ze hebt. Ieder op zijn eigen plek. Ook wie vroeg overleed, of nooit geboren werd. [pauze 30]
+Kijk naar de volgorde. Wie kwam eerst, wie daarna. Ieder heeft een eigen plek in die rij. Voel waar jij staat. [pauze 25]
+Nu komen de mensen van je eigen gezin, nu en vroeger. Sven. Zoë. En wie er verder bij hoort. Kijk waar ze staan. [pauze 30]
+Merk wat er in je lichaam gebeurt als je naar dit beeld kijkt. Waar wordt het warm? Waar wordt het krap? [pauze 45]
+Kijk nu of er iemand ontbreekt. Iemand over wie weinig gepraat wordt. Iemand die weggestuurd is, of vergeten. Een oom, een tante, een grootouder, een kindje. [pauze 25]
+Als er iemand opkomt, geef die persoon dan een plek in het beeld. Zeg in jezelf: jij hoort er ook bij. Ik zie je. [pauze 30]
+Kijk hoe het beeld verandert nu ook die persoon erbij staat. Misschien schuift er iets. Misschien wordt het rustiger. [pauze 30]
+Kijk nog eens naar je eigen plek. Sta je goed? Wil je een klein stapje zetten? Doe het in gedachten, en voel wat er verandert. [pauze 30]
+Zeg in jezelf: ik neem mijn eigen plek in. Niet groter, niet kleiner. Precies hier. [pauze 45]
+Blijf in de stilte, en kijk naar het geheel. Iedereen op zijn plek. Niemand vergeten. [pauze 120]
+Maak in gedachten een kleine buiging naar het geheel. Naar alles wat is, zoals het is. [pauze 20]
+Laat het beeld langzaam vervagen. Adem een keer diep in. Voel je voeten. [pauze 8]
+Open langzaam je ogen. Misschien wil je opschrijven wat je zag.`,
+  },
+  {
+    id: 'lang-lichter-worden', titel: 'Teruggeven en lichter worden', duur: '± 12 min', icoon: '🎒', stilte: 18,
+    uitleg: 'Uitgebreid voelen wat je draagt, en teruggeven wat niet van jou is.',
+    tekst: `Ga zitten of staan, met je voeten stevig op de grond. Laat je armen los langs je lichaam hangen, of leg je handen in je schoot. [pauze]
+Sluit je ogen. Adem een paar keer diep in. En zucht uit. [pauze]
+Ga met je aandacht naar je lichaam. Je voeten. Je benen. Je rug. Je schouders. [pauze 20]
+Vraag je af: wat draag ik op dit moment? Voel het eerst in je lichaam, voordat je het denkt. Een zwaarte in je schouders. Een druk op je borst. Een knoop in je maag. [pauze 30]
+Leg in gedachten een hand op die plek. Adem ernaartoe. Zeg: ik voel je. [pauze 25]
+Vraag nu zachtjes: ben jij van mij? Of ben je van iemand anders? Wacht rustig af. Het antwoord komt vaak als een gevoel, een beeld, of een naam. [pauze 30]
+Misschien is het van jou. Dan mag het blijven, en draag je het met waardigheid. Het is jouw stuk van het leven. [pauze 20]
+Misschien hoort het bij iemand anders. Je vader. Je moeder. Een grootouder. Iemand van wie je houdt. [pauze 25]
+Stel je voor dat die persoon voor je staat. Kijk hem of haar rustig aan. [pauze 25]
+Zie hoe je het als kind misschien uit liefde op je hebt genomen. Om te helpen. Om erbij te horen. Dat was dapper. [pauze 25]
+Stel je voor dat je het als een tas van je schouders haalt. Voel het gewicht in je handen. [pauze 20]
+Zeg in jezelf: dit is van jou. Ik heb het uit liefde gedragen. Nu geef ik het je terug, met respect. [pauze 20]
+Leg de tas voor de voeten van die persoon. Zij of hij is groot genoeg om het zelf te dragen. [pauze 30]
+Merk wat er in je lichaam gebeurt. Misschien een zucht. Misschien ruimte. Misschien ook verdriet of schuld. Alles mag er zijn. [pauze 30]
+Zeg erbij: ik blijf je kind. Ik blijf van je houden. Ook zonder dit te dragen. [pauze 30]
+Is er nog iets? Kijk rustig of er een tweede last is. Doe dan hetzelfde, in je eigen tempo. [pauze 45]
+Voel nu je schouders. Je rug. Je adem. Hoe sta je er nu bij? [pauze 30]
+Blijf in de stilte, en voel de ruimte die er gekomen is. [pauze 90]
+Stel je voor dat de ruimte die vrijkomt zich vult met je eigen kracht. Warm, en rustig. [pauze 30]
+Adem een keer diep in. Beweeg je schouders. Open langzaam je ogen.`,
+  },
+  {
+    id: 'lang-opstelling-verbeelding', titel: 'Een opstelling in je verbeelding', duur: '± 15 min', icoon: '🧭', stilte: 20,
+    uitleg: 'Een vraag opstellen zonder papier of poppetjes, helemaal in je hoofd, met veel tijd om te kijken.',
+    tekst: `Zorg dat je een kwartier niet gestoord wordt. Ga zitten met je voeten op de grond. Sluit je ogen. [pauze]
+Adem een paar keer diep in. En lang uit. Voel hoe je lichaam zwaarder wordt. [pauze 20]
+Ga met je aandacht door je lichaam, van je voeten tot je kruin. Merk alleen wat er is. [pauze 30]
+Denk nu aan een vraag die je bezighoudt. Iets in je familie, je relatie, je werk, of in jezelf. Houd het klein en eerlijk. [pauze 25]
+Zeg de vraag in jezelf, in één zin. Bijvoorbeeld: wat helpt mij om meer rust te vinden? Of: waar sta ik tussen mijn ouders? [pauze 20]
+Stel je een lege ruimte voor. Een houten vloer, zacht licht door de ramen. Het is er stil. [pauze 20]
+Laat iemand of iets binnenkomen die voor jou staat. Een figuur, die jouw plek inneemt. Kijk waar hij gaat staan, en welke kant hij op kijkt. [pauze 30]
+Laat nu een tweede figuur binnenkomen. Iets of iemand die bij je vraag hoort. Een persoon, of iets als: rust, of je werk, of je verdriet. [pauze 25]
+Kijk waar die gaat staan. Dichtbij, of ver weg. Ze kijken elkaar aan, of juist niet. Je hoeft niets te bedenken. Kijk alleen. [pauze 30]
+Als het klopt, laat dan nog één figuur binnenkomen. Niet meer dan drie. [pauze 25]
+Kijk nu naar het geheel, als een stille toeschouwer. Wat valt je op? [pauze 60]
+Stap in gedachten in de figuur die jou is. Sta op zijn plek. Voel hoe het daar is. Warm, koud, zwaar, licht? [pauze 30]
+Kijk vanaf die plek naar de anderen. Wat wil je doen? Dichterbij? Verder weg? Je omdraaien? [pauze 45]
+Stap weer uit, en ga terug naar je stille plek aan de kant. Schud je even los. [pauze 15]
+Stap nu in de tweede figuur. Voel hoe het daar is. Wat merk je? Wat zou deze figuur willen zeggen? [pauze 45]
+Stap weer uit, en ga terug naar je eigen plek aan de kant. [pauze 15]
+Probeer nu, in gedachten, één kleine verandering. Een stapje. Een draai. Iemand die zich omkeert en de ander aankijkt. [pauze 30]
+Kijk wat er gebeurt. Wordt het rustiger, of juist niet? Probeer eventueel iets anders. [pauze 90]
+Als er een beeld is dat goed voelt, laat het dan zo staan. Kijk er nog even naar. Zeg in jezelf: zo is het nu. [pauze 90]
+Neem het beeld in je op, alsof je er een foto van maakt. [pauze 20]
+Laat de figuren nu één voor één de ruimte verlaten. Ze zijn weer zichzelf. Ook jij stapt helemaal uit. [pauze 15]
+Adem diep in. Voel je voeten op de grond. Beweeg je handen. [pauze 8]
+Open je ogen. Schrijf de vraag op, en wat je zag. Je hoeft het nog niet te begrijpen.`,
+  },
+  {
+    id: 'lang-dag-teruggeven', titel: 'De dag rustig teruggeven', duur: '± 12 min', icoon: '🌙', stilte: 16,
+    uitleg: 'Een lange avondoefening: rustig landen, de dag langslopen en teruggeven wat niet van jou is.',
+    tekst: `Ga lekker liggen, of zit gemakkelijk. Het licht mag zacht zijn. De dag is bijna klaar. [pauze]
+Sluit je ogen. Adem een paar keer diep in. En lang en langzaam uit. [pauze]
+Voel hoe het bed of de stoel je draagt. Je hoeft jezelf niet meer overeind te houden. [pauze 20]
+Laat je lichaam zwaar worden. Je voeten. Je benen. Je buik. Je schouders. Je gezicht. [pauze 30]
+Loop nu in gedachten rustig door je dag. Begin bij het wakker worden. Hoe begon de dag? [pauze 25]
+De ochtend. Wie heb je gezien? Wat heb je gedaan? Kijk er alleen naar, als naar een film. [pauze 25]
+De middag. De gesprekken. Het werk. De kinderen. De momenten van drukte, en de momenten van rust. [pauze 25]
+De avond. Tot nu, tot dit moment. [pauze 25]
+Merk op of je iets hebt meegenomen dat niet van jou is. Een zorg van iemand anders. Een gevoel uit een gesprek. Een spanning die bij een ander hoort. [pauze 30]
+Stel je een stil meer voor, in de avond. Aan de kant ligt een klein houten bootje. [pauze 20]
+Leg er alles in wat niet van jou is. Eén voor één. Zeg bij elk ding in jezelf: dit is van jou. Ik geef het je terug, met respect. [pauze 45]
+Geef het bootje een zacht duwtje. Kijk hoe het langzaam wegdrijft over het stille water. Steeds kleiner. Tot het verdwijnt in de schemering. [pauze 30]
+Voel hoe je lichaam lichter wordt. Je adem wordt ruimer. [pauze 30]
+Is er iets van vandaag dat wel van jou is, en zwaar? Kijk er vriendelijk naar. Zeg: jij mag tot morgen rusten. [pauze 30]
+Zoek nu drie mooie dingen van vandaag. Klein mag. Een blik. Een lach. Een moment buiten in de zon. Die mag je houden. [pauze 60]
+Bedank jezelf voor wat je vandaag gedaan hebt. Het was genoeg. [pauze 45]
+Blijf in de stilte. De dag is klaar. [pauze 120]
+Als je nog op wilt staan, adem dan een keer diep in en beweeg je handen en voeten. Ga je slapen, laat je dan gewoon wegzakken. Welterusten.`,
+  },
 ];
 
 // Volgorde en kopjes van de oefeningen op de pagina. Een oefening die nergens staat, komt onder 'Overig'.
 export const GROEPEN = [
-  { naam: 'Ouders en voorouders', ids: ['ouders-achter-je', 'moeder-nemen', 'vader-nemen', 'voorouders-danken'] },
-  { naam: 'Je plek in de familie', ids: ['broers-zussen', 'lege-stoel', 'partner-evenwicht', 'kinderen-zegen'] },
-  { naam: 'Voelen en loslaten', ids: ['terug-geven', 'verdriet-ruimte', 'grens-voelen', 'adem-en-lijf'] },
-  { naam: 'Zelf opstellen', ids: ['plek-innemen', 'vloer-opstelling', 'tafel-opstelling', 'uit-een-plek-stappen'] },
-  { naam: 'Begin en einde van de dag', ids: ['ochtend-ja', 'opruimen', 'dag-afsluiten'] },
+  { naam: 'Ouders en voorouders', ids: ['ouders-achter-je', 'moeder-nemen', 'vader-nemen', 'voorouders-danken', 'lang-rij-achter-je'] },
+  { naam: 'Je plek in de familie', ids: ['broers-zussen', 'lege-stoel', 'partner-evenwicht', 'kinderen-zegen', 'lang-iedereen-erbij'] },
+  { naam: 'Voelen en loslaten', ids: ['terug-geven', 'verdriet-ruimte', 'grens-voelen', 'adem-en-lijf', 'lang-lichter-worden'] },
+  { naam: 'Zelf opstellen', ids: ['plek-innemen', 'vloer-opstelling', 'tafel-opstelling', 'uit-een-plek-stappen', 'lang-opstelling-verbeelding'] },
+  { naam: 'Begin en einde van de dag', ids: ['ochtend-ja', 'opruimen', 'dag-afsluiten', 'lang-dag-teruggeven'] },
 ];
 
 // Dag van het jaar, zodat elke dag (op elk toestel) hetzelfde inzicht en dezelfde vraag toont
