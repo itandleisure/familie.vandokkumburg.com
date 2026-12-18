@@ -516,16 +516,210 @@ Laat je meevoeren door de stilte van de nacht. Dieper. En dieper. [pauze 90]
 Slaap lekker. [pauze 60]
 Welterusten.`,
   },
+  {
+    id: 'lang-adem-golven', titel: 'Ademen als de zee', duur: '± 10 min', icoon: '🌊', stilte: 14,
+    uitleg: 'Je adem laten gaan als golven op het strand, tot je hoofd stil wordt.',
+    tekst: `Ga gemakkelijk zitten of liggen. Leg je handen op je buik of op je benen. De komende tien minuten hoef je niets anders te doen. [pauze]
+Sluit je ogen. Adem een keer diep in. En laat de lucht langzaam ontsnappen. [pauze]
+Stel je voor dat je aan het strand zit, aan het eind van de middag. Het zand is warm. De zee is rustig. [pauze]
+Kijk naar de golven. Een golf komt aan. Hij rolt het strand op. En trekt zich weer terug. [pauze]
+Laat je adem met de golven meegaan. Bij het inademen komt de golf naar je toe. Bij het uitademen trekt hij zich terug. [pauze 20]
+In. De golf komt. Uit. De golf gaat. [pauze]
+Je hoeft je adem niet te maken. Hij komt vanzelf, net als de zee. Jij kijkt alleen. [pauze 25]
+Merk hoe de golven nooit haast hebben. Soms een grote golf, soms een kleine. Allemaal goed. [pauze 20]
+Zo is het ook met je adem. Soms diep, soms ondiep. Je hoeft niets te verbeteren. [pauze 25]
+Als er een gedachte komt, zie hem dan als een schelp die aanspoelt. Je ziet hem liggen. En de volgende golf neemt hem weer mee. [pauze 30]
+Luister naar het ruisen. Het aanrollen. Het terugtrekken. Steeds weer. [pauze 30]
+Voel hoe je lichaam meebeweegt. Je buik gaat omhoog als de golf komt. Je buik zakt als de golf gaat. [pauze 25]
+Bij elke golf die terugtrekt, neemt de zee een beetje spanning mee. Uit je schouders. Uit je kaken. Uit je handen. [pauze 30]
+Blijf nu een tijdje stil bij de golven. Adem in met de zee. En adem uit met de zee. [pauze 90]
+De zon zakt een beetje. Het licht op het water wordt goud. Alles is rustig. [pauze 30]
+Merk hoe stil het in je is geworden. Net zo stil als het water, ver weg aan de horizon. [pauze 45]
+Langzaam laat je het strand los. Je weet dat de zee er altijd is, en dat je er altijd naar terug kunt. [pauze]
+Voel weer de plek waar je zit of ligt. Adem een keer wat dieper in. Beweeg je vingers en je tenen. [pauze 8]
+Open langzaam je ogen. Neem het ritme van de zee mee in de rest van je dag.`,
+  },
+  {
+    id: 'lang-bodyscan', titel: 'Uitgebreide bodyscan', duur: '± 15 min', icoon: '🧘', stilte: 18,
+    uitleg: 'Een lange, rustige reis door je hele lichaam, deel voor deel.',
+    tekst: `Ga op je rug liggen, op bed, op de bank of op een matje. Leg je armen naast je lichaam, met je handpalmen open. Zorg dat je het warm hebt. [pauze]
+Sluit je ogen. Adem een paar keer rustig in, en lang uit. Voel hoe je lichaam zwaar wordt. [pauze]
+We gaan langzaam door je hele lichaam. Je hoeft niets te veranderen. Je kijkt alleen, met vriendelijke aandacht. Wat je voelt is goed. En als je niets voelt, is dat ook goed. [pauze 20]
+Begin bij je linkervoet. Je grote teen. De andere tenen. De ruimte tussen je tenen. [pauze]
+Je voetzool. Je hiel, die op de ondergrond rust. De bovenkant van je voet. Je enkel. [pauze 20]
+Ga naar je linkeronderbeen. Je scheenbeen. Je kuit, die zwaar op de grond ligt. [pauze]
+Je linkerknie. De voorkant, de achterkant, de zijkanten. [pauze]
+Je linkerbovenbeen. Groot en sterk. Laat het zwaar worden. [pauze 20]
+Ga nu naar je rechtervoet. Je tenen. Je voetzool. Je hiel. Je enkel. [pauze 20]
+Je rechteronderbeen. Je scheen. Je kuit. [pauze]
+Je rechterknie. En je rechterbovenbeen. Laat het meezakken. [pauze 20]
+Voel nu allebei je benen tegelijk. Van je tenen tot je heupen. Zwaar en rustig. [pauze 25]
+Breng je aandacht naar je bekken. Je billen, die het gewicht van je lichaam dragen. Je heupen. [pauze]
+Je buik. Voel hoe hij zachtjes op en neer gaat. Bij het inademen een beetje omhoog. Bij het uitademen zakt hij weer. [pauze 25]
+Je onderrug. Vaak zit daar wat spanning. Adem ernaartoe, en laat hem breed en zacht worden. [pauze 20]
+Je bovenrug. Je schouderbladen. Laat ze wegzakken in de ondergrond. [pauze]
+Je borst. Voel je hart kloppen, als dat lukt. Je ribben, die bij elke ademhaling wat uit elkaar gaan. [pauze 25]
+Je linkerschouder. Je bovenarm. Je elleboog. Je onderarm. Je pols. Je hand, tot in je vingertoppen. [pauze 20]
+Je rechterschouder. Je bovenarm. Je elleboog. Je onderarm. Je pols. Je hand, tot in je vingertoppen. [pauze 20]
+Je nek. De achterkant, waar je hoofd op rust. De voorkant, je keel. Laat slikken als dat nodig is. [pauze]
+Je kaken. Laat je tanden los van elkaar. Je tong rust in je mond. Je lippen zijn zacht. [pauze]
+Je wangen. Je neus. Voel de koele lucht naar binnen gaan, en de warme lucht naar buiten. [pauze 20]
+Je ogen. Laat ze zwaar in hun kassen rusten. Je oogleden. Je wenkbrauwen. Je voorhoofd, glad en breed. [pauze]
+De achterkant van je hoofd. En je kruin, helemaal bovenop. [pauze 25]
+Voel nu je hele lichaam tegelijk. Van je kruin tot je tenen. Eén geheel, dat ademt. [pauze 30]
+Stel je voor dat je hele lichaam meeademt. Bij het inademen stroomt er rust naar binnen, tot in je tenen. Bij het uitademen stroomt alle spanning weg. [pauze 60]
+Blijf zo liggen. Je hoeft nergens heen. [pauze 90]
+Merk hoe je lichaam nu voelt, vergeleken met het begin. Misschien zwaarder. Misschien warmer. Misschien lichter. [pauze 20]
+Dank je lichaam. Het draagt je, elke dag, zonder dat je erom vraagt. [pauze]
+Adem een keer wat dieper in. Beweeg je vingers en je tenen. Rek je uit, als je wilt. [pauze 8]
+Draai je rustig op je zij, en kom langzaam overeind wanneer je er klaar voor bent. Of blijf gewoon liggen, als het bedtijd is.`,
+  },
+  {
+    id: 'lang-zware-dag', titel: 'Na een zware dag', duur: '± 12 min', icoon: '🫂', stilte: 14,
+    uitleg: 'Als alles even te veel was: zacht voor jezelf zijn en het neerleggen.',
+    tekst: `Ga zitten of liggen, op een plek waar je even niet gestoord wordt. Je hoeft nu niets meer te regelen. [pauze]
+Sluit je ogen. Leg een hand op je hart, of op je buik. Voel de warmte van je eigen hand. [pauze]
+Adem diep in. En zucht hoorbaar uit. Nog een keer, als dat goed voelt. [pauze]
+Het was een zware dag. Dat mag je gewoon tegen jezelf zeggen. Het was veel. [pauze 20]
+Merk op wat je nu voelt. Moe. Leeg. Boos. Verdrietig. Misschien alles door elkaar. Je hoeft het niet op te lossen. Kijk er alleen naar. [pauze 25]
+Waar voel je het in je lichaam? Een zware borst. Een knoop in je buik. Gespannen schouders. Leg je aandacht daar, zacht, zonder iets te willen. [pauze 25]
+Adem naar die plek toe. Stel je voor dat je adem er ruimte maakt. Een beetje maar. [pauze 25]
+Zeg in jezelf, langzaam: dit is moeilijk. [pauze]
+Moeilijke dagen horen bij het leven. Iedereen heeft ze. Je bent niet de enige. [pauze]
+Mag ik nu vriendelijk zijn voor mezelf. [pauze 25]
+Denk eens terug aan de dag. Je hoeft niet alles opnieuw te beleven. Kijk er alleen naar, als naar een film in de verte. [pauze 20]
+Welk moment was het zwaarst? Zie het even. En adem rustig. [pauze 25]
+Stel je voor dat een goede vriend jou die dag zag. Wat zou hij of zij tegen je zeggen? Misschien: je hebt je best gedaan. Misschien: kom maar even zitten. [pauze 30]
+Zeg dat nu ook tegen jezelf. Met dezelfde zachte stem. [pauze 30]
+Stel je nu voor dat je een grote, stevige doos voor je hebt. Leg alles wat zwaar was erin. De zorgen. De drukte. De woorden die pijn deden. [pauze 25]
+Doe het deksel erop. De doos blijft bestaan, je kunt er morgen weer naar kijken. Maar nu hoef je hem niet te dragen. Zet hem een stukje bij je vandaan. [pauze 30]
+Voel hoe je lichaam iets lichter wordt. Je schouders zakken. Je adem wordt wat ruimer. [pauze 30]
+Zoek nu één klein ding van vandaag dat wel goed was. Een kop koffie. Een lach. Een moment buiten. Hoe klein ook. [pauze 30]
+Laat dat kleine goede ding even bij je zijn. Het mag er ook zijn, naast al het zware. [pauze 45]
+Blijf nog wat in de stilte. Je hand op je hart. Je adem rustig. Je hoeft niets. [pauze 60]
+Zeg tot slot tegen jezelf: het is genoeg geweest voor vandaag. Ik mag nu rusten. [pauze]
+Adem een keer diep in. En lang uit. Open langzaam je ogen. Wees de rest van de avond zacht voor jezelf.`,
+  },
+  {
+    id: 'lang-hoofd-leeg', titel: 'Je hoofd leegmaken', duur: '± 10 min', icoon: '🍃', stilte: 16,
+    uitleg: 'Gedachten opmerken, een naam geven en laten wegstromen met een bergbeek.',
+    tekst: `Ga rustig zitten. Zet je voeten plat op de grond en laat je handen op je benen rusten. [pauze]
+Sluit je ogen. Adem een paar keer diep in, en lang uit. [pauze]
+Misschien is het druk in je hoofd. Lijstjes, zorgen, gesprekken die nog doorgaan. Dat is goed. We gaan er rustig naar kijken. [pauze 20]
+Luister een tijdje naar wat er allemaal in je hoofd langskomt. Zonder er iets mee te doen. Alsof je naar een radio luistert die zacht aan staat. [pauze 25]
+Geef nu elke gedachte een kort naampje. Is het iets wat nog moet? Zeg dan in jezelf: plannen. Ben je aan het piekeren? Zeg: zorgen. Denk je terug aan iets? Zeg: herinnering. [pauze 30]
+Je hoeft de gedachte niet af te maken. Naampje geven, en weer terug naar je adem. [pauze 30]
+Stel je nu voor dat je naast een bergbeek zit. Helder water stroomt over de stenen, naar beneden, richting het dal. [pauze]
+Je hoort het water klateren. Je voelt de koelte die ervan afkomt. [pauze 20]
+Leg elke gedachte die komt op het water. Kijk hoe de beek hem meeneemt, om de bocht, uit het zicht. [pauze 30]
+Komt dezelfde gedachte terug? Leg hem dan gewoon opnieuw op het water. Zo vaak als nodig. [pauze 30]
+Soms neem je ongemerkt een gedachte mee, en zit je er middenin. Dat geeft niet. Merk het op, en ga weer naast de beek zitten. [pauze 30]
+Merk hoe het water nooit stilstaat. Het stroomt maar door. Jij mag blijven zitten. [pauze 60]
+Misschien wordt het nu wat stiller in je hoofd. Er zitten meer ruimte en meer rust tussen de gedachten. [pauze 30]
+Blijf in die ruimte. Alleen het water. Alleen je adem. [pauze 90]
+Laat het beeld van de beek langzaam los. [pauze]
+Als er nog iets is wat je echt niet mag vergeten, schrijf het straks op. Dan hoeft je hoofd het niet meer vast te houden. [pauze]
+Adem een keer wat dieper in. Beweeg je handen en voeten. Open langzaam je ogen, met een wat leger hoofd.`,
+  },
+  {
+    id: 'slaap-lang-lichaam', titel: 'Langzaam loslaten in bed', duur: '± 15 min', icoon: '🛌', stilte: 20,
+    uitleg: 'Aanspannen en loslaten, rustig ademen en dan wegzakken. Voor als je lichaam nog aan staat.',
+    tekst: `Ga lekker liggen in je bed. Op je rug, of zoals jij het fijnst ligt. Trek de deken over je heen. Leg je telefoon weg. [pauze 10]
+Adem een paar keer diep in. En laat elke keer een lange zucht gaan. [pauze]
+We gaan je lichaam stukje voor stukje laten weten dat de dag voorbij is. Eerst even aanspannen, dan helemaal loslaten. [pauze 10]
+Begin bij je voeten. Krul je tenen, en span je voeten aan. Houd even vast. [pauze 5]
+En laat los. Voel hoe je voeten warm en zwaar worden. [pauze]
+Span nu je benen aan. Duw je knieën een beetje naar elkaar. Houd vast. [pauze 5]
+En laat los. Je benen zakken weg in het matras. [pauze]
+Span je billen en je buik aan. Even vasthouden. [pauze 5]
+En loslaten. Je buik wordt zacht. Je heupen zakken. [pauze]
+Maak vuisten van je handen, en span je armen aan. Vasthouden. [pauze 5]
+En laat los. Je armen liggen zwaar naast je. Je vingers ontspannen. [pauze]
+Trek je schouders op naar je oren. Hoog. Vasthouden. [pauze 5]
+En laat ze vallen. Voel hoe ver ze zakken. [pauze]
+Knijp je ogen dicht, en trek je gezicht samen. Even vasthouden. [pauze 5]
+En laat los. Je gezicht wordt glad. Je kaken los. Je voorhoofd zacht. [pauze 25]
+Je hele lichaam is nu losgelaten. Je hoeft geen spier meer te gebruiken. Het bed draagt alles. [pauze 25]
+Breng je aandacht nu naar je adem. We gaan hem rustig wat langer maken. Adem in, terwijl ik tel. Een. Twee. Drie. Vier. [pauze 2]
+En uit. Een. Twee. Drie. Vier. Vijf. Zes. [pauze 4]
+Nog een keer. In. Twee. Drie. Vier. [pauze 2]
+En uit. Twee. Drie. Vier. Vijf. Zes. [pauze 4]
+Ga zo verder in je eigen tempo. Korter in, langer uit. Bij elke uitademing zak je wat dieper weg. [pauze 90]
+Laat het tellen nu los. Je adem gaat vanzelf. Langzaam. En diep. [pauze 30]
+Merk hoe warm je lichaam is. Hoe zwaar. Hoe stil. [pauze 30]
+Als er nog gedachten komen over vandaag of morgen, zeg dan zacht in jezelf: later. Nu is het nacht. [pauze 60]
+Je bent veilig. Je ligt goed. Je hebt vandaag genoeg gedaan. [pauze 90]
+Laat je nu wegzakken. Steeds verder. In een zachte, diepe slaap. [pauze 120]
+Slaap lekker. [pauze 90]
+Welterusten.`,
+  },
+  {
+    id: 'slaap-lang-strand', titel: 'Een avond aan het strand', duur: '± 15 min', icoon: '🏖️', stilte: 22,
+    uitleg: 'Wegdromen bij de zee in de avond, met het ruisen van de golven, tot je slaapt.',
+    tekst: `Ga goed liggen. Zorg dat je het warm hebt. Laat je hoofd zwaar in het kussen zakken. [pauze 10]
+Adem rustig in. En lang uit. Nog een keer. Voel hoe je lichaam zwaarder wordt bij elke uitademing. [pauze]
+Laat je voeten los. Je benen. Je heupen. Ze zakken weg in het bed. [pauze]
+Je buik. Je rug. Je schouders. Alles wordt zwaar en warm. [pauze]
+Je armen. Je handen. Je nek. Je gezicht. Zacht en stil. [pauze 25]
+Stel je nu voor dat je aan het strand bent, aan het eind van een warme dag. De meeste mensen zijn al naar huis. [pauze]
+Je loopt op blote voeten door het zand. Het is nog warm van de zon. Het geeft een beetje mee bij elke stap. [pauze 25]
+Je loopt naar de rand van het water. De golven spoelen zachtjes over je voeten. Koel en fris. En dan weer weg. [pauze 25]
+De zon zakt achter de bergen. De lucht wordt oranje, dan roze, dan zacht paars. [pauze 25]
+Je vindt een fijn plekje in het zand. Je spreidt een grote zachte deken uit, en gaat liggen. [pauze]
+Het zand vormt zich naar je lichaam. Je ligt precies goed. [pauze 25]
+Luister naar de zee. Een golf rolt aan. En trekt zich weer terug. Een golf rolt aan. En trekt zich terug. [pauze 30]
+Laat je adem met de golven meegaan. In, als de golf komt. Uit, als hij gaat. [pauze 30]
+In de verte gaan langs de kust de lichtjes aan. Een vissersbootje dobbert op het water, met een klein lampje. [pauze 30]
+Boven je verschijnt de eerste ster. En nog een. Langzaam wordt de lucht een donkere deken vol lichtjes. [pauze 40]
+De lucht is zacht en warm. Een licht briesje strijkt over je gezicht. Het ruikt naar zout en zee. [pauze 40]
+Elke golf neemt iets mee. Een gedachte. Een zorg. Een beetje van de dag. De zee neemt het mee, ver weg. [pauze 45]
+Je wordt zwaarder. Je zakt dieper in het warme zand. [pauze 60]
+Het ruisen van de zee wordt zachter. Verder weg. Als een slaapliedje. [pauze 90]
+Laat je meevoeren. Op de golven. In de slaap. [pauze 90]
+Slaap lekker. [pauze 60]
+Welterusten.`,
+  },
+  {
+    id: 'slaap-lang-nacht', titel: 'Weer in slaap komen', duur: '± 20 min', icoon: '🌘', stilte: 20,
+    uitleg: 'Voor als je midden in de nacht wakker ligt en je hoofd gaat malen. Lang en rustig, met veel stilte.',
+    tekst: `Je ligt wakker, midden in de nacht. Dat is vervelend, maar niet erg. Je hoeft nu niet te slapen. Je mag gewoon rusten. [pauze 10]
+Kijk niet op de klok. De tijd doet er nu niet toe. [pauze]
+Ga lekker liggen. Draai je om als dat nodig is. Trek de deken goed over je heen. [pauze 10]
+Adem rustig in door je neus. En heel langzaam weer uit door je mond, alsof je door een rietje blaast. [pauze]
+Nog een keer. Rustig in. En heel langzaam uit. [pauze]
+Ook al slaap je niet, je lichaam rust nu wel uit. Liggen met je ogen dicht is ook rust. Dat is genoeg. [pauze 25]
+Merk op wat er in je hoofd gebeurt. Misschien malen er gedachten rond. Over morgen. Over iets wat gebeurd is. [pauze]
+'s Nachts lijken problemen altijd groter dan overdag. Dat is normaal. Je hoeft ze nu niet op te lossen. Ze kunnen wachten tot het licht is. [pauze 25]
+Stel je voor dat je ze in een la legt. Je doet de la zachtjes dicht. Morgen kun je hem weer openmaken. [pauze 30]
+Breng je aandacht naar je voeten onder de deken. Voel hoe warm ze zijn. [pauze]
+Laat die warmte langzaam omhoog stromen. Door je benen. Je heupen. Je buik. [pauze 25]
+Je borst. Je schouders. Je armen, tot in je handen. [pauze 25]
+Je nek. Je gezicht. Je ogen worden zwaar. [pauze 30]
+Luister naar de stilte van de nacht. Misschien hoor je iemand naast je ademen. Of de wind om het huis. Of een hond, ver weg in het dal. [pauze 30]
+Iedereen slaapt nu. Het dorp slaapt. De bergen slapen. Jij mag ook rusten. [pauze 45]
+Stel je nu voor dat je in gedachten heel zachtjes door een stil huis loopt. Alle lampen zijn uit. Alleen het maanlicht valt door de ramen. [pauze 25]
+Je loopt langs de kamers. Overal is het rustig. Iedereen ligt warm in bed. Alles is veilig en goed. [pauze 30]
+Je loopt naar buiten, naar het terras. De nacht is koel en helder. Boven de bergen staat de maan, groot en zilver. [pauze 30]
+Het dal is donker en stil. Hier en daar brandt nog een lichtje. Ver weg ligt de zee, met een zilveren streep van de maan. [pauze 40]
+Je adem wordt net zo rustig als de nacht. Langzaam in. En nog langzamer uit. [pauze 45]
+Je loopt weer naar binnen, terug naar je bed. Het is warm en zacht. Je kruipt onder de deken. [pauze 40]
+Tel nu zachtjes je uitademingen, van honderd terug. Honderd. Negenennegentig. Achtennegentig. Ga in je eigen tempo verder. Raak je de tel kwijt, dan is dat juist goed. Begin gewoon ergens opnieuw. [pauze 90]
+Laat het tellen los wanneer je wilt. Je adem gaat vanzelf. Langzaam. En rustig. [pauze 60]
+Je lichaam is zwaar. Je ogen zijn zwaar. Je gedachten worden zachter, en vager, als mist in het dal. [pauze 60]
+Je bent veilig. Het is nacht. Er hoeft niets. [pauze 90]
+Laat je meezakken. Terug in de slaap. [pauze 120]
+Welterusten.`,
+  },
 ];
 
 export const GROEPEN = [
   { naam: 'Langer: 10 en 15 minuten', ids: ['lang-tien-minuten', 'lang-kwartier'] },
-  { naam: 'Even rust', ids: ['ochtend-landen', 'adempauze', 'vijf-zintuigen', 'adem-tellen'] },
-  { naam: 'Dieper ontspannen', ids: ['bodyscan', 'aanspannen-loslaten', 'vriendelijkheid'] },
-  { naam: 'Als het even niet gaat', ids: ['boosheid-plek', 'stoom-afblazen', 'niet-lekker-in-je-vel', 'onrust-zakken', 'verdriet-toelaten'] },
-  { naam: 'Bij een vol hoofd', ids: ['blaadjes-beek', 'veilige-plek'] },
-  { naam: 'Slapen', ids: ['slaap-zwaar-worden', 'slaap-dag-loslaten', 'slaap-langzaam-ademen', 'slaap-aftellen', 'slaap-dankbaar'] },
+  { naam: 'Even rust', ids: ['ochtend-landen', 'adempauze', 'vijf-zintuigen', 'adem-tellen', 'lang-adem-golven'] },
+  { naam: 'Dieper ontspannen', ids: ['bodyscan', 'aanspannen-loslaten', 'vriendelijkheid', 'lang-bodyscan'] },
+  { naam: 'Als het even niet gaat', ids: ['boosheid-plek', 'stoom-afblazen', 'niet-lekker-in-je-vel', 'onrust-zakken', 'verdriet-toelaten', 'lang-zware-dag'] },
+  { naam: 'Bij een vol hoofd', ids: ['blaadjes-beek', 'veilige-plek', 'lang-hoofd-leeg'] },
+  { naam: 'Slapen', ids: ['slaap-zwaar-worden', 'slaap-dag-loslaten', 'slaap-langzaam-ademen', 'slaap-aftellen', 'slaap-dankbaar', 'slaap-lang-lichaam'] },
   { naam: 'Langer slapen: 10 en 15 minuten', ids: ['slaap-lang-tien', 'slaap-lang-kwartier'] },
-  { naam: 'Wegdromen', ids: ['slaap-pad-naar-zee', 'slaap-regen', 'slaap-wolk'] },
-  { naam: 'Midden in de nacht', ids: ['slaap-wakker-nacht'] },
+  { naam: 'Wegdromen', ids: ['slaap-pad-naar-zee', 'slaap-regen', 'slaap-wolk', 'slaap-lang-strand'] },
+  { naam: 'Midden in de nacht', ids: ['slaap-wakker-nacht', 'slaap-lang-nacht'] },
 ];
