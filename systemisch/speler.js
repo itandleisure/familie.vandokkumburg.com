@@ -7,7 +7,7 @@ function tekenOefeningen(doel, OEFENINGEN, GROEPEN) {
   const kaart = o => `
     <div class="oefening" data-id="${o.id}">
       <div class="oicoon">${o.icoon}</div>
-      <div><b>${esc(o.titel)}</b><small>${esc(o.duur)} · ${esc(o.uitleg)}</small><small class="offline" hidden>✓ Ook zonder internet</small></div>
+      <div><b>${esc(o.titel)}</b><small>${esc(o.duur)} · ${esc(o.uitleg)}</small><small class="offline" hidden>✓ Ook zonder internet</small><small class="melding" hidden></small></div>
       <button type="button" class="speel" aria-label="Afspelen">▶</button>
       <div class="voortgang" hidden><i></i></div>
       <details><summary>Tekst lezen</summary><p>${esc(o.tekst.replace(/\s*\[pauze(?:\s+\d+)?\]\s*/g, '\n\n'))}</p></details>
@@ -32,19 +32,30 @@ function speel(el, OEFENINGEN) {
   if (speelt?.id === id) { stopAlles(); return; }
   stopAlles();
   const knop = el.querySelector('.speel'), balk = el.querySelector('.voortgang'), streep = balk.querySelector('i');
+  const melding = el.querySelector('.melding');
+  melding.hidden = true;
+  const meld = tekst => { stopAlles(); knop.textContent = '▶'; balk.hidden = true; melding.textContent = tekst; melding.hidden = false; };
   knop.textContent = '■'; balk.hidden = false; streep.style.width = '0';
   const klaar = () => { if (speelt?.id === id) stopAlles(); };
   // Nog geen opname? Dan meteen voorlezen, nog binnen de tik (anders blokkeert de iPhone het voorlezen)
-  // Zonder internet en deze opname is nog niet bewaard: ook dan meteen voorlezen
-  if (opnames[id] === false || (opnames[id] && navigator.onLine === false && !bewaard.has(id))) { const stem = leesVoor(o, streep, klaar); speelt = { id, stop: () => stem.stop() }; return; }
-  const audio = new Audio(`geluid/${id}.mp3`);
-  let stem = null;
+  if (opnames[id] === false) { const stem = leesVoor(o, streep, klaar); speelt = { id, stop: () => stem.stop() }; return; }
+  // Er is wel een opname van Daantje: dan nooit de computerstem, maar zeggen wat er mis is
+  if (opnames[id] && navigator.onLine === false && !bewaard.has(id)) { meld('Deze opname is nog niet bewaard voor zonder internet. Met internet kun je hem gewoon afspelen.'); return; }
+  const audio = new Audio(adres(id));
+  let stem = null, opnieuw = false;
+  audio.preload = 'auto';
   audio.addEventListener('timeupdate', () => { if (audio.duration) streep.style.width = (100 * audio.currentTime / audio.duration) + '%'; });
   audio.addEventListener('ended', klaar);
-  audio.addEventListener('playing', () => { if (navigator.onLine !== false) setTimeout(() => kijkBewaard(OEFENINGEN), 3000); }, { once: true });
-  audio.addEventListener('error', () => { if (speelt?.id === id && !stem) stem = leesVoor(o, streep, klaar); });
+  audio.addEventListener('playing', () => { melding.hidden = true; if (navigator.onLine !== false) setTimeout(() => kijkBewaard(OEFENINGEN), 3000); }, { once: true });
+  const mislukt = () => {
+    if (speelt?.id !== id || stem) return;
+    if (opnames[id] === undefined) { stem = leesVoor(o, streep, klaar); return; } // lijst nog niet binnen: oude gedrag
+    if (!opnieuw) { opnieuw = true; audio.load(); audio.play().catch(mislukt); return; } // één keer opnieuw proberen
+    meld('De opname van Daantje laadt nu niet. Controleer je internet en tik nog eens op ▶.');
+  };
+  audio.addEventListener('error', mislukt);
   speelt = { id, stop: () => { audio.pause(); stem?.stop(); } };
-  audio.play().catch(() => { if (speelt?.id === id && !stem) stem = leesVoor(o, streep, klaar); });
+  audio.play().catch(e => { if (e?.name !== 'AbortError') mislukt(); });
 }
 // Terugval zonder mp3: de browser leest zin voor zin voor, met een stilte bij elke [pauze] (of [pauze 30])
 function leesVoor(o, streep, klaar) {
@@ -73,7 +84,8 @@ const opnames = {};
 // Opnames die op dit toestel bewaard zijn (de service worker sw.js zet ze in cache 'familie-geluid' zodra ze een keer klinken)
 const bewaard = new Set();
 const GELUID = 'familie-geluid';
-const adres = id => new URL(`geluid/${id}.mp3`, location.href).href;
+// ?h= is de code uit lijst.json: een nieuwe opname krijgt een nieuw adres, zodat de service worker nooit een oude versie geeft
+const adres = id => new URL(`geluid/${id}.mp3${opnames[id] ? '?h=' + opnames[id] : ''}`, location.href).href;
 let bezig = false;
 async function kijkBewaard(OEFENINGEN) {
   if (!('caches' in window)) return;
@@ -112,7 +124,7 @@ async function bewaarAlles(OEFENINGEN) {
 export function toonOefeningen(doel, OEFENINGEN, GROEPEN = []) {
   tekenOefeningen(doel, OEFENINGEN, GROEPEN);
   fetch('geluid/lijst.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}))
-    .then(l => { for (const o of OEFENINGEN) opnames[o.id] = !!l[o.id]; kijkBewaard(OEFENINGEN); });
+    .then(l => { for (const o of OEFENINGEN) opnames[o.id] = l[o.id] || false; kijkBewaard(OEFENINGEN); });
   doel.querySelector('.bewaarknop').addEventListener('click', () => bewaarAlles(OEFENINGEN));
 }
 
