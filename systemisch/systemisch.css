@@ -73,6 +73,7 @@
 .bewaarbalk{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}
 .bewaarbalk .bewaartekst{margin:0}
 .oefening small.offline{color:var(--groen);font-weight:600;margin-top:2px}
+.oefening small.melding{color:var(--terra);text-align:left;min-height:0;font-weight:600;margin-top:2px}
 
 /* Mijn opstellingen */
 .opstellingen{display:grid;gap:10px;margin-bottom:12px}
