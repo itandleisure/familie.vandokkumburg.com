@@ -9,6 +9,9 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const BUCKET = 'fotoalbum';
 const GROOT = 2048, KLEIN = 400;
 const MAX_VIDEO = 50 * 1024 * 1024; // maximum per bestand van het gratis Supabase-abonnement
+const VERKLEIN_VANAF = 15 * 1024 * 1024; // grotere video's eerst op het toestel kleiner maken
+const VIDEO_MAX_KANT = 1280;               // lange kant van een verkleinde video (720p)
+const MEDIABUNNY = 'https://cdn.jsdelivr.net/npm/mediabunny@1.66.4/dist/bundles/mediabunny.min.mjs';
 const VIDEO_EXT = ['mp4', 'mov', 'webm'];
 const VIDEO_TYPE = { mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm' };
 const datumFmt = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -264,10 +267,47 @@ function leegBeeld() {
   return { beeld: c, w: 640, h: 360, duur: null };
 }
 
-async function uploadVideo(file, albumId) {
-  if (file.size > MAX_VIDEO) throw new Error(`te groot (${Math.round(file.size / 1048576)} MB, max 50 MB). Kort de video in met Wijzig in de Foto's-app`);
+// Video op het toestel kleiner maken (720p, H.264 in mp4) met Mediabunny en de WebCodecs van de browser.
+// Geeft een nieuw File, of null als het niet lukt of niet kleiner wordt. Mediabunny wordt pas geladen als het nodig is.
+async function verkleinVideo(file, stap) {
+  if (!('VideoEncoder' in window)) return null;
+  try {
+    const mb = await import(MEDIABUNNY);
+    const input = new mb.Input({ source: new mb.BlobSource(file), formats: mb.ALL_FORMATS });
+    const spoor = await input.getPrimaryVideoTrack();
+    if (!spoor) return null;
+    const liggend = spoor.displayWidth >= spoor.displayHeight;
+    const kant = Math.min(VIDEO_MAX_KANT, Math.max(spoor.displayWidth, spoor.displayHeight));
+    const even = n => Math.round(n / 2) * 2;
+    const target = new mb.BufferTarget();
+    const output = new mb.Output({ format: new mb.Mp4OutputFormat({ fastStart: 'in-memory' }), target });
+    const conversion = await mb.Conversion.init({
+      input, output,
+      video: { ...(liggend ? { width: even(kant) } : { height: even(kant) }), codec: 'avc', bitrate: 2_500_000, forceTranscode: true },
+      // geluid: overnemen zoals het is (AAC van de iPhone past in mp4), anders opnieuw coderen
+    });
+    // nooit een video zonder geluid opslaan: lukt het geluid niet, dan het origineel gebruiken
+    if (!conversion.isValid || conversion.discardedTracks.some(d => d.track.type === 'audio' && d.reason !== 'max_track_count_of_type_reached')) {
+      console.warn('Video verkleinen overgeslagen', conversion.discardedTracks.map(d => d.track.type + ': ' + d.reason));
+      return null;
+    }
+    conversion.onProgress = p => stap?.(`Video kleiner maken: ${Math.round(p * 100)}%… Laat deze pagina open.`);
+    await conversion.execute();
+    if (!target.buffer || target.buffer.byteLength >= file.size) return null;
+    return new File([target.buffer], file.name.replace(/\.[^.]+$/, '') + '.mp4', { type: 'video/mp4', lastModified: file.lastModified });
+  } catch (e) {
+    console.warn('Video verkleinen mislukt', e);
+    return null;
+  }
+}
+
+async function uploadVideo(origineel, albumId, stap) {
+  let file = origineel;
+  if (file.size > VERKLEIN_VANAF) file = await verkleinVideo(origineel, stap) || origineel;
+  if (file.size > MAX_VIDEO) throw new Error(`te groot (${Math.round(file.size / 1048576)} MB, max 50 MB) en kleiner maken lukte niet op dit toestel. Kort de video in met Wijzig in de Foto's-app`);
+  stap?.('Video uploaden… Laat deze pagina open.');
   const ext = videoExt(file);
-  const b = await videoBeeld(file) || leegBeeld();
+  const b = await videoBeeld(origineel) || leegBeeld();
   const groot = await verklein(b.beeld, GROOT, 0.82);
   const klein = await verklein(b.beeld, KLEIN, 0.75);
   const id = crypto.randomUUID();
@@ -286,8 +326,8 @@ async function uploadVideo(file, albumId) {
   } catch (e) { await verwijderBestanden(paden); throw e; }
 }
 
-async function uploadEen(file, albumId) {
-  if (isVideo(file)) return uploadVideo(file, albumId);
+async function uploadEen(file, albumId, stap) {
+  if (isVideo(file)) return uploadVideo(file, albumId, stap);
   const datum = await fotoDatum(file) || (file.lastModified ? new Date(file.lastModified).toISOString() : null);
   const { img, klaar } = await laadBeeld(file);
   try {
@@ -313,8 +353,9 @@ $('#kiezer').addEventListener('change', async e => {
   v.hidden = false;
   let goed = 0; const mis = [];
   for (let i = 0; i < files.length; i++) {
+    const kop = `${i + 1} van ${files.length}: `;
     v.textContent = `Bezig met uploaden: ${i + 1} van ${files.length}… Laat deze pagina open.`;
-    try { await uploadEen(files[i], albumId); goed++; }
+    try { await uploadEen(files[i], albumId, t => { v.textContent = kop + t; }); goed++; }
     catch (err) { mis.push(`${files[i].name}: ${err.message}`); }
   }
   bezig = false;
