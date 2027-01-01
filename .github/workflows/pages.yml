@@ -23,10 +23,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Repo's ophalen
+        env:
+          GAMES_TOKEN: ${{ secrets.GAMES_TOKEN }}
         run: |
           git clone -q --depth 1 https://github.com/${{ github.repository }} familie
           git clone -q --depth 1 https://github.com/itandleisure/gezin.vandokkumburg.com apps/gezin
-          git clone -q --depth 1 https://github.com/itandleisure/games.vandokkumburg.com apps/games
+          # Games is een privé-repo: lezen met het secret GAMES_TOKEN (fine-grained token, alleen die repo, Contents: read-only)
+          games() { git "$@" clone -q --depth 1 https://github.com/itandleisure/games.vandokkumburg.com apps/games; }
+          if [ -n "$GAMES_TOKEN" ]; then
+            sleutel=$(printf 'x-access-token:%s' "$GAMES_TOKEN" | base64 -w0)
+            echo "::add-mask::$sleutel"
+            games -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $sleutel" \
+              || { echo "::error::Games ophalen mislukt. Is het secret GAMES_TOKEN verlopen of onjuist?"; exit 1; }
+          else
+            games || { echo "::error::Games ophalen mislukt. De repo is privé en het secret GAMES_TOKEN ontbreekt."; exit 1; }
+          fi
           git clone -q --depth 1 https://github.com/itandleisure/leren.vandokkumburg.com apps/leren
       - name: Is er iets veranderd?
         id: versie
